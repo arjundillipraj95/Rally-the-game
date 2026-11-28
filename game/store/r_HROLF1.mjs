@@ -51,6 +51,7 @@ const r = await page.evaluate(async () => {
   o.ramPlaces = match.placeOf('ram'); const rm = sim.mkUnit(me.ti, me.x, me.z, 'ram'); o.ramHp = Math.round(rm.max); o.ramX = cfg.STATS.ram.structX;
   o.recruits = P.recruits.join(','); o.bashTier = !!(P.tiers.sword[1].bash && !P.tiers.sword[1].pursuit);
   o.icons = ['Drop', 'Round', 'Last', 'Skjald'].every(k => !!document.querySelector('#abBtns') || true);
+  for (let k = 0; k < 100 && !(HL.SRC && HL.SRC.models); k++) await new Promise(r => setTimeout(r, 100)); // (the models load on their own time)
   o.model = !!(HL.SRC && HL.SRC.models && HL.SRC.models.hrolf && HL.SRC.models.rammer);
   return o;
 });

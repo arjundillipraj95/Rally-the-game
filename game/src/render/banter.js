@@ -151,7 +151,8 @@ bus.on('fxmsg', d => { // (C3j: an ult called: he has a word; a testudo forming:
   if (d.k === 'fxsvin' && d.u) { const T = camTarget(); if (T && Math.hypot(d.u.x - T.x, d.u.z - T.z) < 30) { const m = someone(G.units.filter(o => !o.dead && !o.leader && o.ti === d.u.ti && Math.hypot(o.x - d.u.x, o.z - d.u.z) < 25)); if (m) say(m, 'snout', true); } } // (C5g: her riders call the wedge)
   if (d.k === 'fxhuntend' && d.q === 'kill' && d.u) { const T = camTarget(); if (T && Math.hypot(d.u.x - T.x, d.u.z - T.z) < 30) setTimeout(() => say(d.u, 'me_kill', true), 700); } // (C5g: she has a word after the Hunt)
   if (d.k === 'fxvolley' && d.u) { const T = camTarget(); if (T && Math.hypot(d.u.x - T.x, d.u.z - T.z) < 30) say(d.u, 'me_ult', true); } // (LINES2: Tiger's volley)
-  if ((d.k === 'fxeagle' || d.k === 'fxtestudo') && d.u) { const T = camTarget(); if (T && Math.hypot(d.u.x - T.x, d.u.z - T.z) < 26) { if (d.k === 'fxeagle') say(d.u, 'me_ult', true); else { say(d.u, 'me_army', true); const m = someone(G.units.filter(o => !o.dead && !o.leader && o.ti === d.u.ti && Math.hypot(o.x - d.u.x, o.z - d.u.z) < 15)); if (m) setTimeout(() => say(m, 'testudo', true), 1200); } } }
+  if (d.k === 'fxrage' && d.u && (champOf(d.u.ti).ult || {}).rage) { const T = camTarget(); if (T && Math.hypot(d.u.x - T.x, d.u.z - T.z) < 26) say(d.u, 'me_ult', true); } // (HROLF1: his Last Round, his ult line)
+  if ((d.k === 'fxeagle' || d.k === 'fxtestudo') && d.u) { const T = camTarget(); if (T && Math.hypot(d.u.x - T.x, d.u.z - T.z) < 26) { if (d.k === 'fxeagle') { if ((champOf(d.u.ti).ult || {}).air) say(d.u, 'me_ult', true); } else { say(d.u, 'me_army', true); const m = someone(G.units.filter(o => !o.dead && !o.leader && o.ti === d.u.ti && Math.hypot(o.x - d.u.x, o.z - d.u.z) < 15)); if (m) setTimeout(() => say(m, 'testudo', true), 1200); } } }
 });
 bus.on('fxmsg', d => {
   if (d.k !== 'fxexec' && d.k !== 'fxridedown' && d.k !== 'fxstreak') return;
