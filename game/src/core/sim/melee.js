@@ -1,5 +1,6 @@
 // Battle rules: who is near (grid), stamina, sword swings, clashes and the blow landing.
 import { pursuitHit } from './cavalry.js'; // (C2b)
+import { SHIELD_BASH } from '../../config.js'; // (HROLF1)
 import { takenX } from './eagle.js';
 import { shields, coverOf, dropScutum, blockedBy } from './scutum.js';
 import { testudoX } from './testudo.js';
@@ -130,9 +131,10 @@ export function resolveSwing(u) {
     }
     return;
   }
-  if (tg && tg.wall) { hitWall(u, tg.wall); return; }
-  if (tg && tg.tower) { hitTower(u, tg.tower); return; }
-  if (tg && tg.brk) { c2Hit(u, tg.brk); return; } // (C5: a soldier's blow on the nexus or the chest)
+  const su = u.kind === 'ram' ? Object.assign(Object.create(u), { dmg: u.dmg * STATS.ram.structX }) : u; // (HROLF1: the rammers, x3 on what is built)
+  if (tg && tg.wall) { hitWall(su, tg.wall); return; }
+  if (tg && tg.tower) { hitTower(su, tg.tower); return; }
+  if (tg && tg.brk) { c2Hit(su, tg.brk); return; } // (C5: a soldier's blow on the nexus or the chest)
   if (tg && tg.castle !== undefined) {
     const s = G.teams[tg.castle];
     if (!s.alive || u.mounted || !isEnemyTi(tg.castle, u.ti)) return;
@@ -244,6 +246,8 @@ export function hit(a, b, mult = 1, extra) {
   dmg *= inflDmg(a) * inflTaken(b, Math.abs(angDiff(b.face, Math.atan2(a.x - b.x, a.z - b.z))) < 1.1); // (C1e: the champions' influence)
   if (!a.leader && G.teams[a.ti] && G.teams[a.ti].vcT > G.T) dmg *= VCHARGE.dmg; // (charging in behind a volley)
   dmg = pursuitHit(a, b, dmg, behind(b, a)); // (C2b: a swordsman's Pursuit)
+  if (a.kind === 'ram' && b.kind === 'thrower') dmg *= STATS.ram.structX; // (HROLF1: the rammers on a stone thrower)
+  if (a.bash3 && !b.leader && (a.blows3 = (a.blows3 || 0) + 1) % 3 === 0) b.stun = Math.max(b.stun || 0, SHIELD_BASH.stun); // (HROLF1: his axemen's Shield-bash)
   if (G.mode === 'conquest' && G.teams[colorOf(a.ti)].breached && lastStand(a)) dmg *= LAST.dmg; // (backs to the wall)
   if (extra && extra.fixed != null) dmg = extra.fixed; // (C3d: an ult's set damage)
   dmg *= huntedDmg(a, b) * rageDmg(a); // (HUNT1: Sigrun's blows on her prey; RAGE1: in her rage)

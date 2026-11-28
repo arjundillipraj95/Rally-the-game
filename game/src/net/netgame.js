@@ -31,7 +31,7 @@ import { freshGates } from '../core/sim/forts.js';
 import { applyChamp, champHp, champReach, paceOf } from '../champions/stats.js';
 import { unitRow } from '../champions/army.js';
 import { SLOTS, useAbility } from '../core/sim/abilities.js';
-import { eagleStep, flyEagle } from '../core/sim/eagle.js';
+import { eagleStep, flyEagle, leapOf } from '../core/sim/eagle.js';
 import { endRam, flyRam, ramStep } from '../core/sim/ram.js';
 import { scutumPace, scutumTick, showScutum } from '../core/sim/scutum.js';
 import { aimChampPref } from '../core/sim/ranged.js'; // (RANGE1)
@@ -453,7 +453,7 @@ function clientApply(hp) {
   }
   for (const m of (hp.m || [])) if (m[0] > C.lastMsgN) {
     C.lastMsgN = m[0];
-    if (typeof m[1] === 'string' && m[1].startsWith('fx')) { const u = G.units.find(x => x.id === m[2]), a = G.units.find(x => x.id === m[4]); if (u && u === G.player) { if (m[1] === 'fxeagle') flyEagle(u, m[6], champOf(u.ti).ult); else if (m[1] === 'fxram') flyRam(u, m[6], champOf(u.ti).sp1); else if (m[1] === 'fxramend') endRam(u, m[6]); else if (m[1] === 'fxpounce') flyPounce(u, m[6], champOf(u.ti).sp1); else if (m[1] === 'fxspin') flySpin(u, m[6], champOf(u.ti).sp2); else if (m[1] === 'fxhunt') flyHunt(u, m[6], champOf(u.ti).ult); else if (m[1] === 'fxspinend') { if (u.spin && u.spin.ride) { const [x, z] = String(m[6]).split(',').map(Number); if (Math.hypot(u.x - x, u.z - z) < 3) { u.x = x; u.z = z; } } u.spin = null; } else if (m[1] === 'fxscutum' || m[1] === 'fxscutumoff') showScutum(u, m[6], champOf(u.ti).sp2, m[1] === 'fxscutum'); } if (u) bus.emit('fxmsg', { k: m[1], u, a, heavy: !!m[3], byAI: !!m[5], q: m[6], fromNet: true }); }
+    if (typeof m[1] === 'string' && m[1].startsWith('fx')) { const u = G.units.find(x => x.id === m[2]), a = G.units.find(x => x.id === m[4]); if (u && u === G.player) { if (m[1] === 'fxeagle') flyEagle(u, m[6], leapOf(u.ti)); else if (m[1] === 'fxram') flyRam(u, m[6], champOf(u.ti).sp1); else if (m[1] === 'fxramend') endRam(u, m[6]); else if (m[1] === 'fxpounce') flyPounce(u, m[6], champOf(u.ti).sp1); else if (m[1] === 'fxspin') flySpin(u, m[6], champOf(u.ti).sp2); else if (m[1] === 'fxhunt') flyHunt(u, m[6], champOf(u.ti).ult); else if (m[1] === 'fxspinend') { if (u.spin && u.spin.ride) { const [x, z] = String(m[6]).split(',').map(Number); if (Math.hypot(u.x - x, u.z - z) < 3) { u.x = x; u.z = z; } } u.spin = null; } else if (m[1] === 'fxscutum' || m[1] === 'fxscutumoff') showScutum(u, m[6], champOf(u.ti).sp2, m[1] === 'fxscutum'); } if (u) bus.emit('fxmsg', { k: m[1], u, a, heavy: !!m[3], byAI: !!m[5], q: m[6], fromNet: true }); }
     else { showMsg(m[1], m.slice(2)); bus.emit('msgIn', { k: m[1], a: m.slice(2) }); } // (CASTLE10: the castle moments on joined phones too, render/castlefx.js)
   }
 }

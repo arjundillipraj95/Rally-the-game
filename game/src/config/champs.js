@@ -71,7 +71,7 @@ export const CHAMP_BASE = { hp: 400, dmg: 30, rate: 1.4, reach: 1.3, rangedReach
 // (C1g) hard floors and ceilings; dps = damage x rate. budget: a page's pluses and minuses (health, damage per second,
 // foot, horse; ranged reach counts `ranged`) add up to 0 within this. shift: a soldier stat's limit, total within budget.
 export const CHAMP_LIMITS = {
-  hp: [280, 560], dmg: [20, 45], rate: [1, 2.2], dps: [34, 52], reach: [1.1, 2], rangedReach: [10, 16], spd: [5.6, 7.2], horse: [10, 12.5],
+  hp: [280, 560], dmg: [20, 45], rate: [1, 2.2], dps: [34, 52], reach: [1.1, 2], rangedReach: [10, 16], spd: [5.3, 7.2], horse: [10, 12.5],
   budget: .05, ranged: .3, shift: .2,
 };
 

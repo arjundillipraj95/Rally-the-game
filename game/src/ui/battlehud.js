@@ -22,6 +22,10 @@ export const ICON = { Ram: '<rect x="3" y="6" width="7" height="12" rx="2"/><pat
   Rage: '<path d="M6 21 16 7"/><path d="M13 4c3-1 6 1 7 4-2 0-3 1-4 3-1-3-2-5-3-7z" fill="#fff"/><path d="M8 9c-1-2 0-4 1-5 0 2 1 2 2 3-1 1-2 1-3 2zM18 15c2 0 3 2 2 4-1-1-2-1-3-1 1-1 1-2 1-3zM4 13c0-2 1-3 2-3 0 1 1 2 1 3H4z"/>', // (RAGE1: an axe wrapped in flame)
   Testudo: '<rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/><path d="M7 7.5h0M17 7.5h0M7 16.5h0M17 16.5h0"/>', // (AIM2: locked shields)
   Snout: '<path d="M12 3 3 20h18z"/><path d="M12 9v7M9 14l3 3 3-3"/>', // (AIM2: the wedge, charging)
+  Drop: '<path d="M12 2v9"/><path d="M8 7l4 4 4-4"/><path d="M3 20h18"/><path d="M6 20l2-3.5M18 20l-2-3.5M12 20v-4"/>', // (HROLF1: a leap down, the ground cracking)
+  Round: '<path d="M4 6c0 7 5 12 15 13l1-3C12 15 8 11 8 6z"/><path d="M4 6h4"/><path d="M12 3c1-1 3-1 4 0M16 3c1-1 3-1 4 1"/>', // (HROLF1: the horn, foaming)
+  Last: '<path d="M5 8c0 6 4 10 12 11l1-3c-6-1-9-4-9-8z"/><path d="M5 8h4"/><path d="M15 2c1 2 3 3 3 5-1-1-2-1-3 0 0-2-1-3 0-5z" fill="#fff"/>', // (HROLF1: the horn, burning)
+  Skjald: '<circle cx="5" cy="12" r="3.6"/><circle cx="12" cy="12" r="3.6"/><circle cx="19" cy="12" r="3.6"/><path d="M5 12h.01M12 12h.01M19 12h.01"/>', // (HROLF1: round shields locked in a line)
   Storm: '<path d="M5 3l3 8M11 2l2 8M17 3l-2 8"/><ellipse cx="12" cy="18" rx="8" ry="3"/>', // (AIM2: arrows falling on a circle)
   Hunt: '<path d="M4 4l4 5h8l4-5-1 9-3 4-4 3-4-3-3-4z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/>' }; // (a wolf's head)
 function icons(duel) {

@@ -63,6 +63,11 @@ Last updated: 2026-11-28 (P0.7b and READ1 shipped; AIM2 and LINES2 shipped).
 - LINES2 (card): Titus's and Devi's lines rewritten (3 per champion moment, own army lines for orders, hits, contact,
   taunts); attack uses the charge lines; no line repeats before its list is used up. r_LINES2.
 
+- HROLF1 shipped 28 Nov (card): Hrolf, Viking Vanguard, the fourth champion: sweep-sweep-shove, Thunder Drop (2x, stays on
+  Gristle the boar), A Round for the Table (25% team heal), Last Round (+20% all, amber), Skjaldborg; axemen with Shield-bash
+  and the new rammers (kind `ram`, 2 places, 3x on structures). Foot floor 5.3. Art via tools/models/hrolf/. r_HROLF1,
+  shot_HROLF1, r_ICONS, crown2sim/online off+on, crown2sim all-Hrolf. Polish left on the card ("Not yet").
+
 ## Agreed, not built (fight feel)
 - FEEL6 Sigrun shipped (card). Next fight-feel step: each champion's soldiers (Devi's archers first).
 

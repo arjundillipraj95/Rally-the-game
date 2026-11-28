@@ -25,6 +25,7 @@ function fit(u, t, keepHp) {
   u.max = nmax; u.hp = Math.max(1, Math.min(nmax, nmax * f));
   u.dmg = t.dmg; u.reach = t.reach; u.block = t.block || 0; u.spd = t.spd; u.gap = t.cd; u.r = t.r;
   u.pursuit = !!t.pursuit; u.burst = t.burst || null; // (C5: the Úlfheðnar's charge-in burst)
+  u.bash3 = !!t.bash; // (HROLF1: Hrolf's axemen: every third blow a shield-bash)
 }
 // at birth (mkUnit) and on an upgrade
 export function setSword(u, keepHp = false) { u.tier = swordTier(u.ti); fit(u, unitRow(u.ti, 'sword', u.tier), keepHp); }

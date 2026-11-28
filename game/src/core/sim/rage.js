@@ -23,6 +23,6 @@ export function rageBlow(u, tg) {
 // every phone but the host: her rage as the host told it
 export function onRageMsg(e) {
   if (!e || e.k !== 'fxrage' || !e.fromNet || !e.u) return;
-  const t = +e.q, d = (champOf(e.u.ti) || {}).sp2; if (!Number.isFinite(t) || !d) return;
+  const P = champOf(e.u.ti) || {}, t = +e.q, d = P.ult && P.ult.rage ? P.ult : P.sp2; if (!Number.isFinite(t) || !d) return; // (HROLF1: Hrolf's rage is his ult)
   e.u.rage = { until: G.T + t, d }; if (e.u === G.player) e.u.slowUntil = 0;
 }

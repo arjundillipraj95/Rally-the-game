@@ -208,7 +208,7 @@ export function speedOf(u) {
   if (u.heavyCharge > 0) s *= .55;
   if (u.bracing) s *= HOLD_ATK.braceSlow;
   if (u.firingT > G.T && !u.mounted) s *= RANGED.pace; // (RANGE1: shooting, she plants her feet to loose)
-  if (u.slowUntil > G.T) s *= u.slowK;
+  if (u.slowUntil > G.T && !(u.noSlowUntil > G.T)) s *= u.slowK; // (HROLF1: A Round for the Table: not while he drinks)
   if (u.leader && u.preyId != null) s *= huntedSpd(u); // (HUNT1: running at her prey)
   if (u.rage) s *= rageSpd(u); // (RAGE1)
   if (u.wolfPaceT > G.T && u.mounted) s *= champOf(u.ti).wolfHits.pace; // (C5b: riding on while the wolf strikes)

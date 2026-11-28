@@ -11,10 +11,13 @@ import { moveHit } from '../../champions/stats.js';
 import { hit } from './melee.js';
 import { fx, sound } from './util.js';
 import { dismount } from './army.js'; // (FEEL2c)
+import { champOf } from '../../champions/index.js';
+// (HROLF1) the leap on a champion's page: Titus's ult (Eagle's fall), Hrolf's special 1 (Thunder Drop)
+export const leapOf = ti => { const P = champOf(ti) || {}; return [P.ult, P.sp1, P.sp2].find(x => x && x.air && x.crouch && x.lockR) || P.ult; };
 
 // begin the leap toward `at` (no further than the page's range); d: the page's ult
 export function startEagle(u, at, d) {
-  if (u.mounted) dismount(u, false); // (FEEL2c: from the saddle he springs off; the horse goes as when he gets down)
+  if (u.mounted && !d.ride) dismount(u, false); // (FEEL2c: from the saddle he springs off; the horse goes as when he gets down) (HROLF1: Thunder Drop stays mounted: Gristle bounds)
   const [x, z] = spot(u.x, u.z, at.x, at.z, d);
   const tg = at.u && at.u.leader && !at.u.dead && isEnemy(u, at.u) ? at.u : lockAt(u, at.x, at.z, d.lockR); // (FEEL2c: locked on a champion: tapped, or aimed at (a joined phone sends only the spot))
   u.eagle = { t: 0, x0: u.x, z0: u.z, x, z, d, landed: false, tg };
@@ -46,13 +49,13 @@ export function eagleStep(u, dt) {
   return !u.remote;
 }
 function land(u, E) {
-  const d = E.d, champ = moveHit(u, 'ult', true); // (BAL1: 5x his blow)
+  const d = E.d, slot = d.slot || 'ult', champ = moveHit(u, slot, true); // (BAL1: 5x his blow; HROLF1: Thunder Drop, a special: 2x)
   for (const o of G.units) {
     if (o.dead || o === u || Math.hypot(o.x - E.x, o.z - E.z) > d.r + (o.r || 0)) continue;
-    if (isEnemy(u, o)) hit(u, o, 1, { fixed: o.leader ? champ : moveHit(u, 'ult', false), ult: true, unblockable: true, unparryable: true, stun: o.leader ? .22 : d.down, kb: 1.3 });
-    else guard(o, d); // (his side's men and champions)
+    if (isEnemy(u, o)) hit(u, o, 1, { fixed: o.leader ? champ : moveHit(u, slot, false), ult: slot === 'ult', unblockable: true, unparryable: true, stun: o.leader ? (d.champStun || .22) : d.down, kb: d.kb || 1.3 });
+    else if (d.guard) guard(o, d); // (his side's men and champions)
   }
-  guard(u, d);
+  if (d.guard) guard(u, d);
   fx('fxmsg', { k: 'fxeagleland', u, q: `${E.x.toFixed(2)},${E.z.toFixed(2)}` });
   sound('heavy', E.x, E.z);
 }

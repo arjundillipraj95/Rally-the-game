@@ -25,7 +25,7 @@ export function newTeams(humans, active = activeFrom([0, 0, 0, 0])) {
 export function mkUnit(ti, x, z, kind, human = false) {
   const st = STATS[kind];
   const tier = kind === 'foot' || kind === 'captain' ? footTier(ti) : kind === 'arch' ? archTier(ti) : kind === 'thrower' ? throwerTier(ti) : 0;
-  const base = kind === 'foot' || kind === 'arch' || kind === 'thrower' ? unitRow(ti, kind, tier) : st; // (C3a: his champion's soldiers) (C2: and his stone throwers)
+  const base = kind === 'foot' || kind === 'arch' || kind === 'thrower' || kind === 'ram' ? unitRow(ti, kind, tier) : st; // (HROLF1: and his rammers) // (C3a: his champion's soldiers) (C2: and his stone throwers)
   const capB = kind === 'captain' ? CAPTAIN_TIERS[tier] : null;
   const u = { id: ++G.uid, ti, kind, leader: kind === 'captain', human, isMe: human && ti === G.myTi && G.role !== 'client', remote: human && ti !== G.myTi,
     x, z, y: groundY(x, z), vx: 0, vz: 0, vy: 0, face: Math.atan2(-x, -z),
@@ -42,7 +42,7 @@ export function mkUnit(ti, x, z, kind, human = false) {
     jy: 0, jvy: 0, jumpCd: 0, javAmmo: CAPTAIN_COMBAT.jav.ammo + tier, javRegen: 0, combo: 0, lastSwingT: -9, atkBuf: 0, st: STAMINA.max, stT: -9,
     neutral: false, post: null, pk: 0, px: 0, pz: 0, pface: 0, rest: false, tface: 0 }; // (F4: a garrison's man fills these in; every unit has them so they all share one shape)
   if (u.leader) applyChamp(u); // (C1d: his page's health and blow)
-  else if (kind === 'foot' || kind === 'arch' || kind === 'thrower') { u.max *= inflHp(ti); u.hp = u.max; } // (C1e: his champion's influence)
+  else if (kind === 'foot' || kind === 'arch' || kind === 'thrower' || kind === 'ram') { u.max *= inflHp(ti); u.hp = u.max; } // (C1e: his champion's influence)
   if (kind === 'arch') u.fireArrows = !!base.fireArrows; // (C4: her Agni Villalar)
   if (kind === 'thrower') { u.fire = !!base.fire; u.stones = 0; u.throwT = -9; } // (C2: fire pots; stones thrown; the arm's last swing)
   if (kind === 'sword') setSword(u); // (C2b: his champion's swordsman line)

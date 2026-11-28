@@ -10,6 +10,7 @@ import { raiseScutum } from '../core/sim/scutum.js';
 import { startTestudo } from '../core/sim/testudo.js';
 import { startPounce, startSpin, startHunt, huntTarget as huntTarget0 } from '../core/sim/sigrun.js'; // (C5)
 import { startRage } from '../core/sim/rage.js'; // (RAGE1)
+import { startRound, startLastRound, allies as allies0 } from '../core/sim/hrolf.js'; // (HROLF1)
 import { startSvin, svinRiders } from '../core/sim/svin.js'; // (C5f)
 import { startPierce, startEvade, startVolley, startStorm, awayAim } from '../core/sim/deviShots.js'; // (C4)
 
@@ -78,3 +79,7 @@ export const hunt = (u, at, d) => startHunt(u, at, d);
 export const svin = (u, at, d) => startSvin(u, at, d);
 export const riders = (u, d) => svinRiders(u, d);
 export const huntTarget = (u, d, at) => huntTarget0(u, d, at);
+// (HROLF1) Hrolf's: his horn round the table, his Last Round, his side round him
+export const round = (u, d) => startRound(u, d);
+export const lastRound = (u, d) => startLastRound(u, d);
+export const allies = (u, r) => allies0(u, r);

@@ -131,7 +131,7 @@ export function updateHud(lastSnapAt) {
     const el = $('phaseTag'); if (el && el.textContent !== ph) { el.textContent = ph; el.classList.toggle('hot', K && (K.phase === 'open' || K.phase === 'night')); }
   } else if ($('phaseTag').textContent) $('phaseTag').textContent = '';
   if (!isC2() && $('glacier') && !$('glacier').hidden) $('glacier').hidden = true;
-  const c = k => sq.filter(u => u.kind === k).length; $('squadMix').textContent = (c('sword') || c('cav') ? `S${c('sword')} C${c('cav')}` : `F${c('foot')} A${c('arch')}`) + (c('thrower') ? ` T${c('thrower')}` : ''); // (C2b)
+  const c = k => sq.filter(u => u.kind === k).length; $('squadMix').textContent = (c('sword') || c('cav') ? `S${c('sword')} C${c('cav')}` : `F${c('foot')} A${c('arch')}`) + (c('thrower') ? ` T${c('thrower')}` : '') + (c('ram') ? ` R${c('ram')}` : ''); // (HROLF1: rammers) // (C2b)
   { // your army's morale, and the rally horn on the order button
     const T = G.teams[G.myTi], m = Math.max(0, Math.min(100, (T && T.morale) ?? 100)), mb = $('moraleBar');
     mb.firstChild.style.width = m + '%'; mb.classList.toggle('rout', !!(T && T.routT > 0)); mb.classList.toggle('waver', !(T && T.routT > 0) && m <= 40);

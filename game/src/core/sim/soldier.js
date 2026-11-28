@@ -178,7 +178,8 @@ export function aiPick(ti) { // (C1e: his champion's soldiers)
   const ok = champOf(ti).recruits;
   if (ok.includes('thrower') && aiThrower(ti)) return 'thrower'; // (C2: a stone thrower now and then, when he has the places)
   if (ok.includes('cav')) { const sw = squadOf(ti).filter(u => u.kind === 'sword').length, cv = squadOf(ti).filter(u => u.kind === 'cav').length; if (sw >= 2 && cv < sw && armyPlaces(ti) < capOf(ti) && Math.random() < .7) return 'cav'; } // (C2b: mount a swordsman now and then)
-  const k = aiPick0(ti), rest = ok.filter(x => x !== 'thrower' && x !== 'cav');
+  if (ok.includes('ram') && armyPlaces(ti) + placeOf('ram') <= capOf(ti) && squadOf(ti).filter(u => u.kind === 'ram').length < 1 + Math.floor(capOf(ti) / 10) && Math.random() < .35) return 'ram'; // (HROLF1: a ram or two)
+  const k = aiPick0(ti), rest = ok.filter(x => x !== 'thrower' && x !== 'cav' && x !== 'ram');
   return rest.includes(k) ? k : rest[Math.floor(Math.random() * rest.length)] || ok[0];
 }
 // (C2) a computer army fields a stone thrower when five places are free: one, and another for every 12 places it has

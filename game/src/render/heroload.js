@@ -4,7 +4,7 @@
 import { body } from '../core/body.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { TEAMS, NEUTRAL, ANIM } from '../config.js';
+import { TEAMS, NEUTRAL, ANIM, RAMMERS } from '../config.js';
 import { G, colorOf } from '../core/state.js';
 import { scene } from './scene.js';
 import { rigCaptain, addArmour } from './rig/captainrig.js';
@@ -38,7 +38,7 @@ export let SRC = null;
 // the look's choices (core/look.js) become pack pieces: helmet, armour and shield. The weapon stays the
 // one you fight with (gameplay), so it is not a look here.
 const PACK = { helmet: ['blue_crest', 'gold_ridge', 'red_crest'], shield: ['red_scutum', 'blue_oval', 'blue_kite'] };
-const CHAMP_SHIELDS = ['scutum_titus', 'gladius_titus', 'roundshield_sigrun', 'axe_sigrun'], CHAMP_MODELS = ['titus', 'spearman', 'archer', 'devi', 'archer_chola', 'swordsman_viking', 'ulfhednar', 'sigrun']; // (C2b: the Viking swordsman, his round shield and axe) // (his own pieces: shields and swords) // (C3: a champion's own shield, from his page's look; models/<name>.glb)
+const CHAMP_SHIELDS = ['scutum_titus', 'gladius_titus', 'roundshield_sigrun', 'axe_sigrun', 'axe_hrolf', 'ram_hrolf'], CHAMP_MODELS = ['titus', 'spearman', 'archer', 'devi', 'archer_chola', 'swordsman_viking', 'ulfhednar', 'sigrun', 'hrolf', 'rammer']; // (C2b: the Viking swordsman, his round shield and axe) // (his own pieces: shields and swords) // (C3: a champion's own shield, from his page's look; models/<name>.glb)
 // the armour choices: the painted armour in its finishes (C2: 'Burnished iron', once 'Leather & fur', is dark worked iron; 'leather' stays for the archers' jerkin) (the tint multiplies its painted steel)
 const ARMOUR_FINISH = { steel: [0xffffff, .35, .45], bronze: [0xe0a458, .55, .38], leather: [0x9a6238, 0, .85], iron: [0xb4a08c, .65, .32], black: [0x3b3e46, .6, .3] };
 // C1: a helmet's metal (dome, cheek guards) is the colour of the armour finish the player picked
@@ -93,11 +93,13 @@ export function make(u) {
   const own = clipsOn && cl && cl.model ? SRC.models[cl.model] : null; // (C3: his own body, helmet and cloak in it)
   const swl = (u.kind === 'sword' || u.kind === 'cav') && (champOf(u.ti).look || {}), sw = swl && (SRC.models[(u.tier | 0) >= 2 && swl.swordTop || swl.swordsman || 'swordsman_viking'] || SRC.models.swordsman_viking); // (C2b: his champion's swordsman; the last tier its own look)
   const sp = u.kind === 'foot' && SRC.models.spearman, ab = u.kind === 'arch' && ((cla => cla && SRC.models[cla])(champOf(u.ti).look && champOf(u.ti).look.archer) || SRC.models.archer), abOwn = ab && ab !== SRC.models.archer; // (C3: the soldiers' new bodies, on the shared skeleton and clips)
-  const R = sw ? rigClip(sw, { team, weapon: 'sword', pack: { shieldRaw: SRC.champShields[swl.soldierShield || 'roundshield_sigrun'] || null, swordRaw: SRC.champShields[swl.soldierWeapon || 'axe_sigrun'] || null, noHelmet: true } }) // (C2b: his helmet or hood is in his body)
+  const rm = u.kind === 'ram' && SRC.models.rammer; // (HROLF1: Hrolf's rammers: two men and the ram between them)
+  const R = rm ? rigClip(rm, { team, weapon: 'sword', pack: { noShield: true, noHelmet: true, swordRaw: new THREE.Group() } })
+    : sw ? rigClip(sw, { team, weapon: 'sword', pack: { shieldRaw: SRC.champShields[swl.soldierShield || 'roundshield_sigrun'] || null, swordRaw: SRC.champShields[swl.soldierWeapon || 'axe_sigrun'] || null, noHelmet: true } }) // (C2b: his helmet or hood is in his body)
     : sp ? rigClip(SRC.models.spearman, { team, weapon, pack: { shield, noHelmet: true, small: true, cape: (u.tier | 0) >= 2 ? 2 : 0 } }) // (C3h: the Triarius's short cloak)
     : ab ? rigClip(ab, { team, weapon, pack: { noShield: true, noHelmet: true } }) // (his quiver and helmet are in his body)
     : soldier ? rigCaptain(SRC.soldier, { body: 'soldier', team, weapon, pack: u.kind === 'arch' ? { noShield: true } : { shield } })
-    : own ? rigClip(own, { team, weapon, pack: cl && cl.bow ? { noShield: true, noHelmet: true } : { shield, shieldRaw, swordRaw, noHelmet: true } }) // (ARCH2: a bow champion carries no shield)
+    : own ? rigClip(own, { team, weapon, pack: cl && cl.bow ? { noShield: true, noHelmet: true } : cl && cl.noShield ? { noShield: true, noHelmet: true, swordRaw } : { shield, shieldRaw, swordRaw, noHelmet: true } }) // (HROLF1: the Dane axe, no shield) // (ARCH2: a bow champion carries no shield)
     : (clipsOn ? rigClip : rigCaptain)(clipsOn ? SRC.cap : SRC.body, { team, weapon, pack: { shield, shieldRaw, helmet: L ? SRC.helmets[helmFile(pick('helm', L[SLOT_IX.helm]))] || null : SRC.helmets.red_crest, cape: capeOf(L), helmetMetal: HELM_METAL[armourFile(L ? pick('armour', L[SLOT_IX.armour]) : '')] } });
   if (!soldier && !own) { const a = SRC.armours[armourFile(L ? pick('armour', L[SLOT_IX.armour]) : '')]; (R.clip ? addClipArmour : addArmour)(R, a.geo, a.mat); }
   else if (!sp && !ab && ((u.kind === 'foot' && u.tier >= 2) || u.neutral)) { const a = SRC.armours[armourFile(L ? pick('armour', L[SLOT_IX.armour]) : '')]; addArmour(R, a.geo, a.mat); } // (the Armour upgrade: your army's armour over the tunic; the mountain's neutral soldiers always wear the steel, M1)
@@ -106,11 +108,15 @@ export function make(u) {
   if (ab && !abOwn) archerQuiver(R); // (Q1; her own archers carry theirs in the body)
   const bowman = !!ab && archerBow(R); // (ARCH2: every clip archer: the bow in the left fist, the bow clips)
   const cg = own ? champGear(R, cl) : null; // (C4i: her bow and arrows, her clip names)
+  let R2 = null; if (rm) { // (HROLF1) the second man beside the first, the ram at their hands between them; he moves as the first does (heroes.js)
+    R2 = rigClip(rm, { team, weapon: 'sword', pack: { noShield: true, noHelmet: true, swordRaw: new THREE.Group() } }); R2.root.position.set(RAMMERS.gap, 0, 0); R.root.add(R2.root);
+    const log = SRC.champShields.ram_hrolf ? SRC.champShields.ram_hrolf.clone(true) : null; if (log) { log.position.set(RAMMERS.gap / 2, RAMMERS.y, 0); log.scale.setScalar(RAMMERS.s); R.root.add(log); R.ramLog = log; }
+  }
   R.root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
   const sc = soldier ? SCALE * SOLDIER_SCALE : SCALE;
   R.root.scale.setScalar(sc);
   const fold = batchOn() ? foldGear(R, [R.shield, R.cape, R.slide]) : null; // (F17c: the spear's slide joint moves too: aimed and slid in his grip) // (F1b: his gear in one or two draws; ?f1=0 the old pieces)
-  const h = { R, cg, bowman, cl: own ? cl : null, fold, weapon, team, key: keyOf(u), run: 0, moveName: null, moveT: 0, hp: u.hp, blockHitT: -1, sc, mounted: !!u.mounted, U: null, legs: null };
+  const h = { R, R2, cg, bowman, cl: own ? cl : null, fold, weapon, team, key: keyOf(u), run: 0, moveName: null, moveT: 0, hp: u.hp, blockHitT: -1, sc, mounted: !!u.mounted, U: null, legs: null };
   if (u.mounted) { // on the warhorse: the rider sits on the saddle, and the unit moves as one
     const H = (!soldier && champHorse(cl)) || (soldier && swl && horseNamed(swl.cavHorse || 'horse_fjord')) || { tpl: SRC.horse, seat: SRC.seat }, // (C2b: his cavalry's horse)
       hc = cloneHorse(H.tpl, team), U = new THREE.Group();

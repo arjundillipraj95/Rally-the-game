@@ -5,7 +5,7 @@
 // Captains only for now: a few skinned meshes are cheap; soldiers (hundreds) need baked instancing.
 // SPLIT2: loading and making a figure are in heroload.js, horses in herohorse.js, distant figures in herofar.js.
 import * as THREE from 'three';
-import { ANIM, EXEC, FEEL } from '../config.js';
+import { ANIM, EXEC, FEEL, RAMMERS } from '../config.js';
 import { G } from '../core/state.js';
 import { scene } from './scene.js';
 import { applyPose, moveAt, mixPose, CLIPS, POSES } from './rig/captainrig.js';
@@ -229,8 +229,8 @@ function clipHero(u, a, h, dt, sp, blocking, hurt, P, rate, tag) {
 // Returns false when this one is left to the old renderer (models not loaded, mounted, dead).
 export function drawHero(u, a, dt) {
   // while the new models load, the old captain stays hidden (no flash of the old one)
-  if (on && !SRC) return !u.dead && (u.kind === 'captain' || u.kind === 'foot' || u.kind === 'arch' || u.kind === 'sword' || u.kind === 'cav');
-  if (!heroesOn() || (u.kind !== 'captain' && u.kind !== 'foot' && u.kind !== 'arch' && u.kind !== 'sword' && u.kind !== 'cav') || u.hidden) return false; // (C5 fix: swordsmen and riders too: they stood frozen / were the old figure)
+  if (on && !SRC) return !u.dead && (u.kind === 'captain' || u.kind === 'foot' || u.kind === 'arch' || u.kind === 'sword' || u.kind === 'cav' || u.kind === 'ram');
+  if (!heroesOn() || (u.kind !== 'captain' && u.kind !== 'foot' && u.kind !== 'arch' && u.kind !== 'sword' && u.kind !== 'cav' && u.kind !== 'ram') || u.hidden) return false; // (HROLF1: the rammers) // (C5 fix: swordsmen and riders too: they stood frozen / were the old figure)
   if (u.dead && !a.rag) return false; // (the fallen: drawn as they go down, lie there and sink (CORPSE1: to the end, never the old figure))
   let h = live.get(u);
   if (h && (h.weapon !== weaponOf(u) || h.key !== keyOf(u) || h.mounted !== !!u.mounted)) { drop(h); live.delete(u); h = null; }
@@ -266,7 +266,14 @@ export function drawHero(u, a, dt) {
   if (R.clip) lookAlong(R, h, top, u.face + (a.yaw || 0)); // (F26: his head, then his chest, toward the target)
   if (R.clip) stabArm(R, h, G.T, u, top); // (FEEL2b: the stab over the shield, aimed in the world once he's placed)
   if (R.shaft) aimShaft(u, h, R, dt);
+  if (h.R2) ramPair(u, h, dt); // (HROLF1)
   return true;
+}
+// (HROLF1) the rammers: the second man takes the first's pose; the ram thrusts forward with their blow
+function ramPair(u, h, dt) {
+  const A = h.R.inner, B = h.R2.inner; if (!h.pairs) { const m = new Map(); B.traverse(o => { if (o.isBone) m.set(o.name, o); }); h.pairs = []; A.traverse(o => { if (o.isBone && m.has(o.name)) h.pairs.push([o, m.get(o.name)]); }); }
+  for (const [a, b] of h.pairs) { b.quaternion.copy(a.quaternion); b.position.copy(a.position); }
+  const L = h.R.ramLog; if (L) { const want = u.swing > 0 || (u.pending && !u.dead) ? RAMMERS.thrust : 0; h.ramZ = (h.ramZ || 0) + (want - (h.ramZ || 0)) * Math.min(1, dt * 10); L.position.z = h.ramZ; }
 }
 // (FX2) a hit on a mounted champion reaches his horse: true when it rears
 // (C5) a wolf flinches low and skips aside, its head jerking away; it yelps, and snarls on a heavy blow. Returns the

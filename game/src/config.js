@@ -200,7 +200,7 @@ export const MAPS = {
   frost:  { id: 'frost',  name: 'Frost Hill',  desc: 'A snowy hill in the middle, walled off by pine forests and crags, with frozen ponds in two of the passes: on the ice you slide. Fighting downhill deals +20% damage and archers on top shoot 30% farther.', sky: 0xe4ecf2, fog: [60, 170], g1: 0xeef3f6, g2: 0xd7e0e8, g3: 0xb8c4ce, hill: 0x9aa6b2, rock: 0x8e969c },
 };
 
-export const KINDS = ['captain', 'foot', 'arch', 'thrower', 'sword', 'cav']; // (C2: the stone thrower) (C2b: the swordsman and the cavalryman)
+export const KINDS = ['captain', 'foot', 'arch', 'thrower', 'sword', 'cav', 'ram']; // (C2: the stone thrower) (C2b: the swordsman and the cavalryman) (HROLF1: Hrolf's rammers)
 // The Crown is for thinking: these small happenings stay out of the banners, the side feed and the
 // herald there (they still happen, and show in the results). Castles, the Crown, the war chest and the
 // last stands are the beats that move the plan, so they keep their voice.
@@ -220,13 +220,20 @@ export const STATS = {
   thrower: { hp: INF * UNITS.hp.thrower, dmg: 45, reach: 0, cd: 6, spd: 3.2, r: 1.4, block: 0, cost: 200, name: 'Stone thrower', range: 24, shoot: 6 }, // (C2: 300 health; a stone 45 at its centre; reload 6 s; slow)
   sword:   { hp: INF * UNITS.hp.sword, dmg: HIT, reach: 1.2, cd: .85, spd: 5.9, r: .55, block: .3, cost: 40, name: 'Swordsman' }, // (C2b: fast, a small shield)
   cav:     { hp: INF * UNITS.hp.cavMan, dmg: HIT, reach: 1.6, cd: .9, spd: 5.9, r: .95, block: 0, cost: 50, name: 'Cavalry' }, // (C2b: a swordsman on a horse; `cost` is the mount's)
+  // (HROLF1, Arjun 28 Nov) Hrolf's rammers: two men and a ram, one unit of two places; a soldier's blow every 2.5 s,
+  // `structX` times on gates, walls, the nexus, towers and stone throwers (about twice a thrower's per place)
+  ram:     { hp: INF * 2, dmg: HIT, reach: 1.6, cd: 2.5, spd: 4.5, r: .9, block: 0, cost: 80, name: 'Rammers', structX: 3 },
 };
 // (SPD1) one speed for every captain, the player's or the computer's: on foot, and the horse's multiple
 export const CAPTAIN_SPD = { foot: 6.2, mount: 1.8 };
 export const HUMAN_CAPTAIN = { dmg: INF * UNITS.hit.champ, spd: CAPTAIN_SPD.foot }; // (C1d: the same blow as a computer champion's)
-export const RECRUITS = ['foot', 'arch', 'thrower', 'sword', 'cav'];
+export const RECRUITS = ['foot', 'arch', 'thrower', 'sword', 'cav', 'ram'];
 // (C2) army places a soldier takes (every other kind: 1)
-export const PLACES = { thrower: 5, cav: 2 }; // (C2b: a mounted swordsman two)
+export const PLACES = { thrower: 5, cav: 2, ram: 2 }; // (C2b: a mounted swordsman two) (HROLF1: the rammers two)
+// (HROLF1) the rammers as drawn: the second man `gap` beside the first, the ram at their hands (`y` from his hips, `s` its
+// size), thrust `thrust` forward when they strike
+export const RAMMERS = { gap: .95, y: -.2, s: .85, thrust: .45 };
+export const RAM_TIERS = [{ hp: INF * 2, dmg: HIT, reach: 1.6, cd: 2.5, spd: 4.5, r: .9, block: 0, name: 'Rammers' }]; // (HROLF1: no upgrades yet)
 
 // Footman's 3 tiers: sword & shield -> spear, javelin & a better shield -> heavier armor & hp.
 // Index = number of foot upgrades bought (foot1 + foot2), so 0/1/2.
@@ -252,6 +259,8 @@ export const THROWER_TIERS = [
 // (C2b) the swordsman's tiers (design "Soldiers and their upgrades", Raider): base -> Pursuit (his first hit on a man
 // running slows him `pursuit` s by `slowK`; from behind x`behind`) -> Mail (+30% health, +15% damage, a better block).
 // Index = sw1 + sw2 bought. A champion's page may rename them and give the last its own look (C5: Ulfhednar).
+// (HROLF1) Hrolf's axemen from the Hirðmaðr tier (his page's tiers: bash): every third blow staggers a man `stun` s
+export const SHIELD_BASH = { stun: .4 };
 export const SWORD_TIERS = [
   { hp: INF * UNITS.hp.sword, dmg: HIT, reach: 1.2, cd: .85, spd: 5.9, r: .55, block: .3, pursuit: false, name: 'Swordsman' },
   { hp: INF * UNITS.hp.sword, dmg: HIT, reach: 1.2, cd: .85, spd: 5.9, r: .55, block: .3, pursuit: true, behind: 1.5, name: 'Swordsman (Pursuit)' },

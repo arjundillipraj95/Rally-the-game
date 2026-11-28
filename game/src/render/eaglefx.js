@@ -8,6 +8,7 @@ import { body } from '../core/body.js';
 import { spark, dust, shockwave, pow } from './effects.js';
 import { ringTex, eagleTex, decal, place, drop, starburst, FC, setFc } from './fxkit.js';
 import { impact } from './feel.js';
+import { leapOf } from '../core/sim/eagle.js'; // (HROLF1: Thunder Drop too)
 
 const live = new Map(); // unit id -> { u, x, z, t0, d, ring, inner, bird }
 const flash = []; // (FX1) the slam's ring, blown out and fading
@@ -17,7 +18,7 @@ const standUp = u => { if (u.act && u.act.name === 'eagle' && !u.eagle) u.act = 
 bus.on('fxmsg', e => { if (e && e.u) setFc(e.u); // (BAL1)
   if (!e.u) return;
   if (e.k === 'fxeagle') {
-    const [x, z, late] = at(e.q), d = champOf(e.u.ti).ult; if (!d || !Number.isFinite(x)) return; const t0 = G.T - (late ? d.crouch : 0); // (FEEL2c: a lock-on's circle comes as he leaves the ground)
+    const [x, z, late] = at(e.q), d = leapOf(e.u.ti); if (!d || !Number.isFinite(x)) return; const t0 = G.T - (late ? d.crouch : 0); // (FEEL2c: a lock-on's circle comes as he leaves the ground)
     clear(e.u.id);
     const ring = decal(ringTex, d.r * 2, d.r * 2, { color: FC }), inner = decal(ringTex, d.r * 2, d.r * 2, { opacity: .8, color: FC }), bird = decal(eagleTex, 4.4, 2.75, { add: false, opacity: 0, color: 0x000000 });
     place(ring, x, z); place(inner, x, z, 0, .14); bird.visible = false;
@@ -28,9 +29,9 @@ bus.on('fxmsg', e => { if (e && e.u) setFc(e.u); // (BAL1)
     shockwave(x, z, 5, FC); shockwave(x, z, 3, 0xfff1c2); spark(x, (e.u.y || 0) + .6, z, FC, 30);
     for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; dust(x + Math.sin(a) * 2.2, z + Math.cos(a) * 2.2); }
     { // (FX1) the slam lands: a big flash, the ground ring blown out, and every enemy in it reels (a champion's screen flashes red)
-      const d = champOf(e.u.ti).ult, r = (d && d.r) || 4, gy = (e.u.y || 0) + .8; starburst(x, gy + .6, z, 6); shockwave(x, z, r * 1.6, 0xfff1c2);
+      const d = leapOf(e.u.ti), r = (d && d.r) || 4, gy = (e.u.y || 0) + .8; starburst(x, gy + .6, z, 6); shockwave(x, z, r * 1.6, 0xfff1c2);
       const blast = decal(ringTex, r * 2.4, r * 2.4, { opacity: 1, color: FC }); place(blast, x, z, 0, .15); flash.push({ m: blast, t0: G.T });
-      pow(x, gy + 2.2, z, 'SLAM!', FC, 3);
+      pow(x, gy + 2.2, z, d && d.slot === 'special' ? 'THUD!' : 'SLAM!', FC, 3);
       for (const o of G.units) if (!o.dead && o !== e.u && isEnemy(o, e.u) && Math.hypot(o.x - x, o.z - z) < r + .6) impact(o, e.u, o.leader ? 1.3 : .6);
     }
     const me = G.player, dd = me && !me.dead ? Math.hypot(me.x - x, me.z - z) : 99;
@@ -51,7 +52,7 @@ export function drawEagle() {
     L.inner.scale.setScalar(Math.max(.05, 1 - k)); L.inner.material.opacity = .5 + .5 * k;
     if (t > d.crouch) {
       const jy = Math.max(0, u.jy || 0), s = (.9 + .4 * Math.min(1, jy / d.h)) * body.champ, f = u.face || 0;
-      L.bird.visible = true; place(L.bird, u.x + Math.sin(f) * 1.2, u.z + Math.cos(f) * 1.2, f, .16); L.bird.scale.set(s, 1, s);
+      L.bird.visible = d.slot !== 'special'; place(L.bird, u.x + Math.sin(f) * 1.2, u.z + Math.cos(f) * 1.2, f, .16); L.bird.scale.set(s, 1, s);
       L.bird.material.opacity = .35 + .3 * Math.min(1, jy / d.h);
     }
   }

@@ -229,6 +229,7 @@ function captainAttack0(p) {
     p.beats = combo === 0 ? 0 : p.remote && p.rbIn != null ? p.rbIn : onBeat ? (p.beats || 0) + 1 : 0; p.rbIn = null;
     Object.assign(p.pending, { mult: fin ? S.finisherMult : S.mult, cleave: fin, spin: fin, kb: fin ? 1.25 : .25 }); // light hits keep him in reach, the finisher spins and launches
     const tb = champOf(p.ti).combo; // (C3a: a champion whose third blow is the shield bash: his boosted hit, like every champion's third; it staggers, no more)
+    if (!fin && tb && tb.sweep) { Object.assign(p.pending, { cleave: true, spin: false, arc: tb.sweep.arc / 2, cleaveX: 1, cleaveN: tb.sweep.n }); } // (HROLF1: his two sweeps, the whole arc in front at full)
     if (fin && tb && tb.chop) { Object.assign(p.pending, { mult: S.finisherMult, cleave: true, spin: false, arc: tb.chop.arc / 2, cleaveX: 1, cleaveN: tb.chop.n, kb: tb.chop.kb, reachB: tb.chop.reachB }); fx('fxmsg', { k: 'fxchop', u: p }); } // (C5b: her overhead chop, the whole arc in front)
     else if (fin && tb && tb.bash) { Object.assign(p.pending, { mult: S.finisherMult, cleave: false, spin: false, kb: BASH.kb, stun: tb.stun, reachB: .3 }); sound('thud', p.x, p.z); }
     else if (fin && p.human && p.beats >= 2) { // on the beat all the way: the rhythm finisher
