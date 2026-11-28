@@ -48,6 +48,23 @@ body.bs #armyBtn{border:2px solid #ffd36e;background:rgba(120,34,20,.42);min-wid
 #armyBtn.ready{box-shadow:0 0 14px rgba(255,211,110,.6);animation:armyPulse 1.2s ease-in-out infinite;}
 @keyframes armyPulse{50%{box-shadow:0 0 22px rgba(255,211,110,.9);}}
 #armyBtn.cancel{background:rgba(200,30,20,.55);border-color:#ff6a5a;}
+/* (AIM2, Arjun 28 Nov) the army ult: a round button in the thumb arc, above the ult; its horn fills a ring round it */
+body.bs .pad #armyBtn{position:absolute;overflow:visible;width:calc(var(--S) * .88);height:calc(var(--S) * .88);min-width:0;border-radius:50%;padding:0;
+  right:calc((var(--A) - var(--S) * .88) / 2 - var(--g) * .4);bottom:calc(var(--A) + var(--g) * 2.4 + var(--U));
+  display:flex;align-items:center;justify-content:center;border:2px solid transparent;background:rgba(120,34,20,.42);}
+body.bs .pad #armyBtn[hidden]{display:none;}
+body.bs .pad #armyBtn > svg{width:52%;height:52%;}
+body.bs .pad #armyBtn #armyT{position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);white-space:nowrap;font:800 9px var(--body);letter-spacing:.07em;text-transform:uppercase;color:#fff;text-shadow:0 1px 2px #000;}
+body.bs .pad #armyBtn #armyBar{display:none;}
+body.bs .pad #armyBtn::before{content:'';position:absolute;inset:-5px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(#ffd36e calc(var(--chg,0) * 360deg), rgba(40,30,14,.55) 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));}
+body.bs .pad #armyBtn.cancel{background:rgba(200,30,20,.55);}
+/* (AIM2) the ✕ above the buttons while a move is aimed: let go on it to cancel */
+#aimX{position:fixed;right:calc(var(--safeR, 0px) + 190px);top:62px;width:54px;height:54px;border-radius:50%;display:none;align-items:center;justify-content:center;
+  font:700 26px/1 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.75);z-index:60;pointer-events:none;transition:transform .08s;}
+#aimX.on{display:flex;}
+#aimX.hot{background:rgba(200,30,20,.8);border-color:#ff6a5a;transform:scale(1.15);}
 
 /* Fortify: one button, over the bottom row, while you stand in a castle you hold */
 #fortBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(8px, env(safe-area-inset-bottom,0px)) + clamp(46px,15vh,62px));

@@ -83,7 +83,8 @@ export function bindInput(actions) {
       if (d > R) { joy.ox += dx * (1 - R / d) * .4; joy.oy += dy * (1 - R / d) * .4; }
       joy.x = clamp(dx / R, -1, 1); joy.y = clamp(dy / R, -1, 1); const m = Math.hypot(joy.x, joy.y); if (m > 1) { joy.x /= m; joy.y /= m; }
     } else if (e.pointerId === look.id) {
-      if (camMode.fixed) lookDrag(e.clientX - look.lx, e.clientY - look.ly); // (CAM1: no turning; dead, it moves the camera round the field)
+      if (AB.aim.on) { /* (AIM2: the camera stays still while a move is aimed) */ }
+      else if (camMode.fixed) lookDrag(e.clientX - look.lx, e.clientY - look.ly); // (CAM1: no turning; dead, it moves the camera round the field)
       else { cam.yaw -= (e.clientX - look.lx) * .0075; cam.pitch = clamp(cam.pitch + (e.clientY - look.ly) * .004, .12, .75); }
       look.lx = e.clientX; look.ly = e.clientY;
     }
@@ -175,7 +176,8 @@ export function bindInput(actions) {
   // keyboard: hold V and point with the mouse
   addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; if (e.pointerType === 'mouse' && inp.keys.KeyV) aimMove(e.clientX, e.clientY, false); });
   // Order: tap to step to the next order; press and drag to place a held line where you point
-  // (drag onto enemy men: attack that group; with the rally horn full, press and hold still: sound it)
+  // (drag onto enemy men: attack that group; with the rally horn full, press and hold still: sound it; AIM2: not for a
+  // champion with an army ult, which has its own button in the thumb arc)
   const cmd = $('cmdBtn'); let cmdPtr = null, rallyT = null, rallied = false;
   // a tap steps to the next order; a quick double tap: Follow me (from whatever it was)
   let lastTapAt = 0;
@@ -190,7 +192,7 @@ export function bindInput(actions) {
     cmdPtr = e.pointerId; cmd.classList.add('held'); rallied = false; try { cmd.setPointerCapture(e.pointerId); } catch (_) {}
     const me = G.teams[G.myTi];
     clearTimeout(rallyT);
-    if (me && me.rally >= 100) rallyT = setTimeout(() => { if (cmdPtr === e.pointerId && !holdSt.moved) { rallied = true; holdCancel(); A.rally(); } }, RALLY.hold * 1000);
+    if (me && me.rally >= 100 && !document.body.classList.contains('bs')) rallyT = setTimeout(() => { if (cmdPtr === e.pointerId && !holdSt.moved) { rallied = true; holdCancel(); A.rally(); } }, RALLY.hold * 1000);
   });
   cmd.addEventListener('pointermove', e => { if (e.pointerId === cmdPtr) holdMove(e.clientX, e.clientY, e.pointerType !== 'mouse'); });
   const cmdUp = e => {

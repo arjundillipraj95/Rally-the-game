@@ -19,7 +19,7 @@ const TIPS = {
   ride: 'Hold Attack as you ride at someone. Let go when the ring turns gold',
   draw: 'Tap Attack for a quick shot, or hold to draw. Let go when the aim turns gold', // (FEEL2g)
   rider: 'A rider is coming! Tap Block as his weapon glints, or plant a spear',
-  horn: 'Your rally horn is full! Press and hold the Order button to sound it',
+  horn: 'Your army ult is ready! Tap its gold button, or drag it to aim', // (AIM2: its own button above the ult)
   attack: 'Drag the Order button onto enemies to send your men at them',
   vcharge: 'Volley landed! Order Charge now: they hit harder',
   push: 'Shieldwall: press Attack to heave the whole wall forward',

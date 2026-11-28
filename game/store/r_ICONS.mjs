@@ -6,7 +6,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader'] });
 const page = await open(browser, 851, 393, { q: '?crown2=1&champ=sigrun', quality: 'low' });
 const miss = await page.evaluate(async () => { const B = await import('/src/ui/battlehud.js'), C = await import('/src/champions/index.js');
-  const out = []; for (const p of Object.values(C.CHAMPS)) for (const s of ['sp1', 'sp2', 'ult']) { const d = p[s]; if (d && !B.ICON[d.short]) out.push(`${p.id}.${s} (${d.short})`); } return { n: Object.keys(C.CHAMPS).length, out }; });
+  const out = []; for (const p of Object.values(C.CHAMPS)) for (const s of ['sp1', 'sp2', 'ult', 'armyUlt']) { const d = p[s]; if (d && !B.ICON[d.short]) out.push(`${p.id}.${s} (${d.short})`); } return { n: Object.keys(C.CHAMPS).length, out }; });
 ok(miss.n >= 3 && !miss.out.length, `every move has an icon (${miss.n} champions${miss.out.length ? '; missing: ' + miss.out.join(', ') : ''})`);
 await page.click('#segMode button[data-v="crown"]'); await page.click('#goBtn'); await frames(page, 20);
 await page.evaluate(async () => { const { G } = window.__fb, st = await import('/src/champions/stats.js'); G.teams[G.myTi].lvl = 7; st.applyChamp(G.player); }); await frames(page, 10);

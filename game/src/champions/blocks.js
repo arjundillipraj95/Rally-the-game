@@ -51,7 +51,14 @@ export const ram = (u, at, d) => startRam(u, at, d);
 // where a press aims: straight ahead for a page that says so (aimFace), else autoAim
 // (C5) a move with a reach of its own from the saddle (rideRange); one that a tap aims at simply the nearest enemy (tapNear)
 export const rangeOf = (u, d) => (u && u.mounted && d.rideRange ? d.rideRange : d.range);
-export const aimOf = (u, d) => d.aimAway ? awayAim(u, d.dist || 5) : d.aimFace ? { x: u.x + Math.sin(u.face) * (d.range || 5), z: u.z + Math.cos(u.face) * (d.range || 5) } : d.tapNear ? Object.assign(autoAimNear(u, rangeOf(u, d)), { tap: true }) : autoAim(u, rangeOf(u, d) || 8);
+export const aimOf = (u, d) => d.aimAway ? awayAim(u, d.dist || 5) : d.aimFace ? tapFace(u, d) : d.tapNear ? Object.assign(autoAimNear(u, rangeOf(u, d)), { tap: true }) : autoAim(u, rangeOf(u, d) || 8);
+// (AIM2, Arjun 28 Nov) a tap on a move aimed by its direction (the Ram, an army's march): at the nearest enemy champion
+// within its charge (an army ult: the nearest enemy within its reach), else straight ahead
+function tapFace(u, d) {
+  const R = d.range || 5, army = !!(d.reach || d.r), far = army ? d.reach || R * 2 : (u.mounted && d.rideDist ? d.rideDist : d.dist || R) + 1;
+  let b = null, bd = 1e9; for (const o of foes(u, o => (army || o.leader) && Math.hypot(o.x - u.x, o.z - u.z) < far + (o.r || 0))) { const dd = Math.hypot(o.x - u.x, o.z - u.z) - (o.leader ? 1e4 : 0); if (dd < bd) { bd = dd; b = o; } }
+  return b ? { x: b.x, z: b.z, u: b } : { x: u.x + Math.sin(u.face) * R, z: u.z + Math.cos(u.face) * R };
+}
 function autoAimNear(u, r) { let b = null, bd = 1e9; for (const o of foes(u, o => Math.hypot(o.x - u.x, o.z - u.z) < r + (o.r || 0))) { const dd = Math.hypot(o.x - u.x, o.z - u.z) - (o.leader ? 1e4 : 0); if (dd < bd) { bd = dd; b = o; } } return b ? { x: b.x, z: b.z, u: b } : { x: u.x + Math.sin(u.face) * r, z: u.z + Math.cos(u.face) * r }; } // (HUNT1: a champion in reach first)
 // a shield raised for a while: Shield of Cassius (core/sim/scutum.js)
 export const raise = (u, d) => raiseScutum(u, d);

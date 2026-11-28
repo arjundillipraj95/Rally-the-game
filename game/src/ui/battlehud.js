@@ -20,12 +20,17 @@ export const ICON = { Ram: '<rect x="3" y="6" width="7" height="12" rx="2"/><pat
   Pounce: '<path d="M3 19c4-9 9-12 15-11"/><path d="M15 5l4 3-4 3"/><path d="M14 15l2 5M17 14l3 4M11 16l1 5"/>', // (C5: a leap and three claws)
   Spin: '<path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M17 2v4h4"/><path d="M12 8v8M9 9l6 6"/>', // (an axe spinning)
   Rage: '<path d="M6 21 16 7"/><path d="M13 4c3-1 6 1 7 4-2 0-3 1-4 3-1-3-2-5-3-7z" fill="#fff"/><path d="M8 9c-1-2 0-4 1-5 0 2 1 2 2 3-1 1-2 1-3 2zM18 15c2 0 3 2 2 4-1-1-2-1-3-1 1-1 1-2 1-3zM4 13c0-2 1-3 2-3 0 1 1 2 1 3H4z"/>', // (RAGE1: an axe wrapped in flame)
+  Testudo: '<rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1"/><rect x="3" y="13" width="8" height="7" rx="1"/><rect x="13" y="13" width="8" height="7" rx="1"/><path d="M7 7.5h0M17 7.5h0M7 16.5h0M17 16.5h0"/>', // (AIM2: locked shields)
+  Snout: '<path d="M12 3 3 20h18z"/><path d="M12 9v7M9 14l3 3 3-3"/>', // (AIM2: the wedge, charging)
+  Storm: '<path d="M5 3l3 8M11 2l2 8M17 3l-2 8"/><ellipse cx="12" cy="18" rx="8" ry="3"/>', // (AIM2: arrows falling on a circle)
   Hunt: '<path d="M4 4l4 5h8l4-5-1 9-3 4-4 3-4-3-3-4z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/>' }; // (a wolf's head)
 function icons(duel) {
   const key = G.myTi + ':' + duel; if (iconFor === key) return; iconFor = key;
   for (let k = 1; k <= 3; k++) { const b = $('ab' + k), d = slotDef(G.myTi, ['sp1', 'sp2', 'ult'][k - 1]); if (!b || !d) continue;
     const name = duel && k < 3 ? (k === 1 ? 'Block' : 'Evade') : d.short; b.querySelectorAll('.abI').forEach(n => n.remove());
     if (ICON[name]) b.insertAdjacentHTML('afterbegin', svg(ICON[name])); }
+  { const b = $('armyBtn'), d = slotDef(G.myTi, 'armyUlt'), s = b && b.querySelector('svg'); // (AIM2: the army ult's own picture)
+    if (s && d && ICON[d.short]) s.outerHTML = svg(ICON[d.short]).replace('class="abI"', 'class="abI" style="color:#ffe7a3"'); }
 }
 const set = (el, k, v) => { if (el && el[k] !== v) el[k] = v; };
 
@@ -50,7 +55,7 @@ export function battleHud() {
   // the army ult: the horn's bar; lit when full
   { const b = $('armyBtn'), d = slotDef(G.myTi, 'armyUlt'); set(b, 'hidden', !d);
     if (d) { const r = Math.min(100, me.rally || 0), lock = !unlocked(G.myTi, 'armyUlt');
-      b.querySelector('#armyBar b').style.width = r + '%'; set($('armyT'), 'textContent', lock ? 'Locked' : d.short || d.name);
+      b.querySelector('#armyBar b').style.width = r + '%'; b.style.setProperty('--chg', (lock ? 0 : r / 100).toFixed(3)); set($('armyT'), 'textContent', lock ? 'Locked' : d.short || d.name);
       b.classList.toggle('ready', r >= 100 && !lock); b.setAttribute('aria-label', `Army ult: ${d.name}${r >= 100 ? ', ready' : ''}`); } }
   // Fortify: only in a castle you hold
   { const b = $('fortBtn'), cw = G.mode === 'crown' && p && !p.dead ? castleHere(G.myTi) : null; set(b, 'hidden', !cw);

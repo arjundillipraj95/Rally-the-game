@@ -36,22 +36,27 @@ const lineTex = (() => {
   g.fillStyle = 'rgba(255,236,170,1)'; g.beginPath(); g.moveTo(32, 0); g.lineTo(62, 46); g.lineTo(2, 46); g.closePath(); g.fill(); // (the head)
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 })();
-let slab = null, ring = null;
-const clear = () => { drop(slab); drop(ring); slab = ring = null; clearMarks(); };
+let slab = null, ring = null, band = null, reachR = null;
+const clear = () => { drop(slab); drop(ring); drop(band); drop(reachR); slab = ring = band = reachR = null; clearMarks(); };
+// (AIM2) the ✕ above the buttons while a move is aimed: let go on it and nothing fires
+let xEl = null;
+const xBtn = () => { if (!xEl) { xEl = document.createElement('div'); xEl.id = 'aimX'; xEl.setAttribute('aria-hidden', 'true'); xEl.textContent = '\u2715'; document.body.appendChild(xEl); } return xEl; };
+const xOff = () => { if (xEl) xEl.classList.remove('on', 'hot'); };
+const inside = (r, e) => e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
 
-export function aimStart(k, el, e, charge = false) { Object.assign(aim, { on: true, k, el, sx: e.clientX, sy: e.clientY, dx: 0, dy: 0, drag: false, cancel: false, charge, full: false }); }
+export function aimStart(k, el, e, charge = false) { Object.assign(aim, { on: true, k, el, sx: e.clientX, sy: e.clientY, dx: 0, dy: 0, drag: false, cancel: false, charge, full: false }); xBtn().classList.add('on'); }
 // (FIX9) the way the drag aims, or null before it's a drag
 export const dragAngle = () => (aim.on && aim.drag && !aim.cancel ? dirOf().a : null);
 export function aimMove(e) {
   if (!aim.on) return;
   aim.dx = e.clientX - aim.sx; aim.dy = e.clientY - aim.sy;
   if (Math.hypot(aim.dx, aim.dy) > DRAG) aim.drag = true;
-  const r = aim.el.getBoundingClientRect(); aim.cancel = aim.drag && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
-  aim.el.classList.toggle('cancel', aim.cancel);
+  const onX = !!xEl && inside(xEl.getBoundingClientRect(), e); aim.cancel = onX || (aim.drag && inside(aim.el.getBoundingClientRect(), e));
+  aim.el.classList.toggle('cancel', aim.cancel); if (xEl) xEl.classList.toggle('hot', onX);
 }
 // let go: null to cancel, {} for a tap (the usual aim), or the point aimed at
 export function aimEnd() {
-  if (!aim.on) return null; aim.on = false; aim.el.classList.remove('cancel'); clear();
+  if (!aim.on) return null; aim.on = false; aim.el.classList.remove('cancel'); clear(); xOff();
   if (aim.cancel) return null;
   { const d0 = slotDef(G.myTi, SLOTS[aim.k]); if (d0 && d0.tapOnly) return {}; } // (RAGE1: a self buff: no aiming)
   if (aim.drag) { // (AIM1: a drag onto nobody, for a move that needs someone: cancelled, no recharge)
@@ -60,7 +65,7 @@ export function aimEnd() {
   }
   return aim.drag ? point() || {} : {};
 }
-export function aimCancel() { if (aim.on) { aim.on = false; aim.el.classList.remove('cancel'); clear(); } }
+export function aimCancel() { if (aim.on) { aim.on = false; aim.el.classList.remove('cancel'); clear(); } xOff(); }
 
 // where the drag points, in the world: its direction, and how far out (the drag's length over FULL px, of the range)
 function dirOf() {
@@ -126,13 +131,29 @@ export function drawAbilAim() {
     const len = d.len, wd = (d.w || .6) * 2 + .5;
     if (!slab || Math.abs(slab.userData.len - len) > .05) { drop(slab); slab = decal(lineTex, wd, len, { add: false, from: 0, opacity: op }); slab.userData.len = len; slab.userData.t0 = performance.now(); }
     place(slab, p.x, p.z, a, .14);
+  } else if (slot === 'armyUlt' && (d.aimFace || !d.r)) { drawBand(p, a, d); // (AIM2: a march or a charge: the army band)
   } else {
     const at = point(); if (!at) return; const r = d.aimAway ? 1 : slot === 'sp2' ? 1.6 : slot === 'armyUlt' ? d.r || 3 : d.r || 2;
     if (!ring) ring = decal(ringTex, r * 2, r * 2, { add: false, from: .5, opacity: op, color: 0xdfeaff });
     const k = d.aimAway ? d.dist || 5 : 1.6; // (ARCH2: a dodge's ring where she lands)
     place(ring, slot === 'sp2' ? p.x + Math.sin(a) * k : at.x, slot === 'sp2' ? p.z + Math.cos(a) * k : at.z, a, .14);
+    if (slot !== 'sp2' && d.range) { // (AIM2: a circle move: a faint ring round him, as far as it can land)
+      if (!reachR || Math.abs(reachR.userData.R - d.range) > .05) { drop(reachR); reachR = decal(ringTex, d.range * 2, d.range * 2, { add: false, from: .5, opacity: .35, color: 0xfff2d0 }); reachR.userData.R = d.range; }
+      place(reachR, p.x, p.z, 0, .12);
+    }
   }
 }
+// (AIM2) the army band: as wide as his army across the way it goes, from his soldiers' middle (from him when they're
+// spread far off) to where they'll march or charge
+function drawBand(p, a, d) {
+  const men = G.units.filter(u => !u.dead && !u.leader && u.ti === G.myTi && Math.hypot(u.x - p.x, u.z - p.z) < 40);
+  let cx = p.x, cz = p.z; if (men.length) { cx = men.reduce((s, u) => s + u.x, 0) / men.length; cz = men.reduce((s, u) => s + u.z, 0) / men.length; }
+  if (Math.hypot(cx - p.x, cz - p.z) > 8) { cx = p.x; cz = p.z; }
+  const dx = Math.sin(a), dz = Math.cos(a); let side = 0; for (const u of men) side = Math.max(side, Math.abs((u.x - cx) * dz - (u.z - cz) * dx));
+  const wd = Math.min(14, Math.max(4, side * 2 + 2)), at = point(), len = at ? Math.max(4, (at.x - cx) * dx + (at.z - cz) * dz) : 6;
+  if (!band || Math.abs(band.userData.len - len) > .2 || Math.abs(band.userData.wd - wd) > .2) { drop(band); band = decal(slabTex, wd, len, { add: false, from: 0, opacity: .85, color: 0xa8ceff }); band.userData.len = len; band.userData.wd = wd; }
+  place(band, cx, cz, a, .14);
+}
 // (tests) what's on the ground now
-export const aimShown = () => ({ slab: slab ? +slab.userData.len.toFixed(2) : 0, ring: !!ring, yaw: +cam.yaw.toFixed(2), a: aim.on && aim.drag ? +dirOf().a.toFixed(2) : null });
+export const aimShown = () => ({ slab: slab ? +slab.userData.len.toFixed(2) : 0, ring: !!ring, band: band ? +band.userData.wd.toFixed(2) : 0, reach: !!reachR, x: !!(xEl && xEl.classList.contains('on')), yaw: +cam.yaw.toFixed(2), a: aim.on && aim.drag ? +dirOf().a.toFixed(2) : null });
 window.__aim = { shown: aimShown, cam }; // (tests: this page's own copies)
