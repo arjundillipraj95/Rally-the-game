@@ -81,7 +81,7 @@ export function evadeKind(p, wx, wz, mag) {
 export function captainEvade(p, kind, remote = false) {
   if (!p || p.dead || p.mounted || p.carrying || p.execT > 0 || p.execA || p.execV) return false;
   if (!remote && (p.stun > 0 || (p.evadeCd || 0) > 0)) return false;
-  if ((p.st ?? STAMINA.max) < STAMINA.evade) { if (p.isMe || (G.role === 'client' && p === G.player)) fx('fxmsg', { k: 'fxtired', u: p }); return false; } // (winded: no evade)
+  if (p.duelId && (p.st ?? STAMINA.max) < STAMINA.evade) { if (p.isMe || (G.role === 'client' && p === G.player)) fx('fxmsg', { k: 'fxtired', u: p }); return false; } // (winded: no evade)
   spendSt(p, STAMINA.evade);
   const ref = evadeRef(p), side = kind === 'left' ? 1 : kind === 'right' ? -1 : 0, E = EVADE[side ? 'side' : kind];
   if (!E) return false;
@@ -102,7 +102,7 @@ export function captainEvade(p, kind, remote = false) {
 // a computer captain sees a captain's blow coming his way: now and then he gets out of it, and a
 // hardened one comes straight back with the follow-up
 function aiEvade(u, from) {
-  if (!u || u.human || u.dead || u.mounted || u.stun > 0 || (u.evadeCd || 0) > 0 || u.execT > 0 || u.execReady) return;
+  if (!u || !u.duelId || u.human || u.dead || u.mounted || u.stun > 0 || (u.evadeCd || 0) > 0 || u.execT > 0 || u.execReady) return;
   if (Math.random() > EVADE.ai[G.diff]) return;
   const kinds = ['left', 'right', 'back'], k = kinds[Math.floor(Math.random() * 3)];
   u.dashT = 0; if (!captainEvade(u, k)) return;
@@ -289,7 +289,7 @@ function streakFinisher(p) {
 export function captainBash(p) {
   if (!p || p.dead || p.mounted || p.carrying || airborne(p)) return false;
   if (p.ripN > 0 && p.riposteT > G.T) return false; // (a parry just now: the riposte)
-  if ((p.bashCd || 0) > G.T || p.cd > 0 || p.stun > 0 || (p.st ?? STAMINA.max) < STAMINA.bash) return false;
+  if ((p.bashCd || 0) > G.T || p.cd > 0 || p.stun > 0 || (p.duelId && (p.st ?? STAMINA.max) < STAMINA.bash)) return false;
   const v = softAim(p, BASH.reach + 1); if (!v) return false;
   p.face = Math.atan2(v.x - p.x, v.z - p.z);
   if (!startSwing(p, v)) return false;

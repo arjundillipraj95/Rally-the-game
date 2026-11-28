@@ -3,7 +3,7 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-11-28 (HIST1 battle history + Rage icon built on launch26; RAGE1 shipped).
+Last updated: 2026-11-28 (HIST1 and STAM1 shipped).
 
 ## Live on main (26 Nov)
 - The relaunch: new mountain (MAP), castles (CASTLE1-10, ORD1), champions Titus (C3), Devi (C4), Sigrun (C5), Stage 1
@@ -40,8 +40,11 @@ Last updated: 2026-11-28 (HIST1 battle history + Rage icon built on launch26; RA
 - RAGE1 (card, shipped 28 Nov): Sigrun's Berserkergang replaces Spin (5 s +15% dmg, +20% speed, +25% attack
   speed, hits slow 15%; her screen's edges red). r_RAGE1.
 
-- HIST1 (card, 28 Nov, launch26 only): History on the main menu (battles from Play, phone + account, last 100; tap
-  for the summary); the Rage icon; r_ICONS checks every move has one. r_HIST1. Waiting for "ship".
+- HIST1 shipped 28 Nov: History on the main menu (battles from Play, phone + account, last 100; tap for the summary);
+  the Rage icon; r_ICONS checks every move has one. r_HIST1.
+- STAM1 shipped 28 Nov: stamina only in a duel (bar only there); computers dodge only in a duel; a champion's mount
+  heals in his home (+18/s) or a held castle (+20/s) and +6/s off the horse. r_STAM1. Known: r_C3k, r_C3b, r_C5d,
+  r_F9 fail before this too (charge/wolf tests: need a look).
 
 ## Agreed, not built (fight feel)
 - FEEL6 Sigrun shipped (card). Next fight-feel step: each champion's soldiers (Devi's archers first).

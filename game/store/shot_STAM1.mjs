@@ -1,0 +1,22 @@
+// STAM1 look: no stamina bar in a normal fight; the bar in a duel; a mount healing at home. Shots in /tmp/stam.
+import { chromium } from 'playwright';
+import { mkdirSync } from 'fs';
+import { open, frames } from './stage.mjs';
+mkdirSync('/tmp/stam', { recursive: true });
+const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader'] });
+const page = await open(browser, 851, 393, { q: '?crown2=1&champ=titus', quality: 'low' });
+await page.click('#segMode button[data-v="crown"]'); await page.click('#goBtn'); await frames(page, 20);
+for (let k = 0; k < 40 && (await page.evaluate(() => window.__fb.G.T)) < 16; k++) await frames(page, 30);
+const ev = f => page.evaluate(f);
+await ev(() => { const { G } = window.__fb, me = G.player; me.st = 20; for (let k = 0; k < 6; k++) window.__fb.step(1); window.__frame(3); });
+await frames(page, 6); await page.screenshot({ path: '/tmp/stam/1-fight-no-bar.png' });
+await ev(() => { const me = window.__fb.G.player; Object.defineProperty(me, 'duelId', { get: () => 99, set: () => {}, configurable: true }); me.st = 40; window.__frame(3); });
+await frames(page, 6); await page.screenshot({ path: '/tmp/stam/2-duel-bar.png' });
+await ev(() => { const me = window.__fb.G.player; delete me.duelId; me.duelId = 0; });
+await ev(async () => { const { G } = window.__fb, me = G.player, A = await import('/src/core/sim/army.js'), S = await import('/src/core/state.js');
+  const c = S.colorOf(me.ti), h = G.layout.homes.find(x => x.c === c); me.x = h.x; me.z = h.z; me.mounted = false; me.horseHp = A.horseMax(me.ti) * .2; window.__frame(3); });
+await frames(page, 6); await page.screenshot({ path: '/tmp/stam/3-home-start.png' });
+const hp = await ev(() => { for (let k = 0; k < 4 * 30; k++) window.__fb.step(1); window.__frame(3); return Math.round(window.__fb.G.player.horseHp); });
+await frames(page, 6); await page.screenshot({ path: '/tmp/stam/4-home-4s.png' });
+console.log('mount after 4 s at home:', hp);
+await browser.close();

@@ -1,5 +1,5 @@
 // Battle rules: captain duels and executions.
-import { TEAMS, EXEC, MORALE, DUEL, ARMOUR } from '../../config.js';
+import { TEAMS, EXEC, MORALE, DUEL, ARMOUR, STAMINA } from '../../config.js';
 import { G, isEnemy, colorOf } from '../state.js';
 import { rnd, angDiff } from '../world.js';
 import { fx, say, sound, spark } from './util.js';
@@ -59,7 +59,7 @@ function startDuel(d) {
   if (!canFight(a) || !canFight(b)) { endDuel(d, 'off'); return; }
   d.state = 'on'; d.t = DUEL.time; d.graceT = 1.2; d.slotT = 0; d.t0 = G.T;
   d.x = (a.x + b.x) / 2; d.z = (a.z + b.z) / 2;
-  a.duelId = b.duelId = d.id; a.dueled = b.dueled = true;
+  a.duelId = b.duelId = d.id; a.dueled = b.dueled = true; a.st = b.st = STAMINA.max; // (STAM1: a duel starts with full breath)
   a.foe = b; b.foe = a; a.fd = b.fd = Math.hypot(a.x - b.x, a.z - b.z);
   for (const u of [a, b]) { u.guardT = 0; u.windup = 0; u.heavyCharge = 0; u.pending = null; }
   say('duelOn', a.ti, b.ti); fx('fxmsg', { k: 'fxduel', u: b, a });

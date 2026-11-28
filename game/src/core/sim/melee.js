@@ -57,14 +57,16 @@ export function nearestEnemyCastle(u) {
 }
 export const aiDmg = ti => G.teams[ti] && G.teams[ti].human ? 1 : DIFF[G.diff].dmg;
 // ---------- stamina (captains; see STAMINA) ----------
-export const winded = u => !!u && u.leader && (u.st ?? STAMINA.max) < STAMINA.low;
+// (STAM1, Arjun 28 Nov: stamina only in a duel. Outside one nothing costs breath and nobody is winded;
+// his bar sits full and hidden, and a duel starts him full.)
+export const winded = u => !!u && u.leader && !!u.duelId && (u.st ?? STAMINA.max) < STAMINA.low;
 export function spendSt(u, n) { // (false: he hadn't enough, and spends what he had)
-  if (!u.leader) return true;
+  if (!u.leader || !u.duelId) return true;
   const had = u.st ?? STAMINA.max; u.st = Math.max(0, had - n); u.stT = G.T; return had >= n;
 }
 export function staminaTick(dt) {
   for (const s of G.teams) { const L = s.leader; if (!L || L.dead) continue;
-    if (L.st == null) L.st = STAMINA.max;
+    if (L.st == null || !L.duelId) { L.st = STAMINA.max; continue; } // (STAM1)
     if (G.T - (L.stT ?? -9) < STAMINA.delay) continue;
     L.st = Math.min(STAMINA.max, L.st + STAMINA.regen * dt * (L.blocking || L.guardT > 0 ? STAMINA.blockRegen : 1)); }
 }

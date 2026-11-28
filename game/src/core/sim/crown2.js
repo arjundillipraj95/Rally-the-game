@@ -1,4 +1,5 @@
 // Battle rules: the Crown on the mountain: holds, points, breakables, phases, the lake and the flood.
+import { healHorse } from './army.js'; // (STAM1: the mount heals at home too)
 import { CROWN2, CROWN26, FEEL, CHEST, CASTLE26 } from '../../config.js';
 import { G, colorOf, activeArmies, matchTime } from '../state.js';
 import { groundY, clamp, rnd, angDiff, turn, mountHomeA } from '../world.js';
@@ -232,7 +233,7 @@ export function c2Tick(dt) {
       if (h.c === c) u.inSafe = true;
       else { u.hp -= C.safe.dmg * dt; u.lastHit = T; if (u.hp <= 0) { u.cause = 'enemy home'; die(u, null, Math.atan2(dx, dz)); } }
     }
-    if (u.inSafe) { u.hp = Math.min(u.max, u.hp + C.safe.heal * dt); u.shieldT = T + C.safe.shield; u.boostT = T + C.safe.boostT; }
+    if (u.inSafe) { healHorse(u, C.safe.heal * dt); u.hp = Math.min(u.max, u.hp + C.safe.heal * dt); u.shieldT = T + C.safe.shield; u.boostT = T + C.safe.boostT; }
     if (u.shieldT > T && u.shieldHp != null) u.hp = Math.max(u.hp, Math.min(u.max, u.shieldHp));
     u.shieldHp = u.shieldT > T ? u.hp : null;
   }

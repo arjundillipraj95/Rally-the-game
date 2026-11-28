@@ -126,7 +126,7 @@ export function blockPress(p) {
 }
 // a telegraphed heavy blow: the weapon goes up, then comes down `windup` seconds later
 export function startHeavy(u, tg, windup) {
-  if (u.cd > 0 || u.stun > 0 || u.windup > 0 || u.mounted || (u.leader && (u.st ?? STAMINA.max) < STAMINA.heavy)) return false;
+  if (u.cd > 0 || u.stun > 0 || u.windup > 0 || u.mounted || (u.leader && u.duelId && (u.st ?? STAMINA.max) < STAMINA.heavy)) return false;
   spendSt(u, STAMINA.heavy);
   u.windup = windup; u.glint = false; u.heavyTg = tg; u.cd = windup + .55; u.swingKind = 5;
   u.face = Math.atan2(tg.x - u.x, tg.z - u.z);

@@ -127,7 +127,7 @@ export function drawOverlay(opts) {
     if (ok) { const w = 62, low = player.hp / player.max < .3;
       healthBar(sx, sy, w, 7, player, low ? (Math.sin(G.T * 10) > 0 ? '#ff5a4a' : '#c0302a') : BAR.ally); // (BAR1: gate-style)
       let y = sy + 10; const thin = (v, col) => { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(sx - w / 2, y, w, 3); ctx.fillStyle = col; ctx.fillRect(sx - w / 2, y, w * Math.min(1, Math.max(0, v)), 3); y += 4; };
-      const st = player.st ?? STAMINA.max; if (st < STAMINA.max - 1) thin(st / STAMINA.max, st < STAMINA.low ? '#e0703a' : '#f2dc8a');
+      const st = player.st ?? STAMINA.max; if (player.duelId && st < STAMINA.max - 1) thin(st / STAMINA.max, st < STAMINA.low ? '#e0703a' : '#f2dc8a');
       if (player.mounted) thin(Math.max(0, player.horseHp) / horseMax(G.myTi), BAR.mount); // (BAR1: your mount)
       thin(xpShare(G.myTi), '#9fd8ff'); drawLevel(ctx, sx - w / 2 - 10, sy + 3, G.myTi, true); // (C1b: XP and level)
     } // (BAR1: armour is the grey end of the health bar)
@@ -142,7 +142,7 @@ export function drawOverlay(opts) {
       if (u.leader) drawLevel(ctx, sx - w / 2 - 8, sy + 2, u.ti, false); // (C1b)
       let ly = sy + 7; const thin = (v, col) => { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(sx - w / 2, ly, w, 2.5); ctx.fillStyle = col; ctx.fillRect(sx - w / 2, ly, w * Math.min(1, Math.max(0, v)), 2.5); ly += 3.5; };
       if (u.leader && u.mounted) thin(Math.max(0, u.horseHp) / horseMax(u.ti), BAR.mount); // (BAR1: the mount's health under the rider's)
-      if (u.leader && (u.st ?? STAMINA.max) < STAMINA.max - 1) thin(u.st / STAMINA.max, u.st < STAMINA.low ? '#e0703a' : '#f2dc8a');
+      if (u.leader && u.duelId && (u.st ?? STAMINA.max) < STAMINA.max - 1) thin(u.st / STAMINA.max, u.st < STAMINA.low ? '#e0703a' : '#f2dc8a');
       if (u.boss && u.post && u.post.buff) { // (HUD1: a buff camp's mini captain: his buff's name over his bar, in its colour)
         ctx.font = '800 11px "Barlow Semi Condensed", sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.65)';
         const t = u.post.buff === 'drum' ? 'WAR DRUM' : 'SWIFT'; ctx.strokeText(t, sx, sy - 5); ctx.fillStyle = u.post.buff === 'drum' ? '#ff6a5c' : '#7cc4ff'; ctx.fillText(t, sx, sy - 5);

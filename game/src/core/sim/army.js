@@ -76,6 +76,8 @@ export function recruit(ti, kind) {
 }
 // ---------- upgrades and the captain's aura ----------
 const lvl = (ti, id) => (G.teams[ti] && G.teams[ti].up) ? G.teams[ti].up[id] | 0 : 0;
+// (STAM1, Arjun 28 Nov) a champion's mount heals: in his castle or one his side holds at his rate, and +6/s off the horse
+export function healHorse(u, n) { if (!u || !u.leader || u.dead || u.horseHp == null) return; u.horseHp = Math.min(horseMax(u.ti), u.horseHp + n); }
 export const horseMax = ti => (champOf(ti).mount.hp || HORSE_HP) + 30 * lvl(ti, 'horse'); // (C1g: his page's horse, in health)
 export const horseCooldown = ti => HORSE_CD - 4 * lvl(ti, 'horse');
 export const auraRange = ti => AURA.range + AURA.perRange * lvl(ti, 'aura');

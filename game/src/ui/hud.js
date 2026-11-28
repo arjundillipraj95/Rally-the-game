@@ -101,7 +101,7 @@ export function updateHud(lastSnapAt) {
     $('hpT').textContent = `${Math.max(0, Math.ceil(p.hp))}/${p.max}` + (p.armour > .5 ? `  ⛨ ${Math.ceil(p.armour)}` : '');
     $('hpWrap') && $('hpWrap').classList.toggle('armoured', p.armour > .5);
     $('hpBar').style.transform = `scaleX(${Math.max(0, p.hp) / p.max})`;
-    { const st = p.st ?? STAMINA.max; $('stBar').style.transform = `scaleX(${Math.max(0, st) / STAMINA.max})`; $('stBar').parentNode.classList.toggle('low', st < STAMINA.low); } // (stamina)
+    { const st = p.st ?? STAMINA.max; $('stBar').style.transform = `scaleX(${Math.max(0, st) / STAMINA.max})`; $('stBar').parentNode.classList.toggle('low', st < STAMINA.low); $('stBar').parentNode.hidden = !p.duelId; } // (STAM1: only in a duel) // (stamina)
     $('horseBarWrap').hidden = !p.mounted;
     p.horseK = Math.min(1, Math.max(0, p.horseHp) / horseMax(G.myTi)); $('horseBar').style.transform = `scaleX(${p.horseK})`; // (the overlay draws it over your head)
   }

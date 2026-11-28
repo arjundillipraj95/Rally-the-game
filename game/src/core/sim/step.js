@@ -36,7 +36,8 @@ import { scutumTick, scutumPace } from './scutum.js';
 import { botFortify } from './ai26.js'; // (CASTLE9)
 import { thinkLeader } from './ai.js';
 import { aiPick, thinkSoldier } from './soldier.js';
-export { archTier, footTier, throwerTier, horseMax, speedOf } from './army.js'; // (for earlier files)
+export { archTier, footTier, throwerTier, horseMax, speedOf } from './army.js';
+import { healHorse } from './army.js'; // (for earlier files)
 export { nearestFoe } from './melee.js'; // (for earlier files)
 export { duelFoe, soak } from './duel.js'; // (for earlier files)
 export { parry } from './guard.js'; // (for earlier files)
@@ -182,6 +183,7 @@ export function update(dt, input) {
   for (const s of G.teams) { const L = s.leader; if (L && L.human && L.streak && G.T - (L.streakT ?? -9) > STREAK.gap) L.streak = 0; }
   for (const s of G.teams) { const L = s.leader; if (L && L.human && !L.dead) { if (L.atkBuf > 0) { L.atkBuf -= dt; if (L.remote && L.cd <= 0 && L.stun <= 0) captainAttack(L); } regenJavs(L, dt); } }
   for (const s of G.teams) { const L = s.leader; if (L && L.human && !L.dead) { const [f] = nearestFoe(L, 12); if (!f && L.hp < L.max) L.hp = Math.min(L.max, L.hp + dt * 6); } }
+  for (const s of G.teams) { const L = s.leader; if (L && !L.dead && !L.mounted && G.role !== 'client') healHorse(L, dt * 6); } // (STAM1: off the horse, the mount heals at his out-of-fight rate)
 
   const zeros = () => new Array(ARMIES).fill(0), slotIdx = zeros(), archIdx = zeros(), meleeN = zeros(), archN = zeros(), tIdx = zeros();
   const ords = G.teams.map((_, i) => orderOf(i)), rng = G.teams.map((_, i) => auraRange(i) ** 2);
