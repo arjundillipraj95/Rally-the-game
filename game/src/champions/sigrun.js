@@ -44,14 +44,13 @@ export default {
   // (her third `slowFin`) for `slowT` s (the strongest slow counts, none stack), all her blows on him do +`dmg`, her
   // hits stay on him over soldiers, and the Hunt takes him below `below` of his health.
   hunted: { t: 4, add: .5, max: 6, spd: .2, slow: .2, slowFin: .3, slowT: 1, dmg: .2, below: .3 },
-  // Spin (C5d, level 5): on the wolf a `rideDist` m charge in `rideDur` s the way she aims (tap: ahead), the axe spinning,
-  // cutting through all in its `w` m width (no shove): `soldier` each, `champ` a champion; a braced spear line stops it,
-  // the wolf taking their spears (x`horseX`). On foot `dur` s of spin: `ticks` blows of `tick` within `r` m, +`pace`
-  // speed, her slows gone; no basic hits. +`lvlUp` a level from 5.
-  sp2: { name: 'Spin', short: 'Spin', cd: 9, range: 10, rideRange: 10, aimFace: true, mounted: true, rideDist: 10, rideDur: .6, w: 1.1, soldier: 25, champ: 35, horseX: 1.2,
-    dur: 2.5, ticks: 4, tick: 12, r: 2.3, pace: .2, lvlUp: .05,
-    ai: (u, foe, fd, B) => (u.mounted ? fd < 9 && B.line(u, 10, 1.1).length >= 2 : fd < 3.5 && (!!foe.leader || B.circle(u, u.x, u.z, 2.5).length >= 2)) ? { x: foe.x, z: foe.z } : false, // (a computer Sigrun: through a crowd on the wolf; on foot when they're on her)
-    run(u, at, B) { B.spin(u, at, this); } },
+  // Berserkergang (RAGE1, Arjun 28 Nov; replaces Spin, level 5): a tap, a roar, `dur` s of rage: +`dmg` damage, +`spd`
+  // speed (on foot and on the wolf), +`rate` attack speed (the wolf's strikes too); her basic hits slow whoever they hit
+  // `slow` for `slowT` s (the strongest slow counts); her own slows gone when it starts. Recharge `cd` s.
+  sp2: { name: 'Berserkergang', short: 'Rage', cd: 12, dur: 5, dmg: .15, spd: .2, rate: .25, slow: .15, slowT: 1, mounted: true, tapOnly: true,
+    ai: (u, foe, fd, B) => (!!foe.leader && fd < 6) || B.circle(u, u.x, u.z, 3).length >= 3 ? { x: u.x, z: u.z } : false, // (a computer Sigrun: a champion close, or men round her)
+    run(u, at, B) { B.rage(u, this); } },
+  // (C5d Spin, retired by RAGE1: its rules stay in core/sim/sigrun.js, unused)
   // The Hunt (C5e, ult, level 7): only on an enemy champion below `below` of his health within `range` m (`rideRange`
   // on the wolf); the button is dark without one (never wasted). Tap: the lowest of them; drag: the one by the spot. It
   // strikes in `strike` s and kills; shields don't hold it; an untouchable dash at that moment dodges it. `after` s

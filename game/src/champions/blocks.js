@@ -9,6 +9,7 @@ import { startRam } from '../core/sim/ram.js';
 import { raiseScutum } from '../core/sim/scutum.js';
 import { startTestudo } from '../core/sim/testudo.js';
 import { startPounce, startSpin, startHunt, huntTarget as huntTarget0 } from '../core/sim/sigrun.js'; // (C5)
+import { startRage } from '../core/sim/rage.js'; // (RAGE1)
 import { startSvin, svinRiders } from '../core/sim/svin.js'; // (C5f)
 import { startPierce, startEvade, startVolley, startStorm, awayAim } from '../core/sim/deviShots.js'; // (C4)
 
@@ -65,6 +66,7 @@ export const away = (u, dist) => awayAim(u, dist);
 // (C5) Sigrun's: a pounce onto one enemy (core/sim/sigrun.js)
 export const pounce = (u, at, d) => startPounce(u, at, d);
 export const spin = (u, at, d) => startSpin(u, at, d);
+export const rage = (u, d) => startRage(u, d); // (RAGE1)
 export const hunt = (u, at, d) => startHunt(u, at, d);
 export const svin = (u, at, d) => startSvin(u, at, d);
 export const riders = (u, d) => svinRiders(u, d);

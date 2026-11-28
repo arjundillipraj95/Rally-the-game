@@ -53,6 +53,7 @@ export function aimMove(e) {
 export function aimEnd() {
   if (!aim.on) return null; aim.on = false; aim.el.classList.remove('cancel'); clear();
   if (aim.cancel) return null;
+  { const d0 = slotDef(G.myTi, SLOTS[aim.k]); if (d0 && d0.tapOnly) return {}; } // (RAGE1: a self buff: no aiming)
   if (aim.drag) { // (AIM1: a drag onto nobody, for a move that needs someone: cancelled, no recharge)
     const p = G.player, slot = SLOTS[aim.k], d = slotDef(G.myTi, slot), kind = markKind(slot, d), at = point();
     if (p && kind && cancelsEmpty(kind) && !marksFor(p, kind, d, at).tg) return null;
@@ -113,7 +114,7 @@ export function drawAbilAim() {
     drawMarks(p, kind, d, aim.drag ? point() : null);
     if (kind !== 'eagle' || !aim.drag) return; // (Eagle's fall: its landing ring too)
   }
-  if (!aim.on || !aim.drag || aim.cancel || !p || p.dead) { clear(); return; }
+  if (!aim.on || !aim.drag || aim.cancel || !p || p.dead || (d && d.tapOnly)) { clear(); return; }
   if (!d) return;
   const { a } = dirOf(), op = .95;
   if (slot === 'sp1' && d.aimFace) {

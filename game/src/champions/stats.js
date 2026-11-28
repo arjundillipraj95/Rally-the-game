@@ -3,6 +3,7 @@
 import { LEVELS, CHAMP_BASE, CAPTAIN_COMBAT } from '../config.js';
 import { G } from '../core/state.js';
 import { champOf } from './index.js';
+import { rageRate } from '../core/sim/rage.js'; // (RAGE1)
 
 export const levelOf = ti => (G.teams && G.teams[ti] && G.teams[ti].lvl) || 1;
 export const growth = (lv, k) => 1 + LEVELS.grow[k] * (lv - 1);
@@ -23,8 +24,8 @@ export const champReach = ti => st(ti, 'reach');
 export const rideReach = u => (u.leader && u.mounted && champOf(u.ti).mount && champOf(u.ti).mount.reach) || u.reach; // (C5: from the saddle, the mount's own reach when its page says)
 // (C1g) his pace: how much longer than the sword combo's own timing his combo runs, so 3 blows take 3/rate s
 const S = CAPTAIN_COMBAT.sword, COMBO = 2 * S.cd + S.finisherCd;
-export const paceOf = ti => 3 / champRate(ti) / COMBO;
-export const blowGap = ti => 1 / champRate(ti); // (a computer champion's blows on foot)
+export const paceOf = ti => 3 / (champRate(ti) * rageRate(ti)) / COMBO; // (RAGE1: faster in her rage)
+export const blowGap = ti => 1 / (champRate(ti) * rageRate(ti)); // (a computer champion's blows on foot)
 // set a champion's numbers (at birth, on a level-up, when a player takes over or leaves): his health keeps its share
 export function applyChamp(u) {
   if (!u || !u.leader) return;

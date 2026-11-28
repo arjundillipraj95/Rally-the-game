@@ -11,5 +11,7 @@ Object.assign(sfx, {
   axeWhoosh(x, z) { if (gateS('aw', 60)) play('swing', x, z, { vol: .6, rate: .8, jit: .1, send: .15 }); },
   axeChop(x, z) { if (!gateS('ac', 80)) return; play('heavy', x, z, { vol: .9, rate: .95, send: .2 }); play('thud', x, z, { vol: .5, rate: .85, delay: .02 }); },
   spinLoop(x, z) { for (let i = 0; i < 4; i++) play('swing', x, z, { vol: .5, rate: .75 + i * .05, jit: .05, delay: i * .14 }); },
+  rageRoar(x, z) { const pl = at(x, z); tone(70, .9, .3, 'sawtooth', 48, 0, pl, .4); noise(.8, 380, 2.5, .3, 'lowpass', 0, pl); tone(140, .6, .12, 'square', 90, .05, pl, .3); }, // (RAGE1)
+  rageBeat() { if (!gateS('rb', 300)) return; tone(58, .16, .4, 'sine', 40, 0, undefined, .1); tone(52, .16, .3, 'sine', 38, .2, undefined, .1); }, // (RAGE1: her heartbeat, her phone only)
   huntSting(x, z) { const pl = at(x, z); tone(110, 1.2, .22, 'sawtooth', 55, 0, pl, .5); tone(440, .5, .12, 'triangle', 880, .05, pl, .5); tone(660, .6, .1, 'triangle', 990, .15, pl, .5); },
 });

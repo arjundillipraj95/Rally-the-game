@@ -15,6 +15,7 @@ import { inflHp, inflSpd } from '../../champions/influence.js';
 import { unitRow, spearman } from '../../champions/army.js';
 import { useArmyUlt } from './abilities.js';
 import { huntedSpd } from './hunted.js'; // (HUNT1)
+import { rageSpd } from './rage.js'; // (RAGE1)
 
 // Hold: pt is where the front rank stands and which way it faces ({x, z, face}); without one, the
 // line forms a couple of paces in front of the captain, facing where he faces.
@@ -207,6 +208,7 @@ export function speedOf(u) {
   if (u.firingT > G.T && !u.mounted) s *= RANGED.pace; // (RANGE1: shooting, she plants her feet to loose)
   if (u.slowUntil > G.T) s *= u.slowK;
   if (u.leader && u.preyId != null) s *= huntedSpd(u); // (HUNT1: running at her prey)
+  if (u.rage) s *= rageSpd(u); // (RAGE1)
   if (u.wolfPaceT > G.T && u.mounted) s *= champOf(u.ti).wolfHits.pace; // (C5b: riding on while the wolf strikes)
   if (u.spin && !u.spin.ride) s *= 1 + u.spin.d.pace; // (C5d: her spin, quicker) // (C4: hit by a Piercing shot)
   if (u.pierce || u.pdraw) s *= (u.pierce || u.pdraw).d.walk; // (FIX9: she walks while she draws a Piercing shot; pdraw: her own phone's)
