@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 import { open, frames } from './stage.mjs';
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader'] });
-for (const champ of ['titus', 'devi']) {
+for (const champ of ['titus', 'devi', 'hrolf']) {
   const page = await open(browser, 851, 393, { q: `?crown2=1&champ=${champ}&botchamp=sigrun`, quality: 'low' });
   await page.click('#segMode button[data-v="crown"]'); await page.click('#goBtn'); await frames(page, 4);
   const r = await page.evaluate(async () => {

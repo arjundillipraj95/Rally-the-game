@@ -57,9 +57,16 @@ export default {
   // his lines and his army's (HROLF1, Arjun 28 Nov: for Hrolf the humour is broader and leans on the drinking; his
   // fighting stays serious), shown as speech bubbles until recorded
   lines: {
-    self: ["First round's on me. Second round's on them.", 'Is the battle still on? Good. Pour.', 'Ow. Was that meant to hurt?', 'Another round!',
-      'Mind the floor!', 'Skål! Mugs up!', "Last round! Nobody leaves till I'm done!", "Nice hall. Where's the mead?", "I wasn't dead. I was napping.",
-      'Birka will hear of this. As soon as I remember it.'],
+    self: { // (LINES2 form: three a moment, the agreed ten among them)
+      back: ["I wasn't dead. I was napping.", 'Who moved the battle while I was out?', 'Not dead. Resting my eyes. Loudly.'],
+      kill: ['Another round!', 'Stand still. The axe is heavy.', "That one's on your tab."],
+      ult: ["Last round! Nobody leaves till I'm done!", 'Barkeep! Make it a double!', 'One more. Then one more.'],
+      army: ["Shields up, lads. I'll hold the mead.", 'Skjaldborg! And nobody spill!', "Wall up! Pretend it's the bar door!"],
+      castle: ["Nice hall. Where's the mead?", 'Sober men built this gate. It shows.', 'Mine now. Check the cellar.'],
+      low: ['Ow. Was that meant to hurt?', 'Just a scratch. And a dent. And a hole.', 'I need a drink. Medicinal.'],
+      crown: ['There it is. Mine looks bigger.', 'Shiny. Does it hold ale?', "First round's on me. Second round's on them."],
+      taunt: ['Is the battle still on? Good. Pour.', 'Mind the floor!', 'Skål! Mugs up!', 'Birka will hear of this. As soon as I remember it.', "You fight like you've never been thrown out of a hall."],
+    },
     army: {
       march: ['Follow the belly!', "Is it far? Tell me it's not far.", 'Left, right, burp.', 'Who packed the mead? Nobody packed the mead?!', 'Slow down, jarl! ...Said nobody ever.'],
       charge: ['For Hrolf! For the tab he owes us!', "Charge! The mead's on the other side!", 'Axes up! Mugs later!', 'Last one there buys!', 'Into them! They look thirsty!'],
@@ -72,6 +79,8 @@ export default {
       back: ["He's back! Hide the mead!", 'The jarl returns! Thirsty!', 'Told you he was napping.'],
       taken: ['Our hall now!', 'Check the cellar!', 'Nice walls. Terrible mead.', 'Birka just got bigger!'],
       attacked: ["They're at the gate!", 'Not our cellar!', 'Back to the hall, lads!'],
+      contact: ['Here they come! Pour faster!', 'Contact! Mugs down, axes up!', 'Enemy ahead. Sober. Dangerous.'],
+      clout: ['Ow! Who threw that?', 'I felt that through the mead.', 'Still standing! Mostly!'],
       upgraded: ['New shield! Same headache.', 'Hersir now. Buy me a drink.', 'Promoted! Drinks on me. Wait, no.'],
       rout: ['Back to the hall!', 'Strategic retreat to the bar!', 'Regroup on the boar!'],
       crown: ['The Sceptre! Grab it before he drinks from it!', 'The Crown! Up the mountain!', 'Shiny! The jarl wants it!'],
