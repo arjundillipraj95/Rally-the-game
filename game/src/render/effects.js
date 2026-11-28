@@ -1,7 +1,7 @@
 // Hit sparks, floating text, paint splats on the ground and arrows in flight.
 // Splats and arrows are batched (one draw call each); sparks and text are drawn on the 2D layer.
 import * as THREE from 'three';
-import { TEAMS } from '../config.js';
+import { TEAMS, READ } from '../config.js';
 import { G, colorOf } from '../core/state.js';
 import { groundY, inRiver, rnd } from '../core/world.js';
 import { scene } from './scene.js';
@@ -35,6 +35,7 @@ export function trail(x, y, z, c) {
 // Dust kicked up by hits and falls, tinted to the ground.
 const DUST = { dunes: '#dcc69c', river: '#b7a888', forest: '#a89a7c', frost: '#f4f7fa' };
 export function dust(x, z) {
+  const me = G.player; if (me && !me.dead && Math.hypot(x - me.x, z - me.z) < READ.dustClear) return; // (READ1: none where you are)
   const c = DUST[G.map.id] || DUST.dunes, y = groundY(x, z) + .3;
   for (let i = 0; i < 3 && parts.length < quality.cfg.particles + 40; i++) part(x + rnd(-.4, .4), y, z + rnd(-.4, .4), rnd(-1, 1), rnd(.8, 1.6), rnd(-1, 1), rnd(.5, .8), c, rnd(5.5, 8));
 }

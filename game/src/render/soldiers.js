@@ -93,6 +93,9 @@ const GEO = {
   boss: new THREE.SphereGeometry(.13, 12, 8),
   shadow: new THREE.CircleGeometry(.62, 18),
   ring: new THREE.RingGeometry(.8, 1.0, 28),
+  // (READ1) yours: the usual ring with an arrowhead on its edge the way you face (local -y is ahead once laid flat)
+  ringMe: (() => { const r = new THREE.RingGeometry(.8, 1.0, 28).toNonIndexed(), p = [...r.attributes.position.array, -.3, -1.06, 0, 0, -1.7, 0, .3, -1.06, 0];
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); return g; })(),
   cape: new THREE.PlaneGeometry(.9, 1.1),
 };
 
@@ -135,13 +138,15 @@ export const MAT = {
   metal: new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 80, specular: 0x8a8a8a }),
   shadow: new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .28, depthWrite: false }),
   ring: new THREE.MeshBasicMaterial({ color: 0xffcf3a, transparent: true, opacity: .8, side: THREE.DoubleSide, depthWrite: false }),
+  ringMe: new THREE.MeshBasicMaterial({ color: 0xffcf3a, transparent: true, opacity: .8, side: THREE.DoubleSide, depthWrite: false, depthTest: false }), // (READ1: seen through the crowd)
   ringAlly: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .45, side: THREE.DoubleSide, depthWrite: false }),
   // (CAM1) every other champion stands on a thin ring in his faction's colour: from above, friend and foe at a glance
   ...Object.fromEntries(TEAMS.map((t, c) => ['ringC' + c, new THREE.MeshBasicMaterial({ color: t.hex, transparent: true, opacity: .75, side: THREE.DoubleSide, depthWrite: false })])),
 };
 for (const k of EXPRS) MAT['face_' + k] = new THREE.MeshBasicMaterial({ map: FACES[k], transparent: true, depthWrite: false });
 const TINTED = new Set(['plain', 'plain2', 'metal']);
-const NO_SHADOW = new Set(['shadow', 'ring', 'ringAlly', 'ringC0', 'ringC1', 'ringC2', 'ringC3', ...EXPRS.map(k => 'face_' + k)]);
+const GROUND = new Set(['shadow', 'ring', 'ringAlly', 'ringMe']); // (a champion's model draws only these of ours)
+const NO_SHADOW = new Set(['shadow', 'ring', 'ringMe', 'ringAlly', 'ringC0', 'ringC1', 'ringC2', 'ringC3', ...EXPRS.map(k => 'face_' + k)]);
 
 const col = h => new THREE.Color(h);
 const C = {
@@ -184,7 +189,7 @@ const NEUT = col(NEUTRAL.hex), NEUT_DARK = col(NEUTRAL.hex).multiplyScalar(.62);
 const team = u => u.neutral ? NEUT : C.team[colorOf(u.ti)], dark = u => u.neutral ? NEUT_DARK : C.dark[colorOf(u.ti)];
 const PARTS = [
   { bone: 'root', geo: 'shadow', mat: 'shadow', m: e(0, .03, 0, -Math.PI / 2), when: 'blob' },
-  { bone: 'root', geo: 'ring', mat: 'ring', m: e(0, .05, 0, -Math.PI / 2), when: 'me' },
+  { bone: 'root', geo: 'ringMe', mat: 'ringMe', m: e(0, .05, 0, -Math.PI / 2), when: 'me' },
   { bone: 'root', geo: 'ring', mat: 'ringAlly', m: e(0, .05, 0, -Math.PI / 2), when: 'ally' },
   ...[0, 1, 2, 3].map(c => ({ bone: 'root', geo: 'ring', mat: 'ringC' + c, m: e(0, .05, 0, -Math.PI / 2), when: 'c' + c })),
   // legs and feet
@@ -361,7 +366,7 @@ for (const b of batches.values()) {
   if (TINTED.has(b.mat)) { m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); m.instanceColor.setUsage(THREE.DynamicDrawUsage); }
   m.frustumCulled = false; m.count = 0;
   m.castShadow = !NO_SHADOW.has(b.mat) && !TINY.has(b.geo); m.receiveShadow = !NO_SHADOW.has(b.mat);
-  if (b.mat === 'shadow' || b.mat.startsWith('ring')) m.renderOrder = 1;
+  if (b.mat === 'shadow' || b.mat.startsWith('ring')) m.renderOrder = b.mat === 'ringMe' ? 4 : 1; // (READ1: yours over the crowd)
   scene.add(m); b.mesh = m;
   // a thin dark outline: the same instances drawn again, puffed out a touch, back faces only
   if (OUTLINED.has(b.geo)) {
@@ -848,7 +853,7 @@ export function drawSoldiers(units, dt, extra = null) {
     if (u.swing <= 0) { const a = anim.get(u); if (a) a.slashed = false; }
     const ring = ringFor(u), look = lookOf(u.ti), wear = u.kind === 'captain' || u.kind === 'foot' ? Math.min(1, Math.max(0, 1 - u.hp / u.max)) : 0; // (battered: dull, dented metal)
     for (const p of PARTS) {
-      if (hero && p.geo !== 'shadow' && p.geo !== 'ring' && p.geo !== 'ringAlly') continue;
+      if (hero && !GROUND.has(p.geo)) continue;
       if (p.k && !p.k.has(u.kind)) continue;
       if (p.s && !p.s.v.has(look[p.s.i])) continue;
       if (p.s2 && (!p.s2[0].v.has(look[p.s2[0].i]) || !p.s2[1].v.has(look[p.s2[1].i]))) continue;

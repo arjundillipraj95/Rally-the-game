@@ -690,5 +690,8 @@ export const CROWNFX = { beamR: 1.1, beamH: 40, beamOp: .16, ringR: 10 };
 // F19 the living world (render/ambient.js; nothing on Low). motes: how many per level; box: half-size round the
 // camera (x, height, z m); drift/wind m/s; emberRise m/s within crownR m of the summit; shafts: how many per level,
 // spread shaftR m sideways and shaftAhead m ahead of the camera, width and height m, opacity by day plus extra in the golden hours.
-export const AMBIENT = { motes: { low: 0, medium: 140, high: 260 }, box: [22, 9, 22], size: .45, op: .8, drift: .35, wind: [.25, .1],
-  emberRise: .9, crownR: 40, shafts: { low: 0, medium: 3, high: 5 }, shaftR: 22, shaftAhead: [8, 30], shaftW: [4, 8], shaftH: 34, shaftDay: .05, shaftGold: .12 };
+export const AMBIENT = { motes: { low: 0, medium: 140, high: 260 }, box: [22, 9, 22], size: .45, op: .8, drift: .35, wind: [.25, .1], // (READ1: shafts 26+ m ahead; one 8 m ahead crossed the screen as a big see-through wedge)
+  emberRise: .9, crownR: 40, shafts: { low: 0, medium: 3, high: 5 }, shaftR: 22, shaftAhead: [26, 42], shaftW: [4, 8], shaftH: 34, shaftDay: .05, shaftGold: .12 };
+// READ1 (Arjun 28 Nov): your champion readable in a crowd. No dust within dustClear m of you; a comic word near you
+// sits at least powGap px above your head; in a big fight (crowdN men within crowdR m) only the urgent fight tips show.
+export const READ = { dustClear: 4, powNear: 5, powGap: 46, crowdN: 25, crowdR: 12 };

@@ -5,7 +5,7 @@ import { champOf } from '../champions/index.js'; // (BS4: the minimap's faces)
 import { faceImage } from '../ui/portraits.js';
 import { drawPingsMini } from '../ui/pings.js'; // (BS2)
 import * as THREE from 'three';
-import { TEAMS, DUEL, STREAK, RHYTHM, ARMOUR, STAMINA, DUEL_DIR, FEEL, NEUTRAL } from '../config.js';
+import { TEAMS, DUEL, STREAK, RHYTHM, ARMOUR, STAMINA, DUEL_DIR, FEEL, NEUTRAL, READ } from '../config.js';
 import { bus } from '../core/state.js';
 import { G, isEnemyTi, isFfa, colorOf, noCastle } from '../core/state.js';
 import { claimed } from '../ui/messages.js';
@@ -30,6 +30,19 @@ function healthBar(sx, sy, w, h, u, col) {
   if (ar > .5) { ctx.fillStyle = BAR.armour; ctx.fillRect(x0 + w * hp / scale, sy, w * ar / scale, h); }
   if (u.leader || u.boss) { ctx.fillStyle = 'rgba(0,0,0,.7)'; for (let k = BAR.tick; k < scale - 1; k += BAR.tick) { const tx = x0 + w * k / scale; ctx.fillRect(tx - .5, sy, 1, h); } }
   ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; ctx.strokeRect(x0 - .5, sy - .5, w + 1, h + 1);
+  statusIcons(x0 + w + 3, sy + h / 2, u);
+}
+// (READ1, Arjun 28 Nov) what's happening to a man, as small icons at the end of his bar instead of stars over his head:
+// stunned, slowed, hunted, raging
+const ICONS = [['🌀', u => u.seesStars], ['🐌', u => u.slowUntil > G.T], ['🎯', u => u.hunted && u.hunted.until > G.T], ['🔥', u => raging(u)]];
+let barFrame = 0;
+function statusIcons(x, y, u) {
+  u.barAt = barFrame; let n = 0;
+  for (const [ic, on] of ICONS) if (on(u)) {
+    if (!n) { ctx.font = `${u.leader ? 13 : 11}px sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; }
+    ctx.fillText(ic, x + n * (u.leader ? 14 : 12), y); n++;
+  }
+  if (n) ctx.textBaseline = 'alphabetic';
 }
 import { drawEagle } from './eaglefx.js';
 import { drawRam } from './ramfx.js';
@@ -37,6 +50,7 @@ import { drawDevi } from './devifx.js'; // (ARCH2)
 import { drawSigrun } from './sigrunfx.js'; // (C5)
 import { drawHunted } from './huntedfx.js'; // (HUNT1)
 import { drawRage } from './ragefx.js'; // (RAGE1)
+import { raging } from '../core/sim/rage.js'; // (READ1: the bar's status icons)
 import { drawScutum } from './scutumfx.js';
 import { drawTestudo } from './testudofx.js';
 import { drawCaptureCircles } from './captring.js';
@@ -184,8 +198,10 @@ export function drawOverlay(opts) {
 
 // Comic sound words: a spiky burst that pops in big, settles, then fades.
 function drawPows() {
+  const me = G.player, head = me && !me.dead ? proj(me.x, (me.y || 0) + 3.4, me.z) : null; // (READ1: never over your champion)
   for (const p of pows) {
-    const [sx, sy, ok] = proj(p.x, p.y + p.t * .8, p.z); if (!ok) continue;
+    let [sx, sy, ok] = proj(p.x, p.y + p.t * .8, p.z); if (!ok) continue;
+    if (head && head[2] && Math.hypot(p.x - me.x, p.z - me.z) < READ.powNear) sy = Math.min(sy, head[1] - READ.powGap);
     const pop = p.t < .09 ? .4 + .9 * (p.t / .09) : p.t < .16 ? 1.3 - .3 * ((p.t - .09) / .07) : 1;
     ctx.save(); ctx.translate(sx, sy); ctx.rotate(p.rot); ctx.scale(pop, pop);
     ctx.globalAlpha = p.t > .5 ? Math.max(0, 1 - (p.t - .5) / .25) : 1;
@@ -282,19 +298,18 @@ function drawStreak() {
   const txt = full ? 'RAMPAGE READY' : `x${n}`;
   ctx.strokeText(txt, sx, sy); ctx.fillStyle = full ? '#ffd23a' : n >= 5 ? '#ffb13a' : '#ffffff'; ctx.fillText(txt, sx, sy);
 }
-// Stunned soldiers see stars: three little ones circling the head.
+// Stunned men: the 🌀 sits on the bar (statusIcons). One with no bar drawn this frame gets a single small one over
+// his head (READ1: was three circling stars on every stunned man, which buried a crowd fight).
 function drawStars() {
-  const now = performance.now() / 1000;
-  ctx.textAlign = 'center';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (const u of G.units) {
-    if (u.dead || u.fog || !u.seesStars) continue;
+    if (u.dead || u.fog || !u.seesStars || u.barAt === barFrame) continue;
     const d = Math.hypot(u.x - camera.position.x, u.z - camera.position.z); if (d > 30) continue;
-    const sz = clamp(260 / d, 9, 20), hy = u.y + (u.leader ? 2.75 : 2.4) * bodyOf(u) + (u.mounted ? 1.2 * body.champ : 0); // (SIZE1: over the bigger heads)
-    for (let k = 0; k < 3; k++) {
-      const a = now * 5 + k * 2.094 + u.id, [sx, sy, ok] = proj(u.x + Math.cos(a) * .45, hy + Math.sin(a * 2) * .06, u.z + Math.sin(a) * .45); if (!ok) continue;
-      ctx.font = `${sz}px sans-serif`; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.strokeText('★', sx, sy); ctx.fillStyle = '#ffd84a'; ctx.fillText('★', sx, sy);
-    }
+    const hy = u.y + (u.leader ? 2.75 : 2.4) * bodyOf(u) + (u.mounted ? 1.2 * body.champ : 0); // (SIZE1: over the bigger heads)
+    const [sx, sy, ok] = proj(u.x, hy, u.z); if (!ok) continue;
+    ctx.font = `${clamp(200 / d, 9, 14)}px sans-serif`; ctx.fillText('🌀', sx, sy);
   }
+  ctx.textBaseline = 'alphabetic'; barFrame++;
 }
 // The map's holdings: a name over each banner in its holder's colour, with a bar while it's being taken.
 // (GATE1) a castle gate that has been hit shows its health over it: green for your side's gate, red for theirs; it

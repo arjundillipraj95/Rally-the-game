@@ -1,9 +1,10 @@
 // One-line tips that teach the captain's fighting moves the first couple of times they matter:
-// a heavy blow coming at you, your guard broken, a new weapon in hand. Shown over your captain.
+// a heavy blow coming at you, your guard broken, a new weapon in hand. Shown at the top of the screen (READ1: never
+// over your captain), and in a big fight only the urgent ones.
 import { wolfRider } from '../core/sim/sigrun.js';
 import { rangedOf } from '../core/sim/ranged.js'; // (FEEL2g)
 import { G, bus, isEnemyTi } from '../core/state.js';
-import { floatText } from '../render/effects.js';
+import { READ } from '../config.js';
 
 const TIPS = {
   parry: 'Tap Block as his blade glints!',
@@ -31,14 +32,26 @@ const URGENT = new Set(['parry', 'break', 'guard', 'rider', 'horn', 'vcharge', '
 bus.on('msg', m => { if (m && m.k === 'start') shown.clear(); });
 export function fightTip(k) {
   const p = G.player, text = TIPS[k]; if (!p || p.dead || !text || G.state !== 'play' || shown.has(k)) return;
-  if (!URGENT.has(k) && performance.now() - lastAt < 5000) return;
+  if (!URGENT.has(k) && (performance.now() - lastAt < 5000 || bigFight(p))) return;
   shown.add(k);
   let n = 0; try { n = +localStorage.getItem('rally-tip-' + k) || 0; } catch (_) { n = 9; }
   if (n >= 2) return;
   try { localStorage.setItem('rally-tip-' + k, n + 1); } catch (_) {}
   lastAt = performance.now();
-  floatText(p.x, p.y + 3.6, p.z, text, '#ffcf3a');
+  showTip(text);
 }
+const bigFight = p => G.units.reduce((n, o) => n + (!o.dead && Math.abs(o.x - p.x) < READ.crowdR && Math.abs(o.z - p.z) < READ.crowdR && Math.hypot(o.x - p.x, o.z - p.z) < READ.crowdR ? 1 : 0), 0) >= READ.crowdN;
+let tipEl = null, tipTO = 0;
+function showTip(text) {
+  if (!tipEl) {
+    tipEl = document.createElement('div'); tipEl.id = 'fightTip';
+    tipEl.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 142px);transform:translateX(-50%);z-index:30;max-width:70vw;padding:5px 12px;border-radius:14px;background:rgba(18,14,10,.78);color:#ffcf3a;font:600 13px system-ui,sans-serif;text-align:center;pointer-events:none;transition:opacity .25s;opacity:0';
+    document.body.appendChild(tipEl);
+  }
+  tipEl.textContent = text; tipEl.style.opacity = '1';
+  clearTimeout(tipTO); tipTO = setTimeout(() => { tipEl.style.opacity = '0'; }, 3800);
+}
+bus.on('msg', m => { if (m && m.k === 'start' && tipEl) tipEl.style.opacity = '0'; });
 bus.on('fighttip', fightTip);
 
 // the sword's held blow: mentioned the first couple of times you're in a fight with a sword in hand
