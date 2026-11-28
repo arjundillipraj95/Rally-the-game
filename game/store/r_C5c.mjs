@@ -20,6 +20,7 @@ const SET = `async ({ mount, lv, champAt, manAt, manHp }) => {
   if (foe.mounted) army.dismount(foe, false);
   for (const [u, p, hp] of [[foe, champAt, 3000], [man, manAt, manHp || 500]]) if (p) Object.assign(u, { x: me.x + p[1], z: me.z + p[0], hp, max: Math.max(hp, 500), stun: 30, cd: 30, pending: null, shieldT: 0, shieldHp: null, guardT: 0, blockT: 0, guardUp: false, block: 0 });
   for (const u of [me]) { u.shieldT = 0; u.shieldHp = null; }
+  foe.hunted = null; man.hunted = null; me.preyId = null; // (FEEL7: a fresh champion, not Hunted from the last case)
   const cds = G.teams[G.myTi].cds || (G.teams[G.myTi].cds = {}); cds.sp1 = 0;
   window.__T = { me, foe, man }; return { lv: G.teams[G.myTi].lvl };
 }`;
@@ -30,7 +31,7 @@ const GO = `async ({ aim, steps = 25 }) => { const F = window.__fb, { G } = F, A
   return Object.assign(r, { champ: +(f0 - foe.hp).toFixed(1), man: +(m0 - man.hp).toFixed(1), cd: +(G.teams[G.myTi].cds.sp1 || 0).toFixed(2), d: +Math.hypot(me.x - foe.x, me.z - foe.z).toFixed(2), manDead: man.dead || man.hp <= 0 }); }`;
 const run = async (set, go) => { await page.evaluate(`(${SET})(${JSON.stringify(set)})`); return page.evaluate(`(${GO})(${JSON.stringify(go || {})})`); };
 let r = await run({ mount: false, lv: 3, champAt: [4.5, 0], manAt: [3.2, 1] });
-ok(r.fired && r.tg === 'man' && Math.abs(r.man - 30) < .6 && r.air > 3 && r.air < 14, `on foot, tap: the nearest enemy (${r.tg}), ${r.man} to the soldier, ${r.air} steps in the air`);
+ok(r.fired && r.tg === 'champ' && r.champ > 0 && r.man === 0 && r.air > 3 && r.air < 14, `(FEEL7) on foot, tap: the champion over a nearer soldier (${r.tg}), ${r.champ} to him, ${r.air} steps in the air`);
 // drag: the spot by the champion (the soldier is nearer her)
 r = await page.evaluate(`(async () => { await (${SET})({ mount: false, lv: 3, champAt: [4.5, 0], manAt: [3.2, 1.5] }); const { foe } = window.__T; return (${GO})({ aim: { x: foe.x + .5, z: foe.z } }); })()`);
 ok(r.tg === 'champ' && Math.abs(r.champ - 59.4) < .6 && r.d < 3, `(BAL1: 2x her blow at level 3) drag onto the champion past a nearer soldier: ${r.champ} to him, landed ${r.d} m from him`);

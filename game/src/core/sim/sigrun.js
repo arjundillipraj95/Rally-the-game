@@ -12,6 +12,7 @@ import { paceOf, levelOf, moveHit } from '../../champions/stats.js';
 import { startSwing, hit } from './melee.js';
 import { softAim } from './captain.js';
 import { fx } from './util.js';
+import { markHunted, huntBelow } from './hunted.js';
 
 // a champion riding a wolf (her page's mount.kind)
 export const wolfRider = p => !!(p && p.leader && p.mounted && (champOf(p.ti).mount || {}).kind === 'wolf');
@@ -40,7 +41,9 @@ const foes = (u, r) => G.units.filter(o => !o.dead && !o.rest && isEnemy(o, u) &
 const near = (list, x, z) => list.reduce((b, o) => (!b || Math.hypot(o.x - x, o.z - z) < Math.hypot(b.x - x, b.z - z) ? o : b), null);
 export function pounceTarget(u, at, d, tap) {
   const L = foes(u, reachOf(u, d)); if (!L.length) return null;
-  if (tap || !at) return near(L, u.x, u.z);
+  const C = L.filter(o => o.leader); // (HUNT1: champions first)
+  if (tap || !at) return near(C.length ? C : L, u.x, u.z);
+  const c = near(C, at.x, at.z); if (c && Math.hypot(c.x - at.x, c.z - at.z) <= (d.champPick || d.pick) + (c.r || 0)) return c;
   const o = near(L, at.x, at.z); return o && Math.hypot(o.x - at.x, o.z - at.z) <= d.pick + (o.r || 0) ? o : null;
 }
 export function startPounce(u, at, d) {
@@ -79,6 +82,7 @@ function pounceLand(u, P) {
   if (!u.remote && Math.hypot(tg.x - lx, tg.z - lz) > u.r + (tg.r || 0) + .2) { const a = Math.atan2(tg.x - u.x, tg.z - u.z), g = u.r + (tg.r || 0); u.x = tg.x - Math.sin(a) * g; u.z = tg.z - Math.cos(a) * g; u.y = groundY(u.x, u.z); }
   hit(u, tg, 1, { fixed: moveHit(u, 'sp1', tg.leader), kb: .5, shown: true, sure: true }); // (BAL1; FEEL6: an Evade doesn't dodge it)
   const kill = tg.dead || tg.hp <= 0;
+  if (!kill) markHunted(u, tg); // (HUNT1)
   if (kill) { const c = G.teams[u.ti] && G.teams[u.ti].cds; if (c && c.sp1 > 0) c.sp1 = Math.min(c.sp1, d.killCd); } // (FEEL6: a kill: ready again in `killCd` s)
   fx('fxmsg', { k: 'fxpounceland', u, a: tg, heavy: !!tg.leader, q: kill ? 'kill' : 'hit' });
 }
@@ -153,7 +157,7 @@ function cuts(u, S) {
 // shield he holds; a dash that makes him untouchable at that moment (Devi's Evade) dodges it. On the wolf: the pounce,
 // the jaws on his neck, one shake (`after` s); on foot: a leaping overhead chop. No gore: a white flash, `slow` s of
 // slow motion, a bright arc, the howl. The page's ult has the numbers.
-export const huntable = (u, o, d) => !!o && !o.dead && o.leader && isEnemy(u, o) && o.hp < o.max * d.below && Math.hypot(o.x - u.x, o.z - u.z) <= reachOf(u, d) + (o.r || 0);
+export const huntable = (u, o, d) => !!o && !o.dead && o.leader && isEnemy(u, o) && o.hp < o.max * huntBelow(u, o, d) && Math.hypot(o.x - u.x, o.z - u.z) <= reachOf(u, d) + (o.r || 0);
 export function huntTarget(u, d, at) {
   const L = G.units.filter(o => huntable(u, o, d)); if (!L.length) return null;
   return at && Number.isFinite(at.x) && !at.tap ? near(L, at.x, at.z) : L.reduce((b, o) => (o.hp / o.max < b.hp / b.max ? o : b));
@@ -186,7 +190,7 @@ function huntStrike(u, H) {
   if (tg.mounted) dismount(tg, true); // (no horse between them)
   if (tg.scutum) dropScutum(tg, 'ult'); tg.testudo = null; // (shields don't hold it)
   tg.howBy = 'hunt'; u.slowT = Math.max(u.slowT || 0, H.d.slow); tg.slowT = Math.max(tg.slowT || 0, H.d.slow);
-  const finish = tg.hp < tg.max * H.d.below; // (FEEL6: healed above it before she reached him: 5x her blow, not the finish)
+  const finish = tg.hp < tg.max * huntBelow(u, tg, H.d); // (HUNT1: a Hunted champion at 30%) // (FEEL6: healed above it before she reached him: 5x her blow, not the finish)
   hit(u, tg, 1, { fixed: finish ? tg.max * 10 : moveHit(u, 'ult', true), ult: true, unblockable: true, unparryable: true, kb: .3 });
   if (finish && !tg.dead && tg.hp > 0) { tg.hp = 0; } // (whatever else it went through: he falls)
   fx('fxmsg', { k: 'fxhuntend', u, a: tg, q: finish ? 'kill' : 'hit', heavy: true });

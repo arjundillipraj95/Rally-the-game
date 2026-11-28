@@ -3,7 +3,7 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-11-26 (FEEL6 Sigrun shipped; FEEL3-5, AI3, CASTLE11, BAL1 shipped earlier the same evening).
+Last updated: 2026-11-27 (FEEL7 Sigrun's Hunted, sure-hit aim marks, Titus's Riposte shipped).
 
 ## Live on main (26 Nov)
 - The relaunch: new mountain (MAP), castles (CASTLE1-10, ORD1), champions Titus (C3), Devi (C4), Sigrun (C5), Stage 1
@@ -32,6 +32,10 @@ Last updated: 2026-11-26 (FEEL6 Sigrun shipped; FEEL3-5, AI3, CASTLE11, BAL1 shi
 - FEEL5 (card): Devi's own arrows at once on a joined phone, boosted arrow after Evade, thwack, SA1 black tail, 4 s
   Volley, Arrow storm hits everyone inside. r_FEEL5, r_FEEL5-join. Regression: crown2sim/online off+on, lagtest,
   r_FEEL1/2/4, r_DUEL4, r_C1g pass (r_FEEL2 runs out of browser memory in one go: run PART=b,c,d / e / f / g).
+
+- FEEL7 (card, 27 Nov): Sigrun's Pounce marks a champion Hunted (faster at him, her hits slow him, +20%, lock on, Hunt
+  at 30%); aim marks for Pounce, the Hunt and Eagle's fall; Titus's Shield stores what it blocks and slams it back
+  (Riposte). A host's slow now reaches a joined phone's own champion. r_HUNT1.
 
 ## Agreed, not built (fight feel)
 - FEEL6 Sigrun shipped (card). Next fight-feel step: each champion's soldiers (Devi's archers first).

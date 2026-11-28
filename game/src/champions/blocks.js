@@ -51,7 +51,7 @@ export const ram = (u, at, d) => startRam(u, at, d);
 // (C5) a move with a reach of its own from the saddle (rideRange); one that a tap aims at simply the nearest enemy (tapNear)
 export const rangeOf = (u, d) => (u && u.mounted && d.rideRange ? d.rideRange : d.range);
 export const aimOf = (u, d) => d.aimAway ? awayAim(u, d.dist || 5) : d.aimFace ? { x: u.x + Math.sin(u.face) * (d.range || 5), z: u.z + Math.cos(u.face) * (d.range || 5) } : d.tapNear ? Object.assign(autoAimNear(u, rangeOf(u, d)), { tap: true }) : autoAim(u, rangeOf(u, d) || 8);
-function autoAimNear(u, r) { let b = null, bd = 1e9; for (const o of foes(u, o => Math.hypot(o.x - u.x, o.z - u.z) < r + (o.r || 0))) { const dd = Math.hypot(o.x - u.x, o.z - u.z); if (dd < bd) { bd = dd; b = o; } } return b ? { x: b.x, z: b.z, u: b } : { x: u.x + Math.sin(u.face) * r, z: u.z + Math.cos(u.face) * r }; }
+function autoAimNear(u, r) { let b = null, bd = 1e9; for (const o of foes(u, o => Math.hypot(o.x - u.x, o.z - u.z) < r + (o.r || 0))) { const dd = Math.hypot(o.x - u.x, o.z - u.z) - (o.leader ? 1e4 : 0); if (dd < bd) { bd = dd; b = o; } } return b ? { x: b.x, z: b.z, u: b } : { x: u.x + Math.sin(u.face) * r, z: u.z + Math.cos(u.face) * r }; } // (HUNT1: a champion in reach first)
 // a shield raised for a while: Shield of Cassius (core/sim/scutum.js)
 export const raise = (u, d) => raiseScutum(u, d);
 // an army's shields locked into a marching block: Testudo march (core/sim/testudo.js)

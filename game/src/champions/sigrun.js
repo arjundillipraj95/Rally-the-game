@@ -36,9 +36,14 @@ export default {
   // a low `air` s arc (`h` m high, `rideH` on the wolf) of up to `range` m (`rideRange` on the wolf) onto him: `champ`
   // to a champion, `soldier` to a soldier, +`lvlUp` a level from 3. A kill takes the recharge down to `killCd` of it.
   sp1: { name: 'Pounce', short: 'Pounce', cd: 7, range: 5, rideRange: 8, pick: 2.5, tapNear: true, mounted: true, crouch: .15, air: .3, after: .15, h: .9, rideH: .7,
-    champ: 45, soldier: 30, lvlUp: .05, killCd: .5,
+    champ: 45, soldier: 30, lvlUp: .05, killCd: .5, champPick: 4, // (HUNT1: a tap goes to the nearest champion in reach; a drag snaps to a champion within `champPick` m)
     ai: (u, foe, fd) => (fd > 2 && fd < (u.mounted ? 7.5 : 4.8) ? { x: foe.x, z: foe.z } : false), // (a computer Sigrun: onto whoever she's after, from a little way off)
     run(u, at, B) { B.pounce(u, at, this); } },
+  // (HUNT1, Arjun 27 Nov) Hunted: a champion her Pounce lands on is hers for `t` s; each basic hit she lands on him adds
+  // `add` s (at most `max` s from the Pounce). Meanwhile she runs `spd` faster toward him, her basic hits slow him `slow`
+  // (her third `slowFin`) for `slowT` s (the strongest slow counts, none stack), all her blows on him do +`dmg`, her
+  // hits stay on him over soldiers, and the Hunt takes him below `below` of his health.
+  hunted: { t: 4, add: .5, max: 6, spd: .2, slow: .2, slowFin: .3, slowT: 1, dmg: .2, below: .3 },
   // Spin (C5d, level 5): on the wolf a `rideDist` m charge in `rideDur` s the way she aims (tap: ahead), the axe spinning,
   // cutting through all in its `w` m width (no shove): `soldier` each, `champ` a champion; a braced spear line stops it,
   // the wolf taking their spears (x`horseX`). On foot `dur` s of spin: `ticks` blows of `tick` within `r` m, +`pace`

@@ -213,10 +213,18 @@ export function banner(t, sub, color) {
   clearTimeout(bannerTO); bannerTO = setTimeout(() => b.classList.remove('on'), 2000);
 }
 
+// (RIPOSTE1) the Shield button fills from the bottom with what the shield has stored (full: the slam's cap)
+function fillOf(b, v) {
+  let f = b.querySelector('.abFill');
+  if (!f) { f = document.createElement('div'); f.className = 'abFill'; f.style.cssText = 'position:absolute;left:0;right:0;bottom:0;height:0;border-radius:inherit;background:linear-gradient(to top,rgba(255,196,60,.75),rgba(255,226,140,.35));pointer-events:none;transition:height .12s;z-index:0'; b.prepend(f); for (const c of b.children) if (c !== f) { c.style.position = c.style.position || 'relative'; c.style.zIndex = '1'; } }
+  const h = `${Math.round(v * 100)}%`; if (f.style.height !== h) f.style.height = h;
+  f.style.boxShadow = v >= 1 ? '0 0 12px 3px rgba(255,214,90,.9)' : 'none';
+}
 // (C1c) the three slot buttons: hidden when his champion has none; dim and 'Lv n' until it opens; seconds while it recharges
 function abilityButtons() {
   for (let k = 0; k < 3; k++) {
     const b = $('ab' + (k + 1)), slot = SLOTS[k], d = slotDef(G.myTi, slot); if (b.hidden !== !d) b.hidden = !d; if (!d) continue;
+    if (d.riposte) fillOf(b, G.player && G.player.scutum ? G.player.scutumFill || 0 : 0); // (RIPOSTE1)
     const lock = !unlocked(G.myTi, slot), cd = cdLeft(G.myTi, slot), sig = (lock ? 'L' : cd > 0 ? Math.ceil(cd) : 'R') + d.short;
     if (b.dataset.sig === sig) continue; b.dataset.sig = sig;
     b.classList.toggle('locked', lock); b.classList.toggle('wait', !lock && cd > 0);

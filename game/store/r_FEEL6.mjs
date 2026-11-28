@@ -36,7 +36,7 @@ const r = await page.evaluate(async () => {
   o.spin = { out: ring.map((m, k) => +(Math.hypot(m.x - me.x, m.z - me.z) - r0[k]).toFixed(2)), she: +Math.hypot(me.x - p0.x, me.z - p0.z).toFixed(2) };
   ring.forEach(m => { m.x += 400; });
   // 4. the Hunt on a champion who healed above 20% before she struck
-  clear(); put(foe, 3); foe.max = 1000; foe.hp = 150; foe.stun = 0; foe.iframeT = 0; G.teams[me.ti].cds = {};
+  clear(); put(foe, 3); foe.hunted = null; foe.max = 1000; foe.hp = 150; // (FEEL7: not Hunted from step 2) foe.stun = 0; foe.iframeT = 0; G.teams[me.ti].cds = {};
   S.startHunt(me, { x: foe.x, z: foe.z }, d.ult); foe.hp = 600; const hh = foe.hp; for (let k = 0; k < 60 && me.hunt; k++) F.step(1);
   o.hunt = { hurt: Math.round(hh - foe.hp), dead: foe.dead, want: Math.round(stats.moveHit(me, 'ult', true)) };
   // 5. the snout's point meets a man in its path: hit, and knocked aside out of it (its riders, the same)

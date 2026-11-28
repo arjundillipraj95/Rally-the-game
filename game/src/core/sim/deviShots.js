@@ -18,7 +18,7 @@ import { G, isEnemy } from '../state.js';
 import { groundY, angDiff, rnd } from '../world.js';
 import { fx, sound } from './util.js';
 import { makeArrow, shoot } from './missiles.js';
-import { coverOf } from './scutum.js';
+import { coverOf, soakAt } from './scutum.js';
 import { hurt } from './thrower.js';
 import { levelOf, moveHit } from '../../champions/stats.js';
 import { LEVELS } from '../../config.js';
@@ -86,7 +86,7 @@ function loosePierce(u) {
   const k = 1;
   const hit = []; let end = len;
   for (const [o, f] of along(u, P.ax, P.az, len, d.w)) {
-    if (raisedFront(o, u.x, u.z)) { hurt(o, (o.leader ? champ : soldier) * k * d.blockX, u, u.ti, 'arrow', 1); sound('thud', o.x, o.z); end = f; hit.push(o.id); break; } // (a raised shield: a little through, and it stops there)
+    if (raisedFront(o, u.x, u.z)) { hurt(o, (o.leader ? champ : soldier) * k * d.blockX, u, u.ti, 'arrow', 1); soakAt(o, u.x, u.z, (o.leader ? champ : soldier) * k * (1 - d.blockX)); sound('thud', o.x, o.z); end = f; hit.push(o.id); break; } // (a raised shield: a little through, and it stops there)
     hit.push(o.id);
     hurt(o, (o.leader ? champ : soldier) * k, u, u.ti, 'arrow', 1);
     o.slowUntil = G.T + d.slowT; o.slowK = 1 - slow;
@@ -132,7 +132,7 @@ function volleyStep(u, dt) {
     const first = along(u, ax, az, d.len, d.w)[0];
     if (!first) continue;
     const o = first[0];
-    if (raisedFront(o, u.x, u.z) && Math.random() >= 1 / d.slip) { sound('thud', o.x, o.z); continue; } // (turned; now and then one finds its place)
+    if (raisedFront(o, u.x, u.z) && Math.random() >= 1 / d.slip) { sound('thud', o.x, o.z); soakAt(o, u.x, u.z, moveHit(u, 'ult', o.leader, 1 / d.n)); continue; } // (turned; now and then one finds its place)
     hurt(o, moveHit(u, 'ult', o.leader, 1 / d.n), u, u.ti, 'arrow', 1); // (BAL1: 5x her blow over the volley)
     fx('fxmsg', { k: 'fxvhit', u: o, a: u }); // (FX1: each arrow's strike, felt)
   }

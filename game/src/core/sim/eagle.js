@@ -23,7 +23,7 @@ export function startEagle(u, at, d) {
   if (!tg) fx('fxmsg', { k: 'fxeagle', u, q: `${x.toFixed(2)},${z.toFixed(2)}` }); // (locked on: the circle is set when he leaves the ground)
   sound('jump', u.x, u.z);
 }
-const lockAt = (u, x, z, r) => { let b = null, bd = r || 0; for (const o of G.units) { if (o.dead || !o.leader || !isEnemy(u, o)) continue; const dd = Math.hypot(o.x - x, o.z - z); if (dd < bd) { bd = dd; b = o; } } return b; };
+export const lockAt = (u, x, z, r) => { let b = null, bd = r || 0; for (const o of G.units) { if (o.dead || !o.leader || !isEnemy(u, o)) continue; const dd = Math.hypot(o.x - x, o.z - z); if (dd < bd) { bd = dd; b = o; } } return b; };
 const spot = (x0, z0, x, z, d) => { const dx = x - x0, dz = z - z0, dd = Math.hypot(dx, dz), k = dd > d.range ? d.range / dd : 1; return [x0 + dx * k, z0 + dz * k]; };
 // a joined phone's own champion flies the same arc (its phone moves it; the host lands it)
 export function flyEagle(u, q, d) {

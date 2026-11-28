@@ -77,7 +77,7 @@ function contacts(u, R) {
     const s = ahead(o, .4); if (s == null) continue;
     const S = shields.length ? coverOf(o, R.x, R.z) : null;
     if (S) { // (C3c: a raised scutum stops it; C3k: he bounces off, the holder slides back unhurt)
-      blockedBy(S, o, u); R.hit.add(o.id); if (!(o.leader || o === S)) continue;
+      blockedBy(S, o, u, moveHit(u, 'sp1', true)); R.hit.add(o.id); if (!(o.leader || o === S)) continue;
       recoil(u, R); push(o, R.dx * d.slide / .5, R.dz * d.slide / .5, .1); fx('fxmsg', { k: 'fxramclang', u: o, a: u }); sound('heavy', o.x, o.z); return true;
     }
     if (o.leader && o.ram && o.ram.t > o.ram.d.wind && o.ram.dx * R.dx + o.ram.dz * R.dz < -.5) { clash(u, o, R, k); return true; }

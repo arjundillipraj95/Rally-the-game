@@ -19,6 +19,7 @@ import { champOf } from '../../champions/index.js';
 import { paceOf } from '../../champions/stats.js';
 import { wolfRider, wolfStrike } from './sigrun.js'; // (C5)
 import { scutumStab } from './stab.js'; // (FEEL2b)
+import { lockOn } from './hunted.js'; // (HUNT1)
 
 // Last Man Standing (a test variant of the Crown): the same battle until 9:00; then nobody comes back,
 // a ring closes on the plaza (outside it hurts) and the last side with a captain standing wins. If it
@@ -26,6 +27,7 @@ import { scutumStab } from './stab.js'; // (FEEL2b)
 
 // ---------- captain actions ----------
 export function softAim(p, range = 3.4) {
+  const lk = lockOn(p, range); if (lk && duelFoe(p, lk)) return lk; // (HUNT1: her prey, over the soldiers round him)
   let best = null, bs = 1e9;
   for (const o of G.units) {
     if (o.dead || !isEnemy(o, p) || !duelFoe(p, o)) continue;

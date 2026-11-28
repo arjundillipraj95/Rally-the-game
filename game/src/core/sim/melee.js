@@ -4,6 +4,7 @@ import { takenX } from './eagle.js';
 import { shields, coverOf, dropScutum, blockedBy } from './scutum.js';
 import { testudoX } from './testudo.js';
 import { blowFelt } from './blowfelt.js'; // (FEEL1b)
+import { huntedBlow, huntedDmg } from './hunted.js'; // (HUNT1)
 import { STAMINA, DUEL_DIR, FEEL, NEUTRAL, CROWN, TEAMS, STATS, DIFF, CASTLE_REACH, HOLD, PARRY, HEAVY, SHIELD, BACKSTAB, EXEC, EVADE, GUARD, MORALE, RALLY, CAPTAIN_COMBAT, STREAK, BASH, LAST, VCHARGE } from '../../config.js';
 import { COUNTER } from '../../config.js';
 import { G, isEnemy, isEnemyTi, colorOf, rules } from '../state.js';
@@ -145,7 +146,7 @@ export function resolveSwing(u) {
   const slack = u.human ? .9 : .5; // (a player's blow at a man who has just stepped back still connects)
   const SP = pend.spear, inS = o => !o.dead && isEnemy(o, u) && inSpear(u, o, SP); // (F25: a spear blow strikes where the spear you see reaches)
   if (SP && tg && tg.x != null && !inS(tg)) { let bd = 1e9, nb = null; for (const o of G.units) { if (o === tg || !inS(o)) continue; const d = Math.hypot(o.x - u.x, o.z - u.z); if (d < bd) { bd = d; nb = o; } } if (nb) pend.target = tg = nb; } // (he stepped out of it: whoever the spear meets instead)
-  if (tg && !tg.dead && (SP ? inS(tg) : Math.hypot(tg.x - u.x, tg.z - u.z) <= u.r + tg.r + reach + slack)) { if (clash(u, tg, pend)) return; const hp0 = tg.hp; hit(u, tg, mult, exS); landed = true; blowFelt(u, tg, hp0); if (pend.slow && !tg.dead) { tg.slowUntil = G.T + pend.slow[1]; tg.slowK = 1 - pend.slow[0]; } } // (C5b: the wolf's bite slows)
+  if (tg && !tg.dead && (SP ? inS(tg) : Math.hypot(tg.x - u.x, tg.z - u.z) <= u.r + tg.r + reach + slack)) { if (clash(u, tg, pend)) return; const hp0 = tg.hp; hit(u, tg, mult, exS); landed = true; blowFelt(u, tg, hp0); if (pend.slow && !tg.dead) { tg.slowUntil = G.T + pend.slow[1]; tg.slowK = 1 - pend.slow[0]; } if (u.leader && !tg.dead) huntedBlow(u, tg, u.combo === 2); } // (HUNT1: her basic hits on her prey slow him and keep the mark) // (C5b: the wolf's bite slows)
   else if (u.isMe && G.capStats && tg && tg.castle === undefined) G.capStats.outOfReach++;
   // sword finisher: the heavy third hit also catches up to two more men beside the target
   if (pend.cleave) {
@@ -212,7 +213,7 @@ export function hit(a, b, mult = 1, extra) {
   }
   let shieldX = 1; // (C3c: the Shield of Cassius: blocked from its front, or an ult breaks it and lands at a share)
   const S = shields.length ? coverOf(b, a.x, a.z) : null;
-  if (S) { if (!(extra && extra.ult)) { blockedBy(S, b, a); return; } shieldX = S.scutum.d.ultX; dropScutum(S, 'ult'); }
+  if (S) { if (!(extra && extra.ult)) { blockedBy(S, b, a, extra && extra.fixed != null ? extra.fixed : a.dmg * mult); return; } shieldX = S.scutum.d.ultX; dropScutum(S, 'ult'); }
   if (b.testudo) { const tx = testudoX(b, a.x, a.z, extra && extra.ult); if (!tx) { blockedBy(null, b, a); return; } shieldX *= tx; } // (C3e: the testudo's front)
   // a riposte: the couple of blows after a parry land harder and can't be blocked
   if (a.ripN > 0 && a.riposteT > G.T) { a.ripN--; mult *= PARRY.riposteMult; extra = Object.assign({}, extra, { unblockable: true }); }
@@ -242,6 +243,7 @@ export function hit(a, b, mult = 1, extra) {
   dmg = pursuitHit(a, b, dmg, behind(b, a)); // (C2b: a swordsman's Pursuit)
   if (G.mode === 'conquest' && G.teams[colorOf(a.ti)].breached && lastStand(a)) dmg *= LAST.dmg; // (backs to the wall)
   if (extra && extra.fixed != null) dmg = extra.fixed; // (C3d: an ult's set damage)
+  dmg *= huntedDmg(a, b); // (HUNT1: Sigrun's blows on her prey)
   dmg *= takenX(b) * shieldX; // (C3d: Eagle's fall in the air, and shield-up after it; C3c)
   b.lastHit = G.T;
   const spearedHorse = spearman(a) || (a.leader && a.weapon === 'spear');

@@ -8,10 +8,11 @@ import { G, isEnemy } from '../state.js';
 import { angDiff, turn } from '../world.js';
 import { fx, sound } from './util.js';
 import { push } from './army.js'; // (FEEL2b)
+import { riposte, store } from './riposte.js'; // (RIPOSTE1)
 
 export const shields = []; // (the champions with it raised: few, so every blow can ask cheaply)
 export function raiseScutum(u, d) {
-  u.scutum = { until: G.T + d.up, face: u.face, d }; u.scutumUp = true; u.swing = 0; u.pending = null;
+  u.scutum = { until: G.T + d.up, face: u.face, d, stored: 0 }; u.scutumFill = 0; u.scutumUp = true; u.swing = 0; u.pending = null;
   if (!shields.includes(u)) shields.push(u);
   fx('fxmsg', { k: 'fxscutum', u, q: u.face.toFixed(2) }); sound('thud', u.x, u.z);
 }
@@ -20,6 +21,7 @@ export function dropScutum(u, why = '') {
   u.scutum = null; u.scutumUp = false; const i = shields.indexOf(u); if (i >= 0) shields.splice(i, 1);
   const c = G.teams[u.ti] && G.teams[u.ti].cds; if (c && G.role !== 'client') c.sp2 = S.d.cd; // (the recharge from now)
   if (G.role !== 'client') fx('fxmsg', { k: 'fxscutumoff', u, q: why });
+  if (why === 'tap' || why === 'time') riposte(u, S); // (RIPOSTE1: dropped by him or its time: the slam)
 }
 // a joined phone's own champion: raised as the host says (its own slowing and facing)
 export function showScutum(u, q, d, on) {
@@ -48,9 +50,12 @@ export function coverOf(b, ax, az) {
   }
   return null;
 }
+// (RIPOSTE1) a shot partly turned by a raised scutum (Devi's): what it stopped is stored for the slam
+export function soakAt(b, x, z, amt) { const S = shields.length ? coverOf(b, x, z) : null; if (S) store(S, amt); }
 // a blow or missile met by it: shown as Blocked, with a thud, on every phone
 // (S: the shield's holder, or none for the testudo)
-export function blockedBy(S, b, a) {
+export function blockedBy(S, b, a, amt = 0) {
+  store(S, amt); // (RIPOSTE1)
   fx('fxmsg', { k: 'fxblk', u: b, a: a && a.id != null ? a : null }); sound('thud', b.x, b.z); b.blockT = Math.max(b.blockT || 0, .2);
   // FEEL2b: a champion's melee blow off the Shield of Cassius bounces him back: a step back and a beat off balance
   const R = S && S.scutum && S.scutum.d.rebound; if (!R || !a || !a.leader || a.dead || a.ram || Math.hypot(a.x - b.x, a.z - b.z) > R.near) return;

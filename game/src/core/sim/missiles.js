@@ -75,7 +75,7 @@ export function arrowHit(a, b) {
   b.lastHit = G.T;
   if (a.unhorse && b.mounted) { horseDamage(b, dmg, a.shooter || a); if (b.mounted) dismount(b, true); gainRally(a.shooter, RALLY.unhorse); fx('fxmsg', { k: 'fxunhorse', u: b }); return; } // a full-draw javelin knocks a rider clean off
   if (b.testudo && !a.bolt) { blockedBy(null, b, a.shooter); return; } // (C3e: arrows do nothing on the testudo's roof)
-  if (shields.length) { const S = coverOf(b, a.x0 ?? b.x - (a.vx || 0), a.z0 ?? b.z - (a.vz || 0)); if (S) { blockedBy(S, b, a.shooter); return; } } // (C3c: the Shield of Cassius stops it, castle shots too)
+  if (shields.length) { const S = coverOf(b, a.x0 ?? b.x - (a.vx || 0), a.z0 ?? b.z - (a.vz || 0)); if (S) { blockedBy(S, b, a.shooter, dmg); return; } } // (C3c: the Shield of Cassius stops it, castle shots too)
   if (shooter && shooter.fireArrows && b.kind === 'thrower') dmg *= 3; // (C4: Agni Villalar's fire arrows on siege engines)
   if (!a.javelin && !a.turret && !a.champ && b.kind === 'foot') dmg *= COUNTER.mult; // (C1d the counter rule: soldiers' arrows on infantry; RANGE1: not a champion's)
   if (b.mounted) { horseDamage(b, dmg, a.shooter || a); return; } // (C1d: a mounted champion's horse takes every arrow)

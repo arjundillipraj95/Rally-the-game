@@ -52,6 +52,11 @@ export default {
   // either side. He can't swing (FEEL2b: his Attack is a gladius stab over it); moves at `pace`, turning `turn` rad/s toward where he walks (never round to walk
   // backward). An ult breaks it and lands at `ultX`. Recharge `cd` s from when it drops.
   sp2: { name: 'Shield of Cassius', short: 'Shield', cd: 10, up: 4, toggle: true, mounted: true, stab: { mult: .6, cd: .55, reach: 1.6, reachB: .25, arc: 1 }, rebound: { kb: 6, stun: .3, near: 4 }, /* FEEL2b: a champion's blow off it: pushed back `kb` m/s, off balance `stun` s */ /* FEEL2b: Attack behind it = a gladius stab, `mult` of a blow, every `cd` s at his pace, at what's within `arc` rad of his front */ arc: 2 * Math.PI / 3, zone: 6, rideZone: 4, zw: 2.5, pace: .7, turn: 2.5, ultX: .3,
+    // (RIPOSTE1, Arjun 27 Nov) what the shield stops, it gives back: when it drops (tapped again, or its time) he slams it
+    // forward through an arc of `arc` rad within `r` m: 1 of his blows plus `share` of the damage it blocked, at most
+    // `cap` blows; each enemy pushed `push` m and staggered `stun` s. Blocked nothing: a light shove (`shove` m), no harm.
+    // Broken by an ult, or he fell: no slam. Never in a duel (no specials there).
+    riposte: { arc: 2 * Math.PI / 3, r: 3, share: .5, cap: 2, push: 1, stun: .3, shove: .5 },
     ai: (u, foe, fd, B) => (!!foe.leader && fd < 6 && u.hp < u.max * .75) || B.circle(u, u.x, u.z, 14).filter(o => o.kind === 'arch').length >= 4,
     run(u, at, B) { B.raise(u, this); } },
   // Ram of Cassius (C3b, agreed 17 Nov): tap rushes the way he faces; a `wind` s wind-up, then `dist` m in `dur` s
