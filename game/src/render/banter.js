@@ -33,14 +33,21 @@ const LINES = {
   held: ['Held!', 'They broke on our walls!', 'Nobody passes.', 'Back to your camp!', 'Not today!'],
 };
 // (C3j) a champion's own army lines, when his page has them, for these moments (the rest stay the shared ones)
-const ARMY = { follow: 'march', march: 'march', charge: 'charge', hold: 'hold', shieldwall: 'testudo', testudo: 'testudo', storm: 'storm', snout: 'snout', capDown: 'fell', cheer: 'taken', taken: 'taken', breach: 'attacked', flee: 'rout', kill: 'kill', back: 'back', upgraded: 'upgraded', archers: 'archers', crown: 'crown' };
-const poolOf = (kind, u) => { const L = u && !u.neutral && champOf(u.ti).lines, k = ARMY[kind]; if (kind === 'self') return L ? L.self : null; return (L && k && L.army[k]) || LINES[kind]; };
-const recent = [];
+const ARMY = { launch: 'launch', clout: 'clout', stars: 'stars', contact: 'contact', focus: 'charge', follow: 'march', march: 'march', charge: 'charge', hold: 'hold', shieldwall: 'testudo', testudo: 'testudo', storm: 'storm', snout: 'snout', capDown: 'fell', cheer: 'taken', taken: 'taken', breach: 'attacked', flee: 'rout', kill: 'kill', back: 'back', upgraded: 'upgraded', archers: 'archers', crown: 'crown' };
+// (LINES2, Arjun 28 Nov) a champion's own words by the moment: me_back, me_kill, me_ult, me_army, me_castle, me_low,
+// me_crown, and taunt (a computer champion calling across); a page with one flat list uses it for every moment
+const own = (kind, S) => (Array.isArray(S) ? S : S[kind === 'taunt' ? 'taunt' : kind.slice(3)]);
+const poolOf = (kind, u) => {
+  const L = u && !u.neutral && champOf(u.ti).lines, me = kind.startsWith('me_') || kind === 'taunt';
+  if (me) return (L && L.self && own(kind, L.self)) || (kind === 'taunt' ? LINES.taunt : null);
+  const k = ARMY[kind]; return (L && k && L.army[k]) || LINES[kind] || (kind === 'focus' ? LINES.charge : null);
+};
+// every line of a list is said once before any comes round again (shuffled each round; never the same twice running)
+const bags = new WeakMap(), lastOf = new WeakMap();
 function pick(kind, u) {
-  const pool = poolOf(kind, u); let line, n = 0;
-  do { line = pool[(Math.random() * pool.length) | 0]; } while (recent.includes(line) && ++n < 6);
-  recent.push(line); if (recent.length > 10) recent.shift();
-  return line;
+  const pool = poolOf(kind, u); let b = bags.get(pool);
+  if (!b || !b.length) { b = pool.slice().sort(() => Math.random() - .5); if (b.length > 1 && b[b.length - 1] === lastOf.get(pool)) b.unshift(b.pop()); bags.set(pool, b); }
+  const line = b.pop(); lastOf.set(pool, line); return line;
 }
 
 export const bubbles = []; // {u, text, t, dur, big}
@@ -51,7 +58,7 @@ export function say(u, kind, force = false) {
   const crown = G.mode === 'crown' && !force;
   if (!force && (quietT > 0 || bubbles.length >= (crown ? CALM.bubbles : 3))) return;
   if (bubbles.some(b => b.u === u)) return;
-  bubbles.push({ u, text: pick(kind, u), t: 0, dur: kind === 'launch' ? 1.4 : kind === 'self' ? 2.6 : 2.1, big: force });
+  bubbles.push({ u, text: pick(kind, u), t: 0, dur: kind === 'launch' ? 1.4 : kind.startsWith('me_') || kind === 'taunt' ? 2.6 : 2.1, big: force });
   quietT = force ? .6 : crown ? CALM.bubbleGap : 1.3 + Math.random() * 1.2;
 }
 
@@ -65,7 +72,8 @@ export function banterTick(dt) {
     const d = Math.hypot(u.x - T.x, u.z - T.z);
     let s = seen.get(u);
     if (!s) { s = { hp: u.hp, dead: u.dead, stars: false }; seen.set(u, s); continue; }
-    if (u.leader && s.dead && !u.dead && d < 30) { const L = champOf(u.ti).lines; if (L) { setTimeout(() => say(u, 'self', true), 300); const m = G.units.find(o => !o.dead && !o.leader && o.ti === u.ti && Math.hypot(o.x - u.x, o.z - u.z) < 14); if (m) setTimeout(() => say(m, 'back', true), 1400); } } // (C3j: he's back)
+    if (u.leader && s.dead && !u.dead && d < 30) { const L = champOf(u.ti).lines; if (L) { setTimeout(() => say(u, 'me_back', true), 300); const m = G.units.find(o => !o.dead && !o.leader && o.ti === u.ti && Math.hypot(o.x - u.x, o.z - u.z) < 14); if (m) setTimeout(() => say(m, 'back', true), 1400); } } // (C3j: he's back)
+    if (u.leader && !u.dead && d < 30 && u.hp < u.max * .25 && s.hp >= u.max * .25 && champOf(u.ti).lines) say(u, 'me_low', true); // (LINES2: low)
     if (d < 26) {
       if (u.dead && !s.dead && u.launch && Math.random() < .2) say(u, 'launch');
       else if (!u.dead && s.hp - u.hp > u.max * .3 && Math.random() < .12) say(u, 'clout');
@@ -122,6 +130,8 @@ bus.on('shownMsg', m => {
     if (u) setTimeout(() => say(u, ours ? 'cheer' : 'lost', ours), 400);
   }
   if (T0 && (m.k === 'upgrade' && m.a[0] === G.myTi || m.k === 'chestTaken' && m.a[0] === G.ALLY[colorOf(G.myTi)])) { const u = someone(myMen(T0, 20)); if (u) setTimeout(() => say(u, m.k === 'upgrade' ? 'upgraded' : 'crown', true), 400); } // (C3j)
+  { const P = G.player, mine = m.k === 'castleDown' && m.a[1] === G.myTi || m.k === 'chestTaken' && m.a[0] === G.ALLY[colorOf(G.myTi)] || m.k === 'crownTaken' && m.a[0] === G.myTi; // (LINES2: his castle, the Sceptre, the Crown)
+    if (mine && P && !P.dead && champOf(G.myTi).lines) setTimeout(() => say(P, m.k === 'castleDown' ? 'me_castle' : 'me_crown', true), 1100); }
   if (T0 && m.k === 'castleDown') { const u = someone(myMen(T0, 20)); if (u) setTimeout(() => say(u, colorOf(m.a[0]) === colorOf(G.myTi) ? 'lost' : 'cheer', true), 400); }
   if (T0 && (m.k === 'breach' || m.k === 'gateBroken')) { const u = someone(G.units.filter(o => !o.dead && !o.leader && colorOf(o.ti) === colorOf(m.a[0]) && Math.hypot(o.x - T0.x, o.z - T0.z) < 24)); if (u) say(u, 'breach'); }
   if (T0 && m.k === 'duelOn') { const u = someone(G.units.filter(o => !o.dead && !o.leader && (o.ti === m.a[0] || o.ti === m.a[1]) && Math.hypot(o.x - T0.x, o.z - T0.z) < 26)); if (u) setTimeout(() => say(u, 'duel', true), 900); }
@@ -131,16 +141,17 @@ bus.on('shownMsg', m => {
   if (men.length) setTimeout(() => say(men[(Math.random() * men.length) | 0], 'capDown'), 500);
   const kt = m.a[1]; if (kt == null || kt < 0 || !G.teams[kt]) return; // (C3j: the killer's side: his men chant, he has a word)
   const K = G.teams[kt].leader; if (!K || K.dead || !champOf(kt).lines || Math.hypot(K.x - T.x, K.z - T.z) > 26) return;
-  setTimeout(() => say(K, 'self', true), 700);
+  setTimeout(() => say(K, 'me_kill', true), 700);
   const km = someone(G.units.filter(o => !o.dead && !o.leader && o.ti === kt && Math.hypot(o.x - T.x, o.z - T.z) < 24)); if (km) setTimeout(() => say(km, 'kill', true), 1500);
 });
 
 // an execution or a ride-down near you: the onlookers wince
 bus.on('fxmsg', d => { // (C3j: an ult called: he has a word; a testudo forming: his men call it)
-  if (d.k === 'fxstorm' && d.u) { const T = camTarget(); if (T && Math.hypot(d.u.x - T.x, d.u.z - T.z) < 30) { const m = someone(G.units.filter(o => !o.dead && !o.leader && o.ti === d.u.ti && Math.hypot(o.x - d.u.x, o.z - d.u.z) < 25)); say(m || d.u, m ? 'storm' : 'self', true); } } // (C4h: her archers call the storm)
+  if (d.k === 'fxstorm' && d.u) { const T = camTarget(); if (T && Math.hypot(d.u.x - T.x, d.u.z - T.z) < 30) { const m = someone(G.units.filter(o => !o.dead && !o.leader && o.ti === d.u.ti && Math.hypot(o.x - d.u.x, o.z - d.u.z) < 25)); say(d.u, 'me_army', true); if (m) setTimeout(() => say(m, 'storm', true), 1200); } } // (C4h: her archers call the storm)
   if (d.k === 'fxsvin' && d.u) { const T = camTarget(); if (T && Math.hypot(d.u.x - T.x, d.u.z - T.z) < 30) { const m = someone(G.units.filter(o => !o.dead && !o.leader && o.ti === d.u.ti && Math.hypot(o.x - d.u.x, o.z - d.u.z) < 25)); if (m) say(m, 'snout', true); } } // (C5g: her riders call the wedge)
-  if (d.k === 'fxhuntend' && d.q === 'kill' && d.u) { const T = camTarget(); if (T && Math.hypot(d.u.x - T.x, d.u.z - T.z) < 30) setTimeout(() => say(d.u, 'self', true), 700); } // (C5g: she has a word after the Hunt)
-  if ((d.k === 'fxeagle' || d.k === 'fxtestudo') && d.u) { const T = camTarget(); if (T && Math.hypot(d.u.x - T.x, d.u.z - T.z) < 26) { if (d.k === 'fxeagle') say(d.u, 'self', true); else { const m = someone(G.units.filter(o => !o.dead && !o.leader && o.ti === d.u.ti && Math.hypot(o.x - d.u.x, o.z - d.u.z) < 15)); if (m) say(m, 'testudo', true); } } }
+  if (d.k === 'fxhuntend' && d.q === 'kill' && d.u) { const T = camTarget(); if (T && Math.hypot(d.u.x - T.x, d.u.z - T.z) < 30) setTimeout(() => say(d.u, 'me_kill', true), 700); } // (C5g: she has a word after the Hunt)
+  if (d.k === 'fxvolley' && d.u) { const T = camTarget(); if (T && Math.hypot(d.u.x - T.x, d.u.z - T.z) < 30) say(d.u, 'me_ult', true); } // (LINES2: Tiger's volley)
+  if ((d.k === 'fxeagle' || d.k === 'fxtestudo') && d.u) { const T = camTarget(); if (T && Math.hypot(d.u.x - T.x, d.u.z - T.z) < 26) { if (d.k === 'fxeagle') say(d.u, 'me_ult', true); else { say(d.u, 'me_army', true); const m = someone(G.units.filter(o => !o.dead && !o.leader && o.ti === d.u.ti && Math.hypot(o.x - d.u.x, o.z - d.u.z) < 15)); if (m) setTimeout(() => say(m, 'testudo', true), 1200); } } }
 });
 bus.on('fxmsg', d => {
   if (d.k !== 'fxexec' && d.k !== 'fxridedown' && d.k !== 'fxstreak') return;

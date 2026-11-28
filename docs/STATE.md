@@ -3,7 +3,7 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-11-28 (P0.7b and READ1 shipped; AIM2 built on launch26).
+Last updated: 2026-11-28 (P0.7b and READ1 shipped; AIM2 and LINES2 built on launch26).
 
 ## Live on main (26 Nov)
 - The relaunch: new mountain (MAP), castles (CASTLE1-10, ORD1), champions Titus (C3), Devi (C4), Sigrun (C5), Stage 1
@@ -60,6 +60,8 @@ Last updated: 2026-11-28 (P0.7b and READ1 shipped; AIM2 built on launch26).
   champion in reach; army band for Testudo/Svinfylking, reach ring for circle moves (Arrow storm); army ult is a round
   button above the ult (its own icon; no longer Order's hold). r_AIM2. Waiting on Arjun: Tiger's volley circle or
   line; mounted hold-for-power numbers.
+- LINES2 (card): Titus's and Devi's lines rewritten (3 per champion moment, own army lines for orders, hits, contact,
+  taunts); attack uses the charge lines; no line repeats before its list is used up. r_LINES2.
 
 ## Agreed, not built (fight feel)
 - FEEL6 Sigrun shipped (card). Next fight-feel step: each champion's soldiers (Devi's archers first).

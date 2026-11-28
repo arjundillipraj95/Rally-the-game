@@ -61,7 +61,7 @@ function armyTab(d) { // (MENU5: what he recruits, each type's tiers by name, ho
   const ult = d.armyUlt ? `<p class="cssold">Army ult: <b class="csult">${esc(d.armyUlt.name)}</b></p>` : '';
   return `<div class="csarmy">${rows}${soldiers(d)}${ult}</div>`;
 }
-function loreTab(d) { const line = d.lines && d.lines.self ? d.lines.self[d.lines.self.length - 1] : ''; return `<div class="cslorebox"><p>${esc(d.lore || '')}</p>${line ? `<p class="csline">“${esc(line)}”</p>` : ''}</div>`; }
+function loreTab(d) { const S = d.lines && d.lines.self, line = !S ? '' : Array.isArray(S) ? S[S.length - 1] : (S.crown || S.kill || [''])[0]; return `<div class="cslorebox"><p>${esc(d.lore || '')}</p>${line ? `<p class="csline">“${esc(line)}”</p>` : ''}</div>`; }
 function panel() {
   const id = CS.sel, r = rosterOf(id), d = CHAMPS[id], play = playable(id);
   if (!play) return `<div class="csnote"><b>Coming soon</b><p>${r.launch === 'buy' ? `To earn or buy: ${silver(r.price)} Silver.` : 'Free for everyone at launch.'}</p></div>`;
