@@ -3,7 +3,7 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-11-28 (RAGE1 Berserkergang shipped; FEEL7 shipped 27 Nov).
+Last updated: 2026-11-28 (HIST1 battle history + Rage icon built on launch26; RAGE1 shipped).
 
 ## Live on main (26 Nov)
 - The relaunch: new mountain (MAP), castles (CASTLE1-10, ORD1), champions Titus (C3), Devi (C4), Sigrun (C5), Stage 1
@@ -39,6 +39,9 @@ Last updated: 2026-11-28 (RAGE1 Berserkergang shipped; FEEL7 shipped 27 Nov).
 
 - RAGE1 (card, shipped 28 Nov): Sigrun's Berserkergang replaces Spin (5 s +15% dmg, +20% speed, +25% attack
   speed, hits slow 15%; her screen's edges red). r_RAGE1.
+
+- HIST1 (card, 28 Nov, launch26 only): History on the main menu (battles from Play, phone + account, last 100; tap
+  for the summary); the Rage icon; r_ICONS checks every move has one. r_HIST1. Waiting for "ship".
 
 ## Agreed, not built (fight feel)
 - FEEL6 Sigrun shipped (card). Next fight-feel step: each champion's soldiers (Devi's archers first).

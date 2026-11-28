@@ -50,6 +50,7 @@ export const online = {
   lane: lane => send({ t: 'lane', lane }), ready: r => send({ t: 'ready', ready: !!r }), seat: (c, k, leave) => send({ t: 'seat', c, k, leave: !!leave }), // (F2 lobby picks)
   cancel: () => send({ t: 'cancel' }), battleOver: () => send({ t: 'battleOver' }), quit: () => send({ t: 'quit' }), crowns: c => send({ t: 'crowns', crowns: c }),
   relay: (to, d) => send({ t: 'relay', to, d }),
+  hist: rec => send({ t: 'hist', d: JSON.stringify(rec) }), histGet: () => send({ t: 'histGet' }), // (HIST1: your battle history on your account)
   report: d => send({ t: 'report', ...d }), perf: d => send({ t: 'perf', ...d }), // (the admin numbers: a battle's summary, a phone's health)
 };
 export const isLeader = () => !ON.party || ON.party.leader === (ON.me && ON.me.id);

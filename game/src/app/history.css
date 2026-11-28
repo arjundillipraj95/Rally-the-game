@@ -1,0 +1,25 @@
+/* HIST1 battle history */
+#histPanel{width:auto;right:max(14px,env(safe-area-inset-right,0px));max-width:900px;}
+#histPanel .whead{gap:8px;} #histPanel .whead h2{flex:1;font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hlist{gap:6px;}
+.hempty{padding:24px 4px;text-align:center;font-size:14px;}
+.hrow{display:grid;grid-template-columns:44px 1.2fr 1fr .6fr 1.1fr;align-items:center;gap:10px;padding:6px 10px;border:0;border-left:5px solid var(--fc);border-radius:10px;background:rgba(255,255,255,.06);color:#fff;text-align:left;font:600 13px var(--body);cursor:pointer;}
+.hrow:active{background:rgba(255,255,255,.14);}
+.hrow span{display:flex;flex-direction:column;line-height:1.15;min-width:0;} .hrow b{font:800 16px var(--body);white-space:nowrap;} .hrow small{font:600 11px var(--body);color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hrow.win .hres b{color:#ffcf3a;} .hrow.lose .hres b{color:#ff7a6a;} .hrow.draw .hres b{color:#ddd;}
+.hrt b{color:#9fe0ff;} .hwhen{text-align:right;align-items:flex-end;}
+.hface{width:40px;height:40px;border-radius:50%;object-fit:cover;background:rgba(0,0,0,.35);display:inline-block;flex:none;}
+.hcaps .hface{width:22px;height:22px;vertical-align:middle;margin-right:4px;}
+.hscore{display:flex;flex-direction:column;gap:4px;padding:6px 8px;border-radius:10px;background:rgba(0,0,0,.25);}
+.hside{display:grid;grid-template-columns:minmax(120px,1.2fr) 2fr 34px;align-items:center;gap:8px;font:700 13px var(--body);}
+.hside.me{color:#ffe59a;} .hside b{text-align:right;font:800 15px var(--body);}
+.hsn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .hsn i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;} .hsn em{font:800 10px var(--body);font-style:normal;background:#ffcf3a;color:#222;border-radius:4px;padding:0 4px;margin-left:4px;}
+.hbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.08);} .hbar i{display:block;height:100%;}
+.hleg{display:flex;flex-wrap:wrap;gap:10px;font:600 11px var(--body);color:rgba(255,255,255,.65);} .hleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;}
+.hchart{width:100%;height:120px;flex:none;background:rgba(0,0,0,.2);border-radius:10px;}
+.hchart .tl-ax{fill:rgba(255,255,255,.55);font:600 11px var(--body);}
+.hcaps{overflow-x:auto;flex:none;} .hcaps .ctab td.nm{white-space:nowrap;}
+.hcaps tr.me td{color:#ffe59a;} .hcaps em.mvp{font:800 10px var(--body);font-style:normal;background:#ffcf3a;color:#222;border-radius:4px;padding:0 4px;} .hcaps em.aw{font:700 10px var(--body);font-style:normal;color:#9fe0ff;}
+.hev{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font:600 13px var(--body);flex:none;} .hev li{display:flex;gap:10px;} .hev b{width:38px;color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums;}
+.hparty{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.06);font:700 13px var(--body);flex:none;}
+@media (max-height:430px){ .hrow{padding:5px 8px;gap:8px;} .hface{width:34px;height:34px;} .hrow b{font-size:15px;} }

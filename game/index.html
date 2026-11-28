@@ -126,6 +126,7 @@
         <button type="button" class="hbtn" id="friendsBtn"><b>Friends</b><small id="friendsSub">Play together</small></button>
         <button type="button" class="hbtn" id="missBtn"><b>Missions</b><small id="missSub">Season 1</small></button>
         <button type="button" class="hbtn" id="shopBtn"><b>Shop</b><small>Looks, never strength</small></button>
+        <button type="button" class="hbtn" id="histBtn"><b>History</b><small>Your battles</small></button>
       </nav>
       <div class="pvBar" id="pvBar" hidden></div>
       <button type="button" class="homechamp" id="homeChamp" aria-label="Your champion: open his card"><b id="homeChampName"></b><small>Tap to view</small></button>
@@ -177,6 +178,11 @@
       <div class="whead"><h2>Shop</h2><button type="button" class="go" id="shopDone">Done</button></div>
       <p class="wsub">Looks only. Nothing here makes you hit harder, run faster or live longer.</p>
       <div class="flist" id="shopList"></div>
+    </div>
+    <!-- HIST1 battle history: your battles from Play, newest first; tap one for its summary -->
+    <div class="ward fpanel" id="histPanel" hidden>
+      <div class="whead"><button type="button" class="go ghost" id="histBack" hidden>Back</button><h2 id="histT">Battle history</h2><button type="button" class="go" id="histDone">Done</button></div>
+      <div class="flist hlist" id="histList"></div>
     </div>
     <div class="toast" id="inviteToast" hidden><span id="inviteT"></span><button type="button" class="go" id="inviteYes">Join</button><button type="button" class="go ghost" id="inviteNo">Later</button></div>
     <!-- MENU2 the Champions screen: class tabs, the roster grid, the selected champion (3D through #csModel) -->

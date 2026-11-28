@@ -206,7 +206,7 @@ export function demo(dt) {
 export function setHomeView(v, tabsShown) {
   if (import.meta.env.DEV && window.__testSheet && v === 'home') { v = 'sheet'; tabsShown = ['tabBattle']; } // (dev: older tests drive the setup sheet)
   homeView = v;
-  $('home').hidden = v !== 'home'; $('homeSheet').hidden = v !== 'sheet'; $('ward').hidden = v !== 'ward'; $('friendsPanel').hidden = v !== 'friends'; $('missPanel').hidden = v !== 'missions'; $('shopPanel').hidden = v !== 'shop'; if ($('champScreen')) $('champScreen').hidden = v !== 'champs';
+  $('home').hidden = v !== 'home'; $('homeSheet').hidden = v !== 'sheet'; $('ward').hidden = v !== 'ward'; $('friendsPanel').hidden = v !== 'friends'; $('missPanel').hidden = v !== 'missions'; $('shopPanel').hidden = v !== 'shop'; $('histPanel').hidden = v !== 'history'; if ($('champScreen')) $('champScreen').hidden = v !== 'champs';
   $('ovTitle').classList.toggle('homing', v !== 'sheet'); $('ovTitle').classList.toggle('sheet', v === 'sheet');
   if (v === 'sheet') {
     tabs.forEach(t => { t.hidden = !tabsShown.includes(t.dataset.tab); });

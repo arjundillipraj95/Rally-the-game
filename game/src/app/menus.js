@@ -25,6 +25,7 @@ import { homeView, pressFmt, seedDemo, setHomeView, showFmtRank, soloStart } fro
 import { renderFriends, toast } from './friends.js';
 import { champDef, myChamp, myBackup, ownedIds, setMain, setBackup } from '../champions/index.js';
 import { aimChampPref, setAimChamp } from '../core/sim/ranged.js'; // (RANGE1)
+import { wireHistory } from './history.js'; // (HIST1)
 
 // ---------- menus ----------
 function seg(id, cb) {
@@ -150,6 +151,7 @@ function renderShop() {
 }
 $('missBtn').addEventListener('click', () => { renderMissions(); setHomeView('missions'); });
 $('missDone').addEventListener('click', () => setHomeView('home'));
+wireHistory(setHomeView); // (HIST1)
 $('shopBtn').addEventListener('click', () => { renderShop(); setHomeView('shop'); });
 $('shopDone').addEventListener('click', () => setHomeView('home'));
 const notOpen = () => toast('Buying opens when Rally launches. Nothing is charged.');

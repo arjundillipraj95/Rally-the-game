@@ -8,6 +8,7 @@ import { c2Breakdown } from '../core/sim.js';
 import { claimed, nameOf, glory, allyNames } from './messages.js';
 
 const TL = { seed: null, samples: [], places: new Map(), lastT: -99, final: false };
+export const tlSamples = () => TL.samples; // (HIST1: the points over time, for the battle history)
 const sidesNow = () => [...new Set(G.teams.map((t, i) => t && t.active ? G.ALLY[colorOf(i)] : -1).filter(a => a >= 0))];
 function reset() { Object.assign(TL, { seed: G.seed, samples: [], places: new Map(), lastT: -99, final: false, host: false }); }
 function sample() { const s = { T: G.T, by: {} }; for (const a of sidesNow()) s.by[a] = c2Breakdown(a); TL.samples.push(s); TL.lastT = G.T; }

@@ -8,6 +8,7 @@
 import { initStats, noteSeen, noteQuit as statQuit, noteMatch, notePerf, prune, adminData, isAdmin } from './stats.js';
 import { adminPage } from './admin.js';
 import { turnResponse } from './turn.js';
+const HIST_MAX = 100; // (HIST1: battles kept per player)
 
 const FMT_CAP = [1, 2, 3]; // captains per side: Solo, Duo, Trio
 const ROOM_FMT = 2; // (MATCH1, Arjun 18 Nov: every battle is 12 captains, 3 a side; Solo/Duo/Trio is only your party's size)
@@ -43,7 +44,8 @@ export class Hub {
     this.timer = null;
     this.quits = new Map(); // account -> when they left battles early (the last hour)
     this.topics = new Map(); // relay topic -> sessions listening (the game's fallback link, see m_sub)
-    this.sql = state.storage.sql; initStats(this.sql); // (the numbers for the admin page: see stats.js)
+    this.sql = state.storage.sql; initStats(this.sql);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS history (id TEXT, t INTEGER, data TEXT)`); this.sql.exec(`CREATE INDEX IF NOT EXISTS history_id ON history (id, t)`); // (HIST1) // (the numbers for the admin page: see stats.js)
   }
   async fetch(req) {
     const u = new URL(req.url);
@@ -318,6 +320,11 @@ export class Hub {
   // F2: someone leaves a running battle: his army is the computer's now, and the next player in takes it
   freeSeat(s) { const room = s.room && this.rooms.get(s.room); if (room && room.started) this.unseat(room, s.id); }
   // the numbers: a battle's summary from the phone that ran it, and every phone's health
+  // (HIST1) your battle history: the last HIST_MAX records a phone sent for its player, given back on asking
+  async m_hist(s, m) { try { const d = String(m.d || ''); if (!d || d.length > 16000) return; const now = Date.now(); if (now - (s.histAt || 0) < 20000) return; s.histAt = now;
+    this.sql.exec(`INSERT INTO history (id, t, data) VALUES (?, ?, ?)`, s.id, now, d);
+    this.sql.exec(`DELETE FROM history WHERE id = ? AND t NOT IN (SELECT t FROM history WHERE id = ? ORDER BY t DESC LIMIT ${HIST_MAX})`, s.id, s.id); } catch (e) {} }
+  async m_histGet(s) { try { const list = [...this.sql.exec(`SELECT data FROM history WHERE id = ? ORDER BY t DESC LIMIT ${HIST_MAX}`, s.id)].map(r => r.data); this.send(s, { t: 'hist', list }); } catch (e) {} }
   async m_report(s, m) { try { noteMatch(this.sql, s.id, m); prune(this.sql); } catch (e) {} }
   async m_perf(s, m) { try { notePerf(this.sql, s.id, m); } catch (e) {} }
   async m_battleOver(s) { s.room = null; s.queued = null; s.where = s.party ? 'party' : 'home'; this.notifyFriends(s.id); this.partyUpdate(s.party); }

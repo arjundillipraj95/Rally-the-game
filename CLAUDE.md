@@ -35,6 +35,9 @@ designer (Opus, its own chat) owns the design doc. Builders: O tickets = Opus, S
 8. Last step of every ticket: update `docs/STATE.md` (a few lines, not a report) and the card's Status.
    New findings about finished projects become tickets or STATE entries, never edits to `docs/history/`.
 
+10. A new or changed move (special, ult, army ult) ships with its button icon (`ui/battlehud.js` ICON, keyed by its
+    short name); `game/store/r_ICONS.mjs` checks every champion's (Arjun 28 Nov).
+
 9. File size: ~300 lines means the file is nearly done; going past needs a justification Arjun approves; never past 500. One file, one job.
 
 ## Several chats at once

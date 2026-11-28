@@ -33,6 +33,8 @@ import { endVersus } from '../ui/matchlobby.js';
 import { award } from '../ui/crowns.js';
 import { $, S, devNoIntro, hideVeil, nickFor } from './state.js';
 import { watchdog } from './watchdog.js';
+import { recordOf, keep } from './history.js'; // (HIST1)
+let histSeed = null;
 
 let storyPts = null; bus.on('story', () => { if (G.state === 'end' && storyPts) storyPts(); });
 bus.on('end', ({ w, why }) => {
@@ -62,6 +64,7 @@ bus.on('end', ({ w, why }) => {
     }
     renderCaptains($('endCaps'), rep); renderAwards($('endAw'), rep); };
   report(); if (isClient()) setTimeout(() => { if (G.state === 'end') report(); }, 1200);
+  setTimeout(() => { if (G.state !== 'end' || histSeed === G.seed || !lastRep) return; histSeed = G.seed; try { keep(recordOf(lastRep.rep, w, nickFor)); } catch (e) { console.error(e); } }, isClient() ? 1500 : 300); // (HIST1: the battle into your history, once the tally is in)
   const pts = () => { if (!G.c2) return; renderPointsV2($('endPts'), w); };
   $('ptsTab').hidden = !G.c2; pts(); if (isClient()) setTimeout(() => { if (G.state === 'end') pts(); }, 1200);
   storyPts = pts; // (the host's record of the battle lands a moment later: the Points tab is drawn again from it)
