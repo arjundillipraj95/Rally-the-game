@@ -26,6 +26,7 @@ import { readMove, inp, moveNow } from '../ui/input.js';
 import { floatText } from '../render/effects.js';
 import { cam, CAM_PITCH } from '../render/camera.js';
 import { pingTick, pingPong } from './ping.js';
+import { sameBuild } from './version.js'; // (P0.7b)
 import { freshGates } from '../core/sim/forts.js';
 import { applyChamp, champHp, champReach, paceOf } from '../champions/stats.js';
 import { unitRow } from '../champions/army.js';
@@ -41,7 +42,7 @@ if (import.meta.env.DEV) window.__netC = C; // dev-only: lets tests watch the cl
 const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
 const b36 = n => Math.max(0, Math.round(n)).toString(36);
 const p36 = s => parseInt(s, 36);
-const encX = x => b36((x + 300) * 10), decX = s => p36(s) / 10 - 300; // (positions -300 to +300 m, a tenth of a metre; was -100: the new mountain reaches about 210 m, and men past -100 were pinned there on joined phones)
+const encX = x => b36((x + 300) * 50), decX = s => p36(s) / 50 - 300; // (P0.7b: 2 cm steps, still 3 characters) // (positions -300 to +300 m, a tenth of a metre; was -100: the new mountain reaches about 210 m, and men past -100 were pinned there on joined phones)
 const encF = f => b36(((f % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2) * 72 % 72), decF = s => p36(s) / 72 * Math.PI * 2;
 export const myPeer = room => { const p = room.peers().find(p => p.sameTab); return p ? p.peer : null; };
 
@@ -156,7 +157,7 @@ export function netHostReadInputs() {
   const HO = NET.handover, late = NET.match && G.mode === 'crown' && G.T < CROWN.lateJoin;
   if (late || HO) for (const p of peers) {
     if (p.sameTab || NET.seats[p.peer] !== undefined) continue;
-    const pr = p.presence || {}, ti = pr.want; if (typeof ti !== 'number' || ti < 0 || ti >= ARMIES || Object.values(NET.seats).includes(ti)) continue;
+    const pr = p.presence || {}, ti = pr.want; if (!sameBuild(pr.bv) || typeof ti !== 'number' || ti < 0 || ti >= ARMIES || Object.values(NET.seats).includes(ti)) continue;
     const s = G.teams[ti], back = HO && HO.tis.includes(ti) && pr.seed === G.seed; if (!s || !s.active || (s.human && !back) || (!late && !back)) continue;
     NET.seats[p.peer] = ti; s.human = true;
     const L = s.leader; if (L) { L.human = true; L.remote = true; applyChamp(L); }

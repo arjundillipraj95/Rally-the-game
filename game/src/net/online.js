@@ -3,6 +3,7 @@
 // service reachable the game plays as before (PLAY against computers, private battles by code).
 import { bus } from '../core/state.js';
 import { session } from './session.js';
+import { BUILD } from './version.js';
 
 export const ON = { url: null, ws: null, up: false, me: null, friends: [], reqs: [], party: null, vp: null, lobby: null, start: null, tries: 0 };
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
@@ -23,7 +24,7 @@ export async function startOnline(extra) {
 function connect() {
   let ws; try { ws = new WebSocket(ON.url.replace(/^http/, 'ws').replace(/\/$/, '') + '/ws'); } catch (e) { return retry(); }
   ON.ws = ws;
-  ws.onopen = () => { ON.tries = 0; send({ t: 'hello', id: store.get('rally-acct'), key: store.get('rally-key'), nick: session.myNick || '', ...helloExtra() }); };
+  ws.onopen = () => { ON.tries = 0; send({ t: 'hello', id: store.get('rally-acct'), key: store.get('rally-key'), nick: session.myNick || '', bv: BUILD, ...helloExtra() }); }; // (P0.7b: bv, the service only matches phones on one build)
   ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } onMsg(m); };
   ws.onclose = () => { const was = ON.up; ON.up = false; ON.ws = null; if (was) bus.emit('online', { k: 'down' }); retry(); };
   ws.onerror = () => { try { ws.close(); } catch (e) {} };

@@ -26,6 +26,7 @@ import { renderFriends, toast } from './friends.js';
 import { champDef, myChamp, myBackup, ownedIds, setMain, setBackup } from '../champions/index.js';
 import { aimChampPref, setAimChamp } from '../core/sim/ranged.js'; // (RANGE1)
 import { wireHistory } from './history.js'; // (HIST1)
+import { updateFirst } from '../net/version.js'; // (P0.7b)
 
 // ---------- menus ----------
 function seg(id, cb) {
@@ -168,6 +169,7 @@ function playStart() {
 }
 $('playBtn').addEventListener('pointerdown', showVeil);
 $('playBtn').addEventListener('click', () => {
+  if (updateFirst()) return; // (P0.7b: a newer build is out: update before the battle)
   goFullscreen();
   if (ON.up) { if (!isLeader()) { toast('Your party leader starts the search'); return; } hideVeil(); online.queue(S.playFmt); return; } // (online: find a battle)
   playStart();

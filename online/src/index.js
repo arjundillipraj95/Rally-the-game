@@ -84,7 +84,7 @@ export class Hub {
     if (m.nick) a.nick = cleanNick(m.nick);
     await this.save(id, a);
     const old = this.live.get(id); if (old && old !== s) { this.send(old, { t: 'kicked', msg: 'Signed in somewhere else' }); try { old.ws.close(); } catch (e) {} }
-    Object.assign(s, { id, nick: a.nick, look: String(m.look || '').slice(0, 12), ch: cleanCh(m.ch) || a.main || '', where: 'home', party: null, room: null, queued: null });
+    Object.assign(s, { id, bv: String(m.bv || '').slice(0, 40), nick: a.nick, look: String(m.look || '').slice(0, 12), ch: cleanCh(m.ch) || a.main || '', where: 'home', party: null, room: null, queued: null });
     this.live.set(id, s);
     try { noteSeen(this.sql, id, fresh); } catch (e) {}
     this.send(s, { t: 'me', id, key: a.key, nick: a.nick, crowns: a.crowns, main: a.main || null, backup: a.backup || null }); // (MENU4: main and backup champion, kept on the account)
@@ -213,15 +213,17 @@ export class Hub {
     if (p && p.leader !== s.id) return this.send(s, { t: 'note', msg: 'Your party leader starts the search' });
     const ids = p ? p.members.slice() : [s.id];
     if (ids.length > FMT_CAP[fmt]) return this.send(s, { t: 'note', msg: `Your party is too big for ${['Solo', 'Duo', 'Trio'][fmt]}` });
+    // P0.7b: phones only meet phones on their build (old phones say none, and meet each other)
+    if (ids.some(id => { const x = this.live.get(id); return x && x.bv !== s.bv; })) { for (const id of ids) this.to(id, { t: 'note', msg: 'Your party is on different versions of Rally. Tap Update (or close and reopen Rally), then search again.' }); return; }
     for (const id of ids) { const w = this.quitWait(id); if (w > 0) return this.send(s, { t: 'note', msg: `${id === s.id ? 'You' : 'Someone in your party'} left battles early: searching again in ${Math.ceil(w / 1000)}s` }); }
     for (const id of ids) { const x = this.live.get(id); if (x) this.cancelQueue(x); }
     // One lobby per format: everyone searching joins the open one (4, 8 or 12 captain seats for Solo, Duo,
     // Trio) and sees who's in it. It starts when every seat is full or after the wait, the computer
     // playing the empty seats. A battle still in its first minutes also takes a late party in.
     const now = Date.now();
-    let room = [...this.rooms.values()].find(r => !r.started && r.fmt === ROOM_FMT && this.fits(r, ids.length));
+    let room = [...this.rooms.values()].find(r => !r.started && r.fmt === ROOM_FMT && r.bv === s.bv && this.fits(r, ids.length));
     if (room) { this.seat(room, ids); this.lobbyUpdate(room); this.arm(); return; }
-    const open = [...this.rooms.values()].filter(r => r.started && r.fmt === ROOM_FMT && now - r.startedAt < QUEUE_JOIN && this.live.has(r.host) && this.fits(r, ids.length))
+    const open = [...this.rooms.values()].filter(r => r.started && r.fmt === ROOM_FMT && r.bv === s.bv && now - r.startedAt < QUEUE_JOIN && this.live.has(r.host) && this.fits(r, ids.length))
       .sort((a, b) => this.humans(b) - this.humans(a));
     if (open[0] && this.seat(open[0], ids, null, true)) {
       const room2 = open[0], nicks = Object.fromEntries(Object.keys(room2.seats).filter(i => this.live.has(i)).map(i => [i, this.live.get(i).nick]));
@@ -229,7 +231,7 @@ export class Hub {
       return;
     }
     const cap = FMT_CAP[ROOM_FMT];
-    room = { id: rid(8), fmt: ROOM_FMT, sides: [0, 1, 2, 3].map(() => new Array(cap).fill(null)), p: {}, created: now, deadline: now + (s.dev && m.wait > 0 ? Math.min(m.wait, 600e3) : LOBBY_WAIT), started: false }; this.rooms.set(room.id, room);
+    room = { id: rid(8), bv: s.bv, fmt: ROOM_FMT, sides: [0, 1, 2, 3].map(() => new Array(cap).fill(null)), p: {}, created: now, deadline: now + (s.dev && m.wait > 0 ? Math.min(m.wait, 600e3) : LOBBY_WAIT), started: false }; this.rooms.set(room.id, room);
     this.seat(room, ids); this.lobbyUpdate(room); this.arm();
   }
   // F2: every seat is a fixed slot (an id, or null: a computer captain plays it), so nobody moves when someone

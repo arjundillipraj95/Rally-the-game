@@ -17,6 +17,7 @@ import { assignLooks, lookCode, lookFrom } from '../core/look.js';
 import { assignChamps, myChamp } from '../champions/index.js';
 import { myPeer, clientStart, netHostSend } from './netgame.js';
 import { initAudio, stopCrowd } from '../ui/audio.js';
+import { sameBuild, checkUpdate, updateNow, updateFirst } from './version.js';
 
 const $ = id => document.getElementById(id);
 let hooks = { startMatch() {}, seedDemo() {}, preset: () => 'ffa', resetSolo() {} };
@@ -59,6 +60,7 @@ export function hostLobbyTick() {
   for (const p of peers) {
     if (p.sameTab) continue;
     const pr = p.presence || {}; if (pr.role !== 'player') continue;
+    if (!sameBuild(pr.bv)) { delete NET.seats[p.peer]; continue; } // (P0.7b: never seat a phone on another build)
     const want = pr.want;
     if (typeof want === 'number' && want >= 0 && want < ARMIES && slotOf(want) <= (L.duo[colorOf(want)] | 0)) {
       if (NET.seats[p.peer] === want) continue;
@@ -161,6 +163,14 @@ export async function netLeave(msg) {
   if (msg) { openBrowse(); $('netNote').textContent = msg; } else $('ovTitle').hidden = false;
 }
 
+// P0.7b: the host runs another build. If ours is the old one, update; else the host has to.
+async function otherBuild(NET) {
+  if (NET.badBuild) return; NET.badBuild = true;
+  const nv = await checkUpdate();
+  if (nv) { await netLeave('Updating to the latest version…'); updateNow(nv); }
+  else netLeave("The host's game is a different version. Ask them to close and reopen Rally, then try again.");
+}
+
 // clients: watch the host in the lobby for the start
 export function clientLobbyTick() {
   const NET = session.NET;
@@ -168,6 +178,7 @@ export function clientLobbyTick() {
   const v = lobbyView();
   if (!v) { if (!NET.hostGoneAt) NET.hostGoneAt = performance.now(); if (performance.now() - NET.hostGoneAt > 6000) netLeave('That battle is no longer open.'); return; }
   NET.hostGoneAt = 0;
+  if (v.hostP && !sameBuild(v.hostP.presence.bv)) return otherBuild(NET);
   if (v.ph === 'play' && v.hostP.presence.seed) {
     const seat = v.seats[myPeer(NET.room)];
     if (seat === undefined) { if (!NET.toldLate) { NET.toldLate = true; $('lobbyStatus').textContent = 'The battle started without you. Wait here for the next one.'; } return; }
@@ -189,6 +200,7 @@ export function bindLobby(h) {
     try { navigator.clipboard.writeText(code).then(done, () => {}); } catch (e) {}
   });
   $('hostBtn').addEventListener('click', async () => {
+    if (updateFirst()) return; // (P0.7b: a newer build is out: update before the battle)
     if (busy) return; busy = true; saveNick();
     $('netNote').textContent = 'Opening a battle…';
     let gr = null, code = null;
@@ -207,6 +219,7 @@ export function bindLobby(h) {
     showLobby();
   });
   $('joinBtn').addEventListener('click', async () => {
+    if (updateFirst()) return;
     const code = ($('codeIn').value || '').trim().toUpperCase();
     if (code.length !== 4) { $('netNote').textContent = 'Battle codes are 4 letters or numbers.'; return; }
     if (busy) return; busy = true; saveNick();

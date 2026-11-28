@@ -2,6 +2,7 @@ import { ON } from './online.js';
 // Peer-to-peer rooms over PeerJS: the host's browser is the hub, everyone joins with a 4-letter code.
 // Exposes a small presence-style API: presence(patch), peers(), onPeers(fn), leave().
 import { Peer } from 'peerjs';
+import { BUILD } from './version.js';
 
 // Test-only: with window.__lag = { ms, loss, jitter } set (store/lagtest.mjs), incoming messages arrive late or
 // not at all, like a far-away phone. Players never set it, so for them this passes messages straight through.
@@ -159,7 +160,7 @@ export async function makeP2PRoom(code, host, onStage = () => {}) {
   return new Promise((resolve, reject) => {
     if (typeof window.RTCPeerConnection !== 'function') { reject({ type: 'no-webrtc' }); return; }
     const peers = new Map(), listeners = [], conns = new Map(), seen = new Map();
-    let mine = {}, myId = null, hostConn = null, settled = false, lastRelay = 0, relayTimer = null, pongFn = null;
+    let mine = { bv: BUILD }, myId = null, hostConn = null, settled = false, lastRelay = 0, relayTimer = null, pongFn = null;
     const done = (ok, v) => { if (settled) return; settled = true; clearTimeout(to); clearTimeout(slowT); ok ? resolve(v) : reject(v); };
     // a link through a relay on a slow mobile connection can take a while: allow 25 s before giving up
     let stage = 'server';

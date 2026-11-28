@@ -42,6 +42,7 @@ import { actions, netHostReadInputs, netHostTick, netHostSend, clientTick, clien
 import './net/champnet.js'; // (C1c: the ability buttons' action)
 import { hostLobbyTick, clientLobbyTick } from './net/lobby.js';
 import { ON, online, startOnline } from './net/online.js';
+import { watchUpdates } from './net/version.js'; // (P0.7b)
 import { lookCode } from './core/look.js';
 import { FEEL } from './config.js';
 import { $, S, nickFor, resetSolo } from './app/state.js';
@@ -163,6 +164,6 @@ window.__fb = {
 addEventListener('resize', onResize);
 G.time = prefs.time; G.target = prefs.tgt[G.mode] ?? targetFor(G.mode); pressSeg('segTime', prefs.time); resetSolo(); renderSoloSeats(); renderTargets();
 applyShadowQuality(); onResize(); updateDesc(); updateQualityNote(); setHomeView('home'); seedDemo();
-if (!(import.meta.env.DEV && window.__testSheet)) startOnline(() => ({ look: lookCode(prefs.look), ch: myChamp() })); requestAnimationFrame(loop); // (MENU4: ch = your main, for your party, lobby and versus)
+if (!(import.meta.env.DEV && window.__testSheet)) startOnline(() => ({ look: lookCode(prefs.look), ch: myChamp() })); watchUpdates(); requestAnimationFrame(loop); // (MENU4: ch = your main, for your party, lobby and versus)
 // the games site (if we're on one): its SDK, its mute setting, and our pause during its ads
 portalInit({ mute: m => setMuted(m), pause: p => { S.paused = p; } }).then(() => { portal.loadingStart(); requestAnimationFrame(() => portal.loadingStop()); });

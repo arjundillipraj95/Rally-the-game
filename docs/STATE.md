@@ -3,7 +3,7 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-11-28 (HIST1 and STAM1 shipped).
+Last updated: 2026-11-28 (P0.7b built, not shipped).
 
 ## Live on main (26 Nov)
 - The relaunch: new mountain (MAP), castles (CASTLE1-10, ORD1), champions Titus (C3), Devi (C4), Sigrun (C5), Stage 1
@@ -46,6 +46,11 @@ Last updated: 2026-11-28 (HIST1 and STAM1 shipped).
   heals in his home (+18/s) or a held castle (+20/s) and +6/s off the horse. r_STAM1. Known: r_C3k, r_C3b, r_C5d,
   r_F9 fail before this too (charge/wolf tests: need a look).
 
+- P0.7b built 28 Nov (card; not shipped): phones only play with the same build (service matchmaking, lobby, late
+  join, hand-over; `net/version.js`, `version.json` in every build); a newer build shows "New version ready · Update" on
+  the menus and Play updates first; positions in 2 cm steps. r_P07b, crown2sim/online off+on, lagtest pass.
+  The service part goes live only when shipped to main (online.yml deploys from main).
+
 ## Agreed, not built (fight feel)
 - FEEL6 Sigrun shipped (card). Next fight-feel step: each champion's soldiers (Devi's archers first).
 
@@ -58,14 +63,12 @@ Last updated: 2026-11-28 (HIST1 and STAM1 shipped).
 
 ## Next (Arjun's order, 26 Nov)
 1. Readability: crowds of soldiers hide your champion. Needs a design talk and a card.
-2. P0.7b version check: still needed (26 Nov check: CAM2 kept CAM1's tree clearances in map26.js, and every ship
-   changes host rules or joined-phone prediction). No card yet.
+2. P0.7b version check: built 28 Nov, waiting for "ship".
 3. Fight-feel review: Devi, then Sigrun, then the soldiers.
 
 ## Build queue (open)
 | Ticket | What | Model |
 |---|---|---|
-| P0.7b | Version check (and finer snapshot positions) | S |
 | P0.11 | Matchmake by region first | S |
 | P0.4 | Best host | S |
 | P0.10 | Server-hosting test; report, Arjun decides | O |
