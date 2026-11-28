@@ -1,7 +1,7 @@
 # LINES2 Funnier lines, by the moment, no repeats
 
 Model: O · Written by the owner 2026-11-28 (lines agreed in chat with Arjun)
-Status: built (not shipped)
+Status: shipped 28 Nov
 
 ## What to build
 Arjun 28 Nov: Titus's and Devi's lines and their armies' funnier, matching their personality; champions 3 lines per

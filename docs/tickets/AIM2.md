@@ -1,7 +1,7 @@
 # AIM2 Aiming specials: one drag-to-aim rule for every move
 
 Model: O · Written by the owner 2026-11-28 from design rev 162
-Status: built (not shipped); parts 4 (Tiger's volley) and hold-for-power wait on Arjun
+Status: shipped 28 Nov; Tiger's volley circle and mounted hold-for-power still wait on Arjun
 
 ## What to build
 Arjun's go 28 Nov ("you build the aiming things") on the design's Controls > Aiming specials. Most of it is built
