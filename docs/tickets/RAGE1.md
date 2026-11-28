@@ -1,7 +1,7 @@
 # RAGE1 Sigrun's Berserkergang (replaces Spin)
 
 Model: O · Written by the owner 2026-11-28 from Arjun's chat (28 Nov)
-Status: built (not shipped)
+Status: shipped
 
 ## What to build
 Arjun 28 Nov: Spin doesn't feel right for her; make special 2 a buff. Agreed:
