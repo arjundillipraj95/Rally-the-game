@@ -95,3 +95,16 @@
 
 /* (FX3) a computer's seat: a ? until it picks its champion at the start */
 .chface.cpuq{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#e9dcc0;}.chface.cpuq::before{display:none;}
+/* MOVES1 the Moves tab: a row per move, its button icon on the left; a tap opens the mounted version and a note */
+.csmoves{display:flex;flex-direction:column;gap:5px;}
+.mvrow{display:flex;gap:8px;align-items:flex-start;width:100%;padding:6px 7px;border:0;border-radius:9px;background:rgba(255,255,255,.05);color:#ece7dc;text-align:left;cursor:pointer;font:inherit;}
+.mvrow[data-flat]{cursor:default;} .mvrow.on{background:rgba(255,207,58,.1);}
+.mvic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,207,58,.16);color:var(--gold,#ffcf3a);}
+.mvI{width:17px;height:17px;}
+.mvtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.mvhead{display:flex;align-items:baseline;gap:6px;} .mvhead b{font:800 12px var(--body);color:#fff;}
+.mvhead small{font:700 9px var(--body);letter-spacing:.05em;text-transform:uppercase;color:#9d978b;} .mvhead em{margin-left:auto;font:800 14px var(--body);font-style:normal;color:var(--gold,#ffcf3a);}
+.mvwhat{margin:0;font:500 11px/1.35 var(--body);color:#d9d4c9;}
+.mvnum{margin:0;display:flex;flex-wrap:wrap;gap:4px;font:700 10px var(--body);}
+.mvnum b{padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.08);color:#fff;font-weight:700;} .mvnum i{padding:1px 5px;font-style:normal;color:#9d978b;}
+.mvmore p{margin:3px 0 0;font:500 11px/1.35 var(--body);color:#c9c4b8;} .mvmore b{color:var(--gold,#ffcf3a);font-weight:800;}

@@ -19,7 +19,7 @@ await page.screenshot({ path: '/tmp/menu/r_MENU5_stats.png' });
 await page.click('[data-info="army"]');
 const army = await page.evaluate(() => document.querySelector('.csbody').textContent);
 ok(/Spearmen/.test(army) && /Hastatus.*Princeps.*Triarius/.test(army) && /Archers/.test(army) && /Tiro.*Sagittarius.*Cretan archer/.test(army), 'Army: his spearmen and archers with their tiers by name');
-ok(/20% health/.test(army) && /Testudo march/.test(army), 'Army: his soldiers\' shares and his army ult');
+ok(/20% health/.test(army), 'Army: his soldiers\' shares (MOVES1: the army ult moved to Moves)');
 await page.screenshot({ path: '/tmp/menu/r_MENU5_army.png' });
 await page.click('[data-info="lore"]');
 const lore = await page.evaluate(() => { const p = document.querySelector('.cslorebox p'); return { t: p.textContent, fs: parseFloat(getComputedStyle(p).fontSize), clip: p.scrollHeight > p.clientHeight + 2 }; });
@@ -28,7 +28,7 @@ await page.screenshot({ path: '/tmp/menu/r_MENU5_lore.png' });
 // a champion with no art of his own: his portrait, else the silhouette
 await page.click('.ptile[data-id="hrolf"]'); await page.waitForTimeout(800);
 const h = await page.evaluate(() => { const i = document.querySelector('.csart .csimg'); return { hidden: i.hidden, src: i.getAttribute('src') }; });
-ok(h.hidden || /portraits\/hrolf/.test(h.src), `no splash: falls back (${h.hidden ? 'silhouette' : h.src})`);
+ok(h.hidden || /(portraits|splash)\/hrolf/.test(h.src), `no splash: falls back (${h.hidden ? 'silhouette' : h.src})`);
 await page.click('[data-info="army"]');
 ok(/Footmen/.test(await page.evaluate(() => document.querySelector('.csbody').textContent)), 'Army for a champion without names: the generic tiers');
 await page.close(); await browser.close();

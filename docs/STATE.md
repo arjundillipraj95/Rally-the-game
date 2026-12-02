@@ -3,7 +3,7 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-11-28 (P0.7b and READ1 shipped; AIM2 and LINES2 shipped).
+Last updated: 2026-12-03 (MOVES1 built on launch26, waiting for ship).
 
 ## Live on main (26 Nov)
 - The relaunch: new mountain (MAP), castles (CASTLE1-10, ORD1), champions Titus (C3), Devi (C4), Sigrun (C5), Stage 1
@@ -67,6 +67,12 @@ Last updated: 2026-11-28 (P0.7b and READ1 shipped; AIM2 and LINES2 shipped).
   Gristle the boar), A Round for the Table (25% team heal), Last Round (+20% all, amber), Skjaldborg; axemen with Shield-bash
   and the new rammers (kind `ram`, 2 places, 3x on structures). Foot floor 5.3. Art via tools/models/hrolf/. r_HROLF1,
   shot_HROLF1, r_ICONS, crown2sim/online off+on, crown2sim all-Hrolf. Polish left on the card ("Not yet").
+
+## On launch26, not shipped
+- MOVES1 (card, 3 Dec): a Moves tab on the champion card (Stats · Moves · Army · Lore): six rows per champion with the
+  button icon, level, one line, level-1 damage / recharge / reach, aim; tap opens the mounted version and a note. Words
+  in `champions/movetext.js` (every new champion needs an entry). Army ult moved off the Army tab. r_MOVES1, r_MENU5,
+  r_ICONS, crown2sim/online off+on pass. The lobby pick (not built) reuses it later.
 
 ## Agreed, not built (fight feel)
 - FEEL6 Sigrun shipped (card). Next fight-feel step: each champion's soldiers (Devi's archers first).

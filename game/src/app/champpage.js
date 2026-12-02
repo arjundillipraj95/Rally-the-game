@@ -12,6 +12,7 @@ import { ROSTER, CHAMP_LIMITS as LIM, CHAMP_BASE as B, ARMY } from '../config.js
 import { portraitImg, splashSrc, portraitSrc } from '../ui/portraits.js';
 import { UPGRADES } from '../config.js';
 import { setHomeView, previewChamp, homeInfo } from './home.js';
+import { movesTab, movesOpen } from './champmoves.js'; // (MOVES1)
 
 const TABS = [['all', 'All'], ['vanguard', 'Vanguard'], ['striker', 'Striker'], ['raider', 'Raider']];
 const CLS = { vanguard: 'Vanguard', striker: 'Striker', raider: 'Raider' };
@@ -58,8 +59,7 @@ function armyTab(d) { // (MENU5: what he recruits, each type's tiers by name, ho
     const tiers = a ? a.tiers.join(' → ') : ['Base', ...base.up.map(id => (UPGRADES.find(x => x.id === id) || {}).name)].join(' → ');
     const role = a ? a.role : base.up.map(id => (UPGRADES.find(x => x.id === id) || {}).desc).filter(Boolean).join('; ');
     return `<div class="csunit"><b>${esc(a ? a.name : base.name)}</b><small>${esc(role)}</small><span>${esc(tiers)}</span></div>`; }).join('');
-  const ult = d.armyUlt ? `<p class="cssold">Army ult: <b class="csult">${esc(d.armyUlt.name)}</b></p>` : '';
-  return `<div class="csarmy">${rows}${soldiers(d)}${ult}</div>`;
+  return `<div class="csarmy">${rows}${soldiers(d)}</div>`; // (MOVES1: his army ult moved to Moves)
 }
 function loreTab(d) { const S = d.lines && d.lines.self, line = !S ? '' : Array.isArray(S) ? S[S.length - 1] : (S.crown || S.kill || [''])[0]; return `<div class="cslorebox"><p>${esc(d.lore || '')}</p>${line ? `<p class="csline">“${esc(line)}”</p>` : ''}</div>`; }
 function panel() {
@@ -69,8 +69,8 @@ function panel() {
   const acts = own ? `<button type="button" class="go csmain${main ? ' on' : ''}" data-act="main"${main ? ' aria-pressed="true"' : ''}>${main ? '★ Your main' : '★ Set as main'}</button>
       <button type="button" class="go ghost csback${back ? ' on' : ''}" data-act="backup"${main ? ' disabled' : ''}>${back ? 'Your backup' : 'Set as backup'}</button>`
     : `<button type="button" class="go" disabled>${lockSvg} ${silver(r.price || 0)} Silver · shop soon</button>`;
-  const tabs = [['stats', 'Stats'], ['army', 'Army'], ['lore', 'Lore']].map(([k, n]) => `<button type="button" role="tab" data-info="${k}" aria-selected="${CS.info === k}">${n}</button>`).join('');
-  const body = CS.info === 'army' ? armyTab(d) : CS.info === 'lore' ? loreTab(d)
+  const tabs = [['stats', 'Stats'], ['moves', 'Moves'], ['army', 'Army'], ['lore', 'Lore']].map(([k, n]) => `<button type="button" role="tab" data-info="${k}" aria-selected="${CS.info === k}">${n}</button>`).join('');
+  const body = CS.info === 'moves' ? movesTab(d) : CS.info === 'army' ? armyTab(d) : CS.info === 'lore' ? loreTab(d)
     : `<div class="csstats">${statRows(d)}</div><div class="csskins" role="group" aria-label="Skins"><button type="button" class="skin on" aria-pressed="true" aria-label="Default skin, worn"><span>Default</span></button><span class="skin soon" aria-label="More skins coming with the shop">Soon</span><span class="skin soon" aria-hidden="true">Soon</span></div>`;
   return `<div class="csitabs" role="tablist" aria-label="About ${esc(d.name)}">${tabs}</div><div class="csbody">${body}</div><div class="csacts">${acts}</div>`;
 }
@@ -99,6 +99,7 @@ function build(el) {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.dataset.tab) { CS.tab = b.dataset.tab; render(); }
     else if (b.dataset.info) { CS.info = b.dataset.info; render(); }
+    else if (b.dataset.move) { if (!b.dataset.flat) { movesOpen.has(b.dataset.move) ? movesOpen.delete(b.dataset.move) : movesOpen.add(b.dataset.move); render(); } }
     else if (b.dataset.id) { CS.sel = b.dataset.id; render(); }
     else if (b.dataset.act === 'main') { setMain(CS.sel); render(); }
     else if (b.dataset.act === 'backup') { setBackup(myBackup() === CS.sel ? null : CS.sel); render(); }
