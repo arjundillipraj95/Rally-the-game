@@ -1,7 +1,7 @@
 # POSE1 The ults' and specials' bodies, Testudo's walk, Skjaldborg hold-and-break (SKJ2)
 
 Model: O · Written by the owner 2026-12-03 from Arjun's review of the move clips (chat, 3 Dec)
-Status: built (not shipped)
+Status: shipped 2026-12-04
 
 ## What to build
 - A pose layer over the clips (`render/rig/posefx.js`, poses in `config/poses.js`): turns per bone about the champion's

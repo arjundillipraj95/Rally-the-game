@@ -1,7 +1,7 @@
 # ULTFX1 Champion ults: the ult moment (FX1a)
 
 Model: O · Written by the owner 2026-12-03 from design rev 167 (Changes for the owner, 3 Dec "Effects pass (FX1)")
-Status: built (not shipped)
+Status: shipped 2026-12-04
 
 ## What to build
 Every champion ult gets one shared "ult moment", then its own effects. Looks, sound and camera only: no damage,

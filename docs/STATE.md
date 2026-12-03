@@ -3,7 +3,7 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-03 (ULTFX1 built on launch26, waiting for ship; HOLD1 too).
+Last updated: 2026-12-04 (ULTFX1, POSE1/SKJ2 and HOLD1 shipped to main 4 Dec; the Pages deploy of HOLD1 had failed and went out with this one).
 
 ## Live on main (26 Nov)
 - The relaunch: new mountain (MAP), castles (CASTLE1-10, ORD1), champions Titus (C3), Devi (C4), Sigrun (C5), Stage 1
