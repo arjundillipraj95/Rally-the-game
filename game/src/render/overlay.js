@@ -54,6 +54,7 @@ import { drawHrolf } from './hrolffx.js'; // (HROLF1)
 import { drawUlt } from './ultfx.js'; // (ULTFX1)
 import { drawArmy } from './armyfx.js'; // (FX1b)
 import { drawSpecial } from './specialfx.js'; // (FX1c)
+import './momentfx.js'; // (FX1d)
 import { raging } from '../core/sim/rage.js'; // (READ1: the bar's status icons)
 import { drawScutum } from './scutumfx.js';
 import { drawTestudo } from './testudofx.js';

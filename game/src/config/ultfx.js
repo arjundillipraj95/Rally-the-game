@@ -17,3 +17,6 @@ export const ARMYFX = { wide: 1, hearR: 40, hush: 5, maxMarks: 24, sky: .45, rum
 // FX1c (Arjun 3 Dec) the specials' touches: Thunder Drop's `cracks` lines last `crackT` s, its shake; the beats held
 // when a Ram or Riposte lands on you or by you; the Hunted mark's height over the head
 export const SPECFX = { cracks: 7, crackT: 3, thudShake: .6, ramStop: .07, ripStop: .09, headY: 3.4 };
+// FX1d (Arjun 3 Dec) the moments: a screen flash fades in `flashMs` ms (a kill's gold edges in `edgeMs`); a perfect ride-by
+// holds `rideStop` s; a gate's `splinters`
+export const MOMENTFX = { flashMs: 260, edgeMs: 700, rideStop: .06, splinters: 30 };
