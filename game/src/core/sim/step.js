@@ -285,6 +285,10 @@ export function update(dt, input) {
       if (o.dead || !isEnemy(o, r) || o.mounted || o.execT > 0 || o.duelId) continue;
       const dx = o.x - r.x, dz = o.z - r.z; if (Math.abs(dx) > 4 || Math.abs(dz) > 4) continue;
       const d = Math.hypot(dx, dz);
+      if (o.leader) { // (RIDER1, Arjun 3 Dec: a mount run into a champion on foot doesn't shove him: it checks, and slides round him)
+        if (sp > 2 && d < o.r + r.r + .4) { const nx = dx / (d || 1), nz = dz / (d || 1), into = r.vx * nx + r.vz * nz; if (into > 0) { r.vx -= nx * into; r.vz -= nz * into; } }
+        continue;
+      }
       const toO = Math.atan2(dx, dz), ahead = Math.abs(angDiff(r.face, toO)) < 1.2, st = ahead && sp > 4 ? stance(o, r, onHold(o)) : 'bowl';
       if (sp > 4 && d < o.r + r.r + 1.1 && testudoStalls(o, r)) { // (C3e: a charge into a testudo's front stalls)
         r.charge = 0; if (r.remote) r.kick.halt = 1; push(r, -r.vx * .8, -r.vz * .8, .4); sound('clang', o.x, o.z);

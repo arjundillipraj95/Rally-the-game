@@ -158,7 +158,7 @@ function captainAttack0(p) {
   if (!p || p.dead || p.carrying || p.spin) return; // (C5d: no basic hits in her spin)
   if (p.cd > 0 || p.stun > 0) { p.atkBuf = .4; return; }
   p.atkBuf = 0;
-  if (tryPull(p)) return; // (PULL1: a rider going by, on the beat: pulled down)
+  if (!p.human && tryPull(p)) return; // (PULL1: a rider going by, on the beat: pulled down) (RIDER1: a player's grab is on letting Attack go: core/sim/guard.js)
   if (rangedOf(p) && !p.duelId) { // (RANGE1: a ranged champion shoots; in a duel she fights close, C4g)
     if (p.mounted) return; // (FEEL2g: on her mount the release shoots: core/sim/mountdraw.js)
     const v = p.human && !p.mounted ? execTarget(p) : null; // (a beaten captain in reach: finish him, as a melee champion does)

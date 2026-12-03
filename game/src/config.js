@@ -352,7 +352,12 @@ export const HOLD_ATK = { sword: .38, swordFull: .7, brace: .28, braceCd: .65, b
 // `perfect` s of the beat (`lead` s before his closest pass, before his own ride-by blow lands) is on it, within `good` s near it (a joined phone gets `remote` s more); the ring
 // shows from `show` s out. Pulled off: `mult` of a blow, down `stun` s, your next swing `cd` s off. Computer captains
 // catch it `ai` of the time (by difficulty).
-export const PULL = { lead: .25, reach: 2.2, spd: 4, perfect: .09, good: .2, remote: .08, show: .9, mult: 1, stun: .7, cd: .7, ai: [.15, .3, .45] };
+export const PULL = { lead: .25, reach: 3, side: .55, spd: 1.5, gallop: 8, perfect: .12, good: .35, remote: .08, show: 1.1, mult: 1, stun: .7, cd: .7, ai: [.15, .3, .45],
+  // (RIDER1, Arjun 3 Dec) the side grab: only from his side (`side` m off his line, within `reach`), on letting Attack go; a rider at `gallop` m/s
+  // or more, or a Raider, only on the beat. The tackle: ride alongside an enemy rider (within `tR` m, heading within `tCos`, speeds within `tDv`)
+  // and let a held Attack go: both down (`tStun` s), the tackler up `tFirst` s sooner. `steady`: after a ride-by lands on a champion on foot,
+  // more ride-by blows still hurt but don't shove him for that long.
+  tR: 2.8, tCos: .75, tDv: 3.5, tStun: 1.1, tFirst: .3, tMult: .6, steady: 1.5 };
 export const RIDE = { ringY: .9, /* FEEL2f: the ride-by ring's height on the target (m) */ gallop: 1.6, turnLoss: 1.1, lockR: 16, lockCone: .9, perfect: 1.2, good: 2.6, remote: .9, tap: .2, tapMult: .55,
   sword: { at: 2.6, mult: 1.45 }, spear: { at: 3.6, mult: 1.65 }, perfectX: 1.7, goodX: 1.0, grazeX: .45, ai: { perfect: [.2, .4, .6], good: [.45, .4, .3] } };
 // Morale. Every army has the heart to fight (0-100). Losing men drains it (more when they fall to a

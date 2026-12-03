@@ -1,7 +1,8 @@
 // Battle rules: ride-by strikes, parry, block, heavy blows, the brace.
+import { tryPull, tryTackle } from './pulldown.js'; // (RIDER1)
 import { wolfRider, wolfStrike } from './sigrun.js'; // (C5)
 import { lungeOf, lungeQuality, startLunge } from './wolflunge.js'; // (LUNGE1)
-import { STAMINA, TEAMS, PARRY, HEAVY, EXEC, HOLD_ATK, GUARD, RIDE, RALLY } from '../../config.js';
+import { STAMINA, TEAMS, PARRY, HEAVY, EXEC, HOLD_ATK, GUARD, RIDE, RALLY, PULL } from '../../config.js';
 import { G, isEnemy, colorOf } from '../state.js';
 import { clamp, angDiff, turn } from '../world.js';
 import { fx, sound, spark } from './util.js';
@@ -40,12 +41,14 @@ export function rideQuality(p, tg) {
 export function rideRelease(p, w, t) {
   p.rideReady = false;
   if (!p || p.dead || !p.mounted || p.cd > 0 || p.stun > 0) { p.rideTg = null; return; }
+  if (t >= RIDE.tap && wolfRider(p) && tryTackle(p)) return; // (RIDER1)
   if (wolfRider(p)) { // (LUNGE1: on the wolf a tap is claw, claw, bite; held, the lunge)
     const tg = t >= RIDE.tap ? (p.rideTg && !p.rideTg.dead ? p.rideTg : rideLock(p)) : null; p.rideTg = null;
     if (t < RIDE.tap) wolfStrike(p); else startLunge(p, tg, tg ? rideQuality(p, tg) : 'miss');
     return;
   }
   if (w === 'jav') { javThrow(p, t > HOLD_ATK.jav ? Math.min(1, (t - HOLD_ATK.jav) / (HOLD_ATK.javFull - HOLD_ATK.jav)) : 0); return; }
+  if (t >= RIDE.tap && tryTackle(p)) return; // (RIDER1: a held Attack let go beside an enemy rider: the tackle)
   const near = !p.rideTg && !rideLock(p) && structureSwing(p); // (C5: no man close: a gate, wall, tower, nexus or chest in reach takes the blow)
   if (t < RIDE.tap) { if (near && !nearestFoe(p, 3)[0]) { startSwing(p, near); p.rideTg = null; return; } startSweep(p); if (p.pending) p.pending.mult = RIDE.tapMult; p.rideTg = null; return; } // a tap: a weak swipe at whatever's close
   const tg = p.rideTg && !p.rideTg.dead ? p.rideTg : rideLock(p); p.rideTg = null;
@@ -53,7 +56,7 @@ export function rideRelease(p, w, t) {
   rideStrike(p, tg, rideQuality(p, tg));
 }
 // the ride-by blow: its worth set by the timing and how fast the horse is going
-function rideStrike(p, tg, q) {
+export function rideStrike(p, tg, q) {
   const w = rideW(p), sf = clamp(Math.hypot(p.vx, p.vz) / 10, .4, 1.3);
   p.swing = .38; p.swingKind = 0; p.cd = .7; p.lastSwingT = G.T; sound('swing', p.x, p.z);
   if (p.human) fx('fxmsg', { k: 'fxride', u: tg || p, a: p, q });
@@ -63,7 +66,9 @@ function rideStrike(p, tg, q) {
   if (q === 'perfect' && p.human && tg.leader && tg.execReady && !tg.dead && (p.gallop || 0) >= .6 && (tg.duelId || 0) === (p.duelId || 0)) { rideDown(p, tg, ang); return; }
   const mult = RIDE[w].mult * (q === 'perfect' ? RIDE.perfectX : q === 'good' ? RIDE.goodX : RIDE.grazeX) * (.5 + .6 * sf);
   if (q === 'perfect' && w === 'spear' && tg.mounted) { horseDamage(tg, 999, p); if (tg.mounted) dismount(tg, true); gainRally(p, RALLY.unhorse); fx('fxmsg', { k: 'fxjoust', u: tg, a: p }); } // a lance square on another rider: off he goes
-  hit(p, tg, mult, { heavy: q !== 'graze', shown: true, kb: q === 'perfect' ? 2.2 : 1.2, stun: q === 'perfect' ? 1 : .4 }); // (shown: a rider's blow is always announced, so always parryable on the glint)
+  const steady = tg.leader && !tg.mounted && tg.steadyT > G.T; // (RIDER1: steady after a ride-by: hurt, not shoved)
+  hit(p, tg, mult, { heavy: q !== 'graze', shown: true, kb: steady ? .001 : q === 'perfect' ? 2.2 : 1.2, stun: steady ? .001 : q === 'perfect' ? 1 : .4 }); // (shown: a rider's blow is always announced, so always parryable on the glint)
+  if (tg.leader && !tg.mounted && !steady) tg.steadyT = G.T + PULL.steady;
   if (q === 'perfect') {
     gainRally(p, RALLY.ride);
     p.slowT = Math.max(p.slowT || 0, .3); tg.slowT = Math.max(tg.slowT || 0, .3); // (the moment has weight: the two of them, in slow motion)
@@ -182,6 +187,7 @@ export function attackHold(p, held, dt, remote) {
 export function attackRelease(p, w, t) {
   p.heavyCharge = 0; p.bracing = false; p.javDraw = 0; p.heavyReady = false;
   if (!p || p.dead || p.mounted || p.stun > 0 || p.execT > 0 || p.execA) return; // (mid-execution: the press was the finishing blow)
+  if (tryPull(p)) return; // (RIDER1: let go on the beat, a rider at your side: the grab; off it, the blow as usual)
   if (w === 'sword' && G.T - (p.chargeBrokeT ?? -9) < t) return; // (struck while winding it up: the blow is lost)
   if (w === 'sword' && t >= HOLD_ATK.sword + .12) heavySwing(p, Math.min(1, (t - HOLD_ATK.sword) / (HOLD_ATK.swordFull - HOLD_ATK.sword)));
   if (w === 'jav') { const k = t > HOLD_ATK.jav ? Math.min(1, (t - HOLD_ATK.jav) / (HOLD_ATK.javFull - HOLD_ATK.jav)) : 0; javThrow(p, k); }

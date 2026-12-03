@@ -57,6 +57,8 @@ function camTick() {
   if (t < P.hold + C.wide) { ultCam.want = [C.wideZoom, C.wideLift, 4]; return; }
   ultCam.want = null; if (t > P.hold + C.wide + .1 && !me.tvolley && !me.eagle) camPlan = null;
 }
+// (RIDER1) the camera in close on you for `sec` s (the grab)
+export function closeUp(sec) { camPlan = { t0: now() - 9, kind: 'grab', hold: 0, close: now() + sec }; }
 const kindOf = u => { const id = champOf(u.ti).id; return id === 'titus' ? 'eagle' : id === 'devi' ? 'volley' : id === 'sigrun' ? 'hunt' : id === 'hrolf' ? 'round' : id; };
 
 // ---------- the moments ----------

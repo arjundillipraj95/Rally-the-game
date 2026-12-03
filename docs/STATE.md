@@ -43,8 +43,10 @@ Last updated: 2026-12-04 (ULTFX1, POSE1/SKJ2 and HOLD1 shipped to main 4 Dec; th
   Sigrun's axe from the wolf, roars; Hrolf's horn chug (0.75 s wind-up), belch, toast, Thunder Drop slam. Skjaldborg
   holds (cover, stagger) then breaks (hit, down, +20%). r_POSE1, r_ULTFX1 pass.
 
+- RIDER1 shipped 4 Dec: mounts don't shove champions, steady after a ride-by, side grab on letting Attack go, tackle.
+
 ## Next (Arjun, 3 Dec): the effects pass and riders, one at a time, each waits for his go
-FX1b army ults (S) · RIDER1 riders and the pull-down (O) · FX1c specials (S) · FX1d skill and big moments (S) ·
+FX1b army ults (S) · NET2 poses on joined phones (S) · FX1c specials (S) · FX1d skill and big moments (S) ·
 HROLF2 his own clips (O). CAM3 (nexus fade) parked until it's an issue.
 
 ## Shipped 3 Dec
