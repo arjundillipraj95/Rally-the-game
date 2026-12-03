@@ -7,6 +7,7 @@ import { musicCue } from '../ui/audio.js';
 import { spark, shockwave, pow, dust } from './effects.js';
 import { pathTex, ringTex, decal, place, drop, starburst, FC, setFc } from './fxkit.js';
 import { impact } from './feel.js';
+import { drumFelt } from './armyfx.js';
 import { groundY } from '../core/world.js';
 
 const live = new Map(); // champion id -> { men, a, t0, dur, x, z, d, beat, path, end, locked }
@@ -50,7 +51,7 @@ export function drawTestudo() {
     const t = G.T - L.t0; if (t > L.dur + 1) { clear(id); continue; }
     if (!L.locked && t >= L.d.form) { L.locked = true; for (const o of L.men) if (!o.dead) spark(o.x, (o.y || 0) + 1.6, o.z, FC, 2); } // (shields lock: a glint along the block)
     if (t > L.d.form && t - L.d.form >= L.beat * .5) { // a drum beat every half second: a pulse under the block
-      L.beat++; musicCue('drum'); const [x, z] = mid(L.men.filter(o => !o.dead)); shockwave(x, z, 2.2, 0xffe7a3);
+      L.beat++; musicCue('drum'); const [x, z] = mid(L.men.filter(o => !o.dead)); shockwave(x, z, 2.2, 0xffe7a3); drumFelt(x, z); // (FX1b: each beat felt)
     }
     L.path.material.opacity = .45 + .2 * Math.sin(G.T * 8); L.end.material.opacity = .6 + .4 * Math.sin(G.T * 10);
   }

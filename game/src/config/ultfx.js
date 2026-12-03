@@ -10,3 +10,7 @@ export const ULTFX = {
   hunt: { stop: .15, close: .62, closeLift: -.6, closeT: .9 }, // the kill: a freeze, and in close for Sigrun
   lastRound: { belchR: 6, glow: 4.6 }, // the belch's shockwave (looks only); the amber glow round him
 };
+// FX1b (Arjun 3 Dec) an army ult's moment: the caster's camera wide `wide` s; horn, shout and quiet bubbles within
+// `hearR` m (quiet up to `hush` s); a glow under up to `maxMarks` of its men; Arrow storm's sky darkens to `sky`;
+// Svinfylking's form-up and Testudo's drum beats shake (`rumble`, `drum`) within `rumbleR` m
+export const ARMYFX = { wide: 1, hearR: 40, hush: 5, maxMarks: 24, sky: .45, rumble: .12, drum: .1, rumbleR: 18 };

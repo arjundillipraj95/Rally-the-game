@@ -44,9 +44,10 @@ Last updated: 2026-12-04 (ULTFX1, POSE1/SKJ2 and HOLD1 shipped to main 4 Dec; th
   holds (cover, stagger) then breaks (hit, down, +20%). r_POSE1, r_ULTFX1 pass.
 
 - RIDER1 shipped 4 Dec: mounts don't shove champions, steady after a ride-by, side grab on letting Attack go, tackle.
+- FX1b shipped 4 Dec: army ults' horn, cheer, quiet bubbles, men marked, caster's camera wide; storm sky, Svin rumble, drum felt.
 
 ## Next (Arjun, 3 Dec): the effects pass and riders, one at a time, each waits for his go
-FX1b army ults (S) · NET2 poses on joined phones (S) · FX1c specials (S) · FX1d skill and big moments (S) ·
+NET2 poses on joined phones (S) · FX1c specials (S) · FX1d skill and big moments (S) ·
 HROLF2 his own clips (O). CAM3 (nexus fade) parked until it's an issue.
 
 ## Shipped 3 Dec

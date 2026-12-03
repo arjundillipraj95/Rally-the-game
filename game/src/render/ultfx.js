@@ -58,6 +58,8 @@ function camTick() {
   ultCam.want = null; if (t > P.hold + C.wide + .1 && !me.tvolley && !me.eagle) camPlan = null;
 }
 // (RIDER1) the camera in close on you for `sec` s (the grab)
+// (FX1b) your camera pulled wide for `sec` s (your army ult)
+export function wideCam(sec) { camPlan = { t0: now() - C.push - .01, kind: 'army', hold: Math.max(0, sec - C.wide) }; }
 export function closeUp(sec) { camPlan = { t0: now() - 9, kind: 'grab', hold: 0, close: now() + sec }; }
 const kindOf = u => { const id = champOf(u.ti).id; return id === 'titus' ? 'eagle' : id === 'devi' ? 'volley' : id === 'sigrun' ? 'hunt' : id === 'hrolf' ? 'round' : id; };
 

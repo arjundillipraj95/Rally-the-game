@@ -109,6 +109,8 @@ export function banterTick(dt) {
 let contactT = 3, richT = 30, tauntT = 15, inFight = false;
 const myMen = (T, r) => G.units.filter(o => !o.dead && !o.leader && o.ti === G.myTi && Math.hypot(o.x - T.x, o.z - T.z) < r);
 const someone = (l) => l.length ? l[(Math.random() * l.length) | 0] : null;
+// (FX1b) quiet for `sec` s: the bubbles cleared and no new ones unless forced (an army ult's moment reads clean)
+export function hushBanter(sec) { bubbles.length = 0; quietT = Math.max(quietT, sec); }
 export function clearBanter() { bubbles.length = 0; quietT = 2; marchT = 12; contactT = 3; richT = 30; tauntT = 15; inFight = false; }
 
 // the whistle: a couple of winners crow, one loser flees shrieking

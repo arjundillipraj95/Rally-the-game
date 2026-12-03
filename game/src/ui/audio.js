@@ -301,6 +301,7 @@ function musicTick(dt, heat, enemiesNear, move = 0, hp = 1) {
 export function musicCue(kind) {
   if (!ac || !musicLive()) return; const t = ac.currentTime + .03;
   switch (kind) {
+    case 'warHorn': mdrum(t, .9, .9); mhorn(N.D3, t, 1.2, .09); mhorn(N.A3, t + .05, 1.1, .07); mhorn(N.D4, t + .6, .9, .06); break; // (FX1b: an army ult's war horn)
     case 'drum': mdrum(t, .8, .85); break; // (C3e: the testudo's war drum, one beat)
     case 'clash': mdrum(t, .9, .9); mhorn(N.D4, t, .6, .06); mhorn(N.A4, t, .6, .05); break;
     case 'routEnemy': mdrum(t, .7); mhorn(N.D4, t, .25); mhorn(N.A4, t + .25, .25); mhorn(N.D5, t + .5, 1.1); break;
