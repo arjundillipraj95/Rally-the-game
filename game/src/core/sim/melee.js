@@ -16,6 +16,7 @@ import { fx, sound, spark } from './util.js';
 import { hl } from './match.js';
 import { hiddenFrom } from './bush.js';
 import { drumDmg } from './buffs.js';
+import { coverX, wallStagger } from './testudo.js'; // (SKJ2)
 import { champHit } from './turret.js'; // (CASTLE3)
 import { auraBonus, behind, gainRally, horseDamage, push, routing } from './army.js';
 import { CC, breach, c2Hit, destroyCastle, die, duelFoe, hitTower, hitWall, lastStand, parry, soak } from './step.js'; // (later files: through the entry, so files still load in the old order)
@@ -219,7 +220,8 @@ export function hit(a, b, mult = 1, extra) {
   let shieldX = 1; // (C3c: the Shield of Cassius: blocked from its front, or an ult breaks it and lands at a share)
   const S = shields.length ? coverOf(b, a.x, a.z) : null;
   if (S) { if (!(extra && extra.ult)) { blockedBy(S, b, a, extra && extra.fixed != null ? extra.fixed : a.dmg * mult); return; } shieldX = S.scutum.d.ultX; dropScutum(S, 'ult'); }
-  if (b.testudo) { const tx = testudoX(b, a.x, a.z, extra && extra.ult); if (!tx) { blockedBy(null, b, a); return; } shieldX *= tx; } // (C3e: the testudo's front)
+  if (b.testudo) { const tx = testudoX(b, a.x, a.z, extra && extra.ult); if (!tx) { blockedBy(null, b, a); wallStagger(b, a); return; } shieldX *= tx; } // (C3e: the testudo's front) (SKJ2: a Skjaldborg staggers him)
+  shieldX *= coverX(b, a.x, a.z); // (SKJ2: behind a Skjaldborg's front)
   // a riposte: the couple of blows after a parry land harder and can't be blocked
   if (a.ripN > 0 && a.riposteT > G.T) { a.ripN--; mult *= PARRY.riposteMult; extra = Object.assign({}, extra, { unblockable: true }); }
   let heavy = !!(extra && extra.heavy);
@@ -243,6 +245,7 @@ export function hit(a, b, mult = 1, extra) {
   if (!b.leader && !back && (behind(b, a) || routing(b.ti))) dmg *= MORALE.flankX; // (C1d: once, not on top of a champion's backstab) // caught from the side or behind, or running
   if (a.rallyT > 0) dmg *= RALLY.dmg;
   dmg *= drumDmg(a.ti); // (CAMP1: the war drum)
+  if (a.skjaldT > G.T) dmg *= 1 + (a.skjaldX || 0); // (SKJ2: after the wall breaks, his men hit harder)
   dmg *= inflDmg(a) * inflTaken(b, Math.abs(angDiff(b.face, Math.atan2(a.x - b.x, a.z - b.z))) < 1.1); // (C1e: the champions' influence)
   if (!a.leader && G.teams[a.ti] && G.teams[a.ti].vcT > G.T) dmg *= VCHARGE.dmg; // (charging in behind a volley)
   dmg = pursuitHit(a, b, dmg, behind(b, a)); // (C2b: a swordsman's Pursuit)

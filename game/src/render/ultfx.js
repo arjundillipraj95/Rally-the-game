@@ -77,20 +77,28 @@ bus.on('fxmsg', e => {
     sfx.ultRise(u.x, u.z, mine);
     if (kind === 'volley') sfx.tigerRoar(u.x, u.z);
     if (kind === 'round') { sfx.gulp(u.x, u.z); pow(u.x, (u.y || 0) + 3.2, u.z, '*gulp*', '#ffcf6a', 2); }
+    // (POSE1) the body through the wind-up: Titus raises his sword, Devi draws and braces, Sigrun crouches, Hrolf chugs
+    if (kind === 'eagle') u.act = { name: 'ultRaise', t: G.T, hold: true, wind: true };
+    else if (kind === 'volley') { const dur = (champOf(u.ti).ult || {}).dur || 4; u.act = { name: 'volleyDraw', t: G.T, hold: true, wind: true, until: G.T + w + dur }; u.posefx = { name: 'volleyBrace', t: G.T, until: G.T + w + dur }; }
+    else if (kind === 'hunt' && !u.mounted) u.act = { name: 'crouch', t: G.T, hold: true, wind: true };
+    else if (kind === 'round') u.posefx = { name: 'chug', t: G.T, until: G.T + w };
     if (mine) { banner(u, false); camPlan = { t0: now(), kind, hold: w }; buzz(40); }
     else if (me && isEnemy(u, me) && seen(u)) banner(u, true);
-  } else if (e.k === 'fxultoff') { clear(u.id); ultStats.offs++; if (u === me) { camPlan = null; ultCam.want = null; u.uwindMs = 0; } }
+  } else if (e.k === 'fxultoff') { clear(u.id); ultStats.offs++; if (u.act && u.act.wind) u.act = null; if (u.posefx && (u.posefx.name === 'chug' || u.posefx.name === 'volleyBrace')) u.posefx = null; if (u === me) { camPlan = null; ultCam.want = null; u.uwindMs = 0; } }
   else if (e.k === 'fxvhit') { const a = e.a; if (me && (u === me || a === me)) cam.shake = Math.max(cam.shake || 0, ULTFX.volley.perShake); }
   else if (e.k === 'fxhuntend' && e.q === 'kill') {
     ultStats.kills++; const a = u, tg = e.a;
     if (me && (a === me || tg === me)) bus.emit('hitstop', ULTFX.hunt.stop);
     if (a === me && camPlan) camPlan.close = now() + ULTFX.hunt.closeT; else if (a === me) camPlan = { t0: now() - 9, kind: 'hunt', hold: 0, close: now() + ULTFX.hunt.closeT };
     sfx.ultLand(tg ? tg.x : a.x, tg ? tg.z : a.z);
+    a.posefx = { name: 'roar', t: G.T + .5 }; // (POSE1: Sigrun roars over him)
   } else if (e.k === 'fxeagleland') {
     const d = champOf(u.ti).ult; if (!d || d.slot === 'special') return; // (Thunder Drop is a special: FX1c)
     sfx.ultLand(u.x, u.z);
+  } else if (e.k === 'fxrage' && !(u.rage && u.rage.d && u.rage.d.amber)) { u.posefx = { name: 'roar', t: G.T }; // (POSE1: Berserkergang: she roars, arms flung wide)
+  } else if (e.k === 'fxround') { u.posefx = { name: 'toast', t: G.T }; // (POSE1: A Round for the Table: the horn raised)
   } else if (e.k === 'fxrage' && u.rage && u.rage.d && u.rage.d.amber) {
-    ultStats.belch++; sfx.belch(u.x, u.z); shockwave(u.x, u.z, ULTFX.lastRound.belchR, 0xffb347); shockwave(u.x, u.z, ULTFX.lastRound.belchR * .6, '#fff1c2');
+    ultStats.belch++; u.posefx = { name: 'belch', t: G.T }; sfx.belch(u.x, u.z); shockwave(u.x, u.z, ULTFX.lastRound.belchR, 0xffb347); shockwave(u.x, u.z, ULTFX.lastRound.belchR * .6, '#fff1c2');
     spark(u.x, (u.y || 0) + 2, u.z, '#ffd27a', 20); bus.emit('sfx', { name: 'cheer', x: u.x, z: u.z });
     if (me && Math.hypot(me.x - u.x, me.z - u.z) < ULTFX.hit.near) cam.shake = Math.max(cam.shake || 0, ULTFX.hit.shake * .6);
   }
@@ -105,6 +113,7 @@ export function drawUlt() {
   const T = now();
   for (const [id, L] of live) {
     const u = L.u, t = T - L.t0, k = Math.min(1, t / L.w);
+    if (t > L.w && u.act && u.act.wind && (u.act.until == null || T > u.act.until)) u.act = null; // (POSE1: the wind-up's body lets go; the move's own takes over)
     if (u.dead || T > L.until) { clear(id); continue; }
     if (t <= L.w) {
       place(L.ring, u.x, u.z, 0, .13); L.ring.scale.setScalar(1.25 - .55 * k); L.ring.material.opacity = .6 + .4 * Math.sin(T * 22);

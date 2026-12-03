@@ -5,6 +5,8 @@
 // Captains only for now: a few skinned meshes are cheap; soldiers (hundreds) need baked instancing.
 // SPLIT2: loading and making a figure are in heroload.js, horses in herohorse.js, distant figures in herofar.js.
 import * as THREE from 'three';
+import { poseFx } from './rig/posefx.js'; // (POSE1)
+import { POSES as BODY } from '../config/poses.js';
 import { ANIM, EXEC, FEEL, RAMMERS } from '../config.js';
 import { G } from '../core/state.js';
 import { scene } from './scene.js';
@@ -165,7 +167,7 @@ function clipHero(u, a, h, dt, sp, blocking, hurt, P, rate, tag) {
     h.swN = (h.swN || 0) + 1; h.swT = T - Math.max(0, .38 - u.swing); // (F25: from the moment the rules began it, so it lands on their frame)
     const boosted = (u.evade && T - u.evade.t < ANIM.boostWithin) || (u.pending && u.pending.leap);
     const set = h.weapon === 'sword' ? ANIM.swingKind : ANIM.weaponSwing[h.weapon]; // (F17: spear and javelins have clips too)
-    h.swClip = set && kind < set.length ? (boosted && h.weapon === 'sword' && kind < 2 ? ANIM.boost : h.weapon === 'spear' && kind === 3 && u.combo === 1 ? ANIM.spearSweep : set[kind]) : null; if (h.cl) h.swClip = champSwing(h.cl, kind, !!u.duelId, h.swClip); if (h.wolf) h.swClip = null; if (h.swClip) { const cn = ANIM.clipOf[h.swClip] || h.swClip; swingFlow(u, h, h.swClip, C[cn] && C[cn].dur); } // (FEEL1: played out to his next blow) (C5b: on the wolf the wolf strikes; she leans into it) if (h.bowman) h.swClip = 'bowRecoil'; // (ARCH2: a clip archer looses with the bow clips) // (F17c: the spear's second press, the sweep)
+    h.swClip = set && kind < set.length ? (boosted && h.weapon === 'sword' && kind < 2 ? ANIM.boost : h.weapon === 'spear' && kind === 3 && u.combo === 1 ? ANIM.spearSweep : set[kind]) : null; if (h.cl) h.swClip = champSwing(h.cl, kind, !!u.duelId, h.swClip); if (h.wolf) h.swClip = ANIM.wolfSwing[(h.swN || 0) % ANIM.wolfSwing.length]; /* (POSE1, Arjun 3 Dec: on the wolf she swings her axe too, as it claws) */ if (h.swClip) { const cn = ANIM.clipOf[h.swClip] || h.swClip; swingFlow(u, h, h.swClip, C[cn] && C[cn].dur); } // (FEEL1: played out to his next blow) (C5b: on the wolf the wolf strikes; she leans into it) if (h.bowman) h.swClip = 'bowRecoil'; // (ARCH2: a clip archer looses with the bow clips) // (F17c: the spear's second press, the sweep)
   }
   h.swPrev = u.swing || 0;
   if (blocking && !h.wasBlocking) h.blkN = (h.blkN || 0) + 1; h.wasBlocking = blocking;
@@ -179,6 +181,8 @@ function clipHero(u, a, h, dt, sp, blocking, hurt, P, rate, tag) {
   if (h.turn && (code || tag !== 'loco')) h.turn = null;
   // the move his clips should show, most pressing first
   const X = u.act && ANIM.acts[u.act.name] ? u.act : null, xKey = X ? X.name + X.t : null;
+  if (X && ANIM.acts[X.name].pose && (!u.posefx || u.posefx.key !== xKey)) u.posefx = { name: ANIM.acts[X.name].pose, t: X.t, key: xKey }; // (POSE1: the act's own body pose over its clip)
+  else if (u.posefx && u.posefx.key && u.posefx.key !== xKey && BODY[u.posefx.name] && BODY[u.posefx.name].whileAct) u.posefx = null; // (a pose that lasts as long as its act)
   if (h.xHeld && (!X || !X.hold || xKey !== h.xHeld.key)) { const then = ANIM.acts[h.xHeld.name].then; if (then) h.xAfter = { name: then, key: then + T, steps: ANIM.acts[then].steps, legs: ANIM.acts[then].legs, rate: ANIM.acts[then].rate, cut: ANIM.acts[then].cut }; h.xHeld = null; }
   if (h.an && /^(knockdown|getUp)/.test(h.an.key) && (sp > 1.5 || u.swing > 0 || blocking)) { if (X && X.name === 'knockdown') h.xDone = xKey; h.an = null; h.xAfter = null; } // (FALL1: up and moving or fighting: the knockdown lets go at once)
   const imp = ANIM.impact, bh = ANIM.blockHit;
@@ -189,7 +193,7 @@ function clipHero(u, a, h, dt, sp, blocking, hurt, P, rate, tag) {
   else if (blocking && T - h.blockHitT >= 0 && T - h.blockHitT < C[bh.clip].dur / bh.rate) W = { key: 'bh' + h.blockHitT, steps: [bh.clip], rate: bh.rate, fade: ANIM.fast };
   else if (blocking) W = { key: 'blk' + h.blkN, steps: ANIM.block, hold: true };
   else if (h.impT != null && T - h.impT < C[imp.clips[h.impN % imp.clips.length]].dur / (h.impR || imp.rate)) W = { key: 'imp' + h.impN, steps: [imp.clips[h.impN % imp.clips.length]], rate: h.impR || imp.rate, fade: ANIM.fast };
-  else if (X && (X.hold || h.xDone !== xKey)) { W = { key: xKey, steps: ANIM.acts[X.name].steps, legs: ANIM.acts[X.name].legs, hold: !!(X.hold || ANIM.acts[X.name].hold), act: true, name: X.name, rate: ANIM.acts[X.name].rate, cut: ANIM.acts[X.name].cut, down: X.down, t0: X.t }; if (X.hold) h.xHeld = { name: X.name, key: xKey }; }
+  else if (X && (X.hold || h.xDone !== xKey)) { W = { key: xKey, steps: ANIM.acts[X.name].steps, legs: ANIM.acts[X.name].legs, hold: !!(X.hold || ANIM.acts[X.name].hold), act: true, name: X.name, rate: ANIM.acts[X.name].rate, cut: ANIM.acts[X.name].cut, down: X.down ?? ANIM.acts[X.name].down, from: ANIM.acts[X.name].from, t0: X.t }; if (X.hold) h.xHeld = { name: X.name, key: xKey }; }
   else if (h.xAfter) W = h.xAfter;
   h.sky = !!h.bowman && !code && skyShot(u); // (ARCH2: loosing into the Arrow storm: drawn, leaning back to the sky)
   if (!W && !code && (h.bowman || (h.cl && h.cl.bow)) && !u.duelId && !u.mounted && (h.sky || u.aim || u.firingT > T)) W = { key: 'aim', steps: ['bowOverdraw'], hold: true, fade: ANIM.fast }; // (ARCH2: drawn and aimed between shots)
@@ -206,7 +210,7 @@ function clipHero(u, a, h, dt, sp, blocking, hurt, P, rate, tag) {
   let turn = 0;
   if (h.an) {
     const name = an.steps[an.i], loops = !!an.hold && an.i === an.steps.length - 1, full = an.legs || (loco === 'idle' && !h.sky), key = an.key + ':' + an.i;
-    const S = an.swing, e = play(R, 'up', name, key, { fade: an.i ? ANIM.fast : an.fade || ANIM.fade, loop: loops, at: S ? Math.max(0, S.hit - S.lead) : 0 }); // (a blow is entered a little before it lands, so it lands when the rules say it does)
+    const S = an.swing, e = play(R, 'up', name, key, { fade: an.i ? ANIM.fast : an.fade || ANIM.fade, loop: loops, at: S ? Math.max(0, S.hit - S.lead) : !an.i && an.from ? an.from : 0 }); // (POSE1: an act may start part-way into its clip) // (a blow is entered a little before it lands, so it lands when the rules say it does)
     e.act.timeScale = S ? (e.act.time < S.hit ? S.lead / (S.hd || ANIM.hitDelay) : h.swAfter || S.after) : an.rate || 1; // (F25 hd: this blow's own landing time)
     if (an.cut && e.act.time >= e.C.dur * an.cut) e.act.timeScale = 0; // (FALL1: held at the cut: lying there while the rules keep him down)
     if (full) { const l = play(R, 'lo', name, key, { fade: an.i ? ANIM.fast : an.fade || ANIM.fade, loop: loops, at: e.act.time }); l.act.timeScale = e.act.timeScale; l.act.time = e.act.time; }
@@ -219,6 +223,7 @@ function clipHero(u, a, h, dt, sp, blocking, hurt, P, rate, tag) {
   if (code) { if (!h.coded) h.cur = null; h.cur = settle(h.cur, P, 1 - Math.exp(-rate * Math.min(dt, .1))); } // (a code pose is eased toward as before; the blend from the clips eases it in)
   h.coded = code;
   tick(R, dt, { P: code ? h.cur : h.U ? P : null, code, ride: !!h.U, reel: a });
+  poseFx(R, u, G.T, R.root); // (POSE1: a move's own pose, over the clips)
   if (!code) bashBody(R, h, T); // (FEEL1: the bash driven with his body)
   if (h.sky) { h.skyK = Math.min(1, (h.skyK || 0) + dt * 3); } else if (h.skyK) h.skyK = Math.max(0, h.skyK - dt * 3);
   if (h.skyK && R.mx) { R.mx.Spine.rotateX(ANIM.skyLean[0] * h.skyK); R.mx.Spine2.rotateX(ANIM.skyLean[1] * h.skyK); } // (eased in and out)
@@ -237,7 +242,7 @@ export function drawHero(u, a, dt) {
   if (!h) { h = make(u); live.set(u, h); }
   if (h.fold && abOn()) foldShow(h.fold, abOld()); // (dev, ?f1=ab: the test draws one frame both ways)
   h.seen = FRAME; // (drawn this frame: by a frame count, since the game clock stands still on the home screen)
-  const R = h.R, sp = u.execA && !h.U && (h.exT || 0) < EXEC.slide ? ANIM.loco.runAbove * 1.3 : Math.hypot(u.vx || 0, u.vz || 0), mv = Math.min(1, sp / 4); // (F7: the executioner's two steps)
+  const R = h.R, sp = u.execA && !h.U && (h.exT || 0) < EXEC.slide ? ANIM.loco.runAbove * 1.3 : u.walkV && G.T - u.walkV.T < .15 ? u.walkV.v : Math.hypot(u.vx || 0, u.vz || 0), mv = Math.min(1, sp / 4); // (POSE1: a man marched in a testudo walks) // (F7: the executioner's two steps)
   h.run += dt * sp / (2.0 * h.sc * 1.5); // (the stride keeps time with the ground: one stride (two steps) per 2 m at his size, so his feet don't skate)
   if (u.dead) return drawFallen(u, a, h, dt);
   const blocking = (u.human && u.blocking) || u.blockT > 0 || !!u.scutumUp, hurt = u.hp < h.hp - ANIM.impact.minDmg;

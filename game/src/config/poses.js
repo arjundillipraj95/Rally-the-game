@@ -1,0 +1,23 @@
+// POSE1 (Arjun 3 Dec) body poses for the moves that had none: keys [time s, { Bone: [x, y, z] rad }], eased between,
+// laid over the clip playing (render/rig/posefx.js). Bones are the shared (Mixamo) skeleton's.
+const SLAM = { Spine: [.6, 0, 0], Spine2: [.3, 0, 0], RightArm: [1.3, 0, 0], RightForeArm: [.3, 0, 0], RightHand: [1.7, 0, 0], LeftArm: [-.4, 0, .3] };
+const ROAR = { Spine: [-.25, 0, 0], Spine2: [-.15, 0, 0], Head: [-.4, 0, 0], RightArm: [-.35, 0, -1.2], RightForeArm: [-.5, 0, 0], LeftArm: [-.35, 0, 1.2], LeftForeArm: [-.5, 0, 0] };
+const CHUG = { Spine: [-.35, 0, 0], Spine2: [-.25, 0, 0], Head: [-.6, 0, 0], RightArm: [-2.2, 0, .9], RightForeArm: [-1.1, 0, 0], LeftArm: [0, 0, .5] };
+const LIFT = { Spine: [-.05, 0, 0], RightArm: [-1.5, 0, -.2], RightForeArm: [-1.4, 0, 0] };
+const BRACE = { LeftUpLeg: [0, 0, .28], RightUpLeg: [0, 0, -.28], Spine: [-.12, 0, 0] };
+export const POSES = {
+  // a roar: chest out, head back, both arms flung wide (Berserkergang; Sigrun after the Hunt's kill)
+  roar: { keys: [[0, {}], [.18, ROAR], [1, ROAR], [1.3, {}]] },
+  // Last Round's wind-up (.75 s): the horn up to his lips, then tipped back and chugged; prop: the horn in his fist
+  chug: { prop: 'horn', keys: [[0, {}], [.2, LIFT], [.6, CHUG], [.8, CHUG]] },
+  // ...and the belch: forward over his belly, arms out
+  belch: { keys: [[0, CHUG], [.12, { Spine: [.3, 0, 0], Spine2: [.15, 0, 0], Head: [.2, 0, 0], RightArm: [-.3, 0, -.6], LeftArm: [-.3, 0, .6] }], [.7, { Spine: [.3, 0, 0], Spine2: [.15, 0, 0], Head: [.2, 0, 0], RightArm: [-.3, 0, -.6], LeftArm: [-.3, 0, .6] }], [1, {}]] },
+  // A Round for the Table: the horn raised high for the toast
+  toast: { prop: 'horn', keys: [[0, {}], [.25, { RightArm: [-3.1, 0, -.35], RightForeArm: [.2, 0, 0], Spine: [-.12, 0, 0], Head: [-.25, 0, 0] }], [1.1, { RightArm: [-3.1, 0, -.35], RightForeArm: [.2, 0, 0], Spine: [-.12, 0, 0], Head: [-.25, 0, 0] }], [1.4, {}]] },
+  // Tiger's volley: feet wide, leaning back into the draw (held with `until`)
+  volleyBrace: { keys: [[0, {}], [.25, BRACE], [.3, BRACE]] },
+  // Ram of Cassius (act 'ram', while it lasts): bent lower into it, the scutum driven out at arm's length
+  ramPush: { whileAct: true, keys: [[0, {}], [.12, { Spine: [.15, 0, 0], Spine2: [.1, 0, 0], LeftArm: [-.55, 0, 0], LeftForeArm: [-.3, 0, 0], Head: [-.3, 0, 0] }], [99, { Spine: [.15, 0, 0], Spine2: [.1, 0, 0], LeftArm: [-.55, 0, 0], LeftForeArm: [-.3, 0, 0], Head: [-.3, 0, 0] }]] },
+  // Eagle's fall and Thunder Drop (act 'eagle': land at 1.0 s): bent over, the blade driven point-down into the floor
+  slam: { keys: [[0, {}], [.8, {}], [1, SLAM], [1.45, SLAM], [1.75, {}]] },
+};

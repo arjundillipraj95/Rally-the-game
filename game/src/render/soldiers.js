@@ -547,7 +547,7 @@ function pose(u, dt) {
   a.stagYV += (-a.stagY * 120 - a.stagYV * 12) * dt; a.stagY += a.stagYV * dt;
   a.stagR = a.stagR || 0; a.stagRV = a.stagRV || 0; a.stagRV += (-a.stagR * 140 - a.stagRV * 13) * dt; a.stagR += a.stagRV * dt; // (the sideways reel)
 
-  const sp = Math.hypot(u.vx, u.vz), mv = Math.min(1, sp / 3);
+  const sp = u.walkV && G.T - u.walkV.T < .15 ? u.walkV.v : Math.hypot(u.vx, u.vz), mv = Math.min(1, sp / 3);
   const t = u.swing > 0 ? 1 - u.swing / .38 : -1, P = t >= 0 ? swingPhase(t) : 0;
   // the face: stunned > just hit > yelling mid-swing > scared (captain down, or nearly dead) > normal
   if (u.stun > .3) a.dizzy = Math.max(a.dizzy || 0, u.stun + .4);

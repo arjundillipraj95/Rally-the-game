@@ -16,7 +16,7 @@ export default {
   // his pieces: body (models/hrolf_anim.glb), the Dane axe in his right hand, no shield, the horn on his belt; Gristle;
   // his men: the Viking swordsman's body with axe and round shield, the rammers. swings: wide slash, backhand, belly
   // shove (the shield bash's lunge, no shield)
-  look: { model: 'hrolf', sword: 'axe_hrolf', noShield: true, horse: 'boar_hrolf', swings: { 0: 'slashWide', 1: 'slashBack', 6: 'shieldBash' },
+  look: { model: 'hrolf', horn: 'horn_hrolf', sword: 'axe_hrolf', noShield: true, horse: 'boar_hrolf', swings: { 0: 'slashWide', 1: 'slashBack', 6: 'shieldBash' },
     swordsman: 'swordsman_viking', swordTop: 'swordsman_viking', soldierShield: 'roundshield_sigrun', soldierWeapon: 'axe_sigrun', rammer: 'rammer', ram: 'ram_hrolf' },
   // sweep, sweep, belly shove: his first two blows hit everyone in an arc of `arc` rad within his reach (at most `n`),
   // the third is his boosted hit (1.5x, as every champion's), a shove of the bash's push and a stagger of `stun` s
@@ -44,14 +44,17 @@ export default {
     run(u, at, B) { B.round(u, this); } },
   // Last Round (ult, level 7): a drunken rage, one tap: for `dur` s every stat +`hp` (health: his most and +that much
   // now), damage +`dmg`, attack speed +`rate`, speed on foot and on Gristle +`spd`. Recharge `cd` s.
-  ult: { name: 'Last Round', short: 'Last', cd: 40, dur: 8, hp: .2, dmg: .2, rate: .2, spd: .2, slow: 0, slowT: 0, rage: true, mounted: true, tapOnly: true, amber: true,
+  ult: { wind: .75, /* (POSE1, Arjun 3 Dec: a longer wind-up, for the chug) */ name: 'Last Round', short: 'Last', cd: 40, dur: 8, hp: .2, dmg: .2, rate: .2, spd: .2, slow: 0, slowT: 0, rage: true, mounted: true, tapOnly: true, amber: true,
     ai: (u, foe, fd, B) => (foe.leader && fd < 6 && (u.hp < u.max * .6 || foe.hp < foe.max * .6)) || B.circle(u, u.x, u.z, 8).filter(o => o.leader).length >= 2 ? { x: u.x, z: u.z } : false,
     run(u, at, B) { B.lastRound(u, this); } },
   // Skjaldborg (army ult, from the full horn): his men within `r` m run to the band he drags and lock round shields in
   // a line (`form` s): for `march` s it holds (arrows, the gate's archers and ballista stop on it; enemies can't walk
-  // through), then breaks forward: a shove (`shove` x `endX` m) and every man strikes once. Testudo's rules, standing.
-  armyUlt: { name: 'Skjaldborg', short: 'Skjald', aimFace: true, range: 10, r: 15, form: .6, march: 4, dist: 0, heal: 0, gap: .95,
-    arc: 2 * Math.PI / 3, ultX: .3, shove: 1.9, shoutR: 2, beats: [{ t: .97, k: 'stab' }], stab: [40, 25], endX: 1.6, down: [.4, .8],
+  // through; SKJ2: his side behind it are covered, a blow on its front staggers), then breaks forward (`brk`). Testudo's rules, standing.
+  armyUlt: { name: 'Skjaldborg', short: 'Skjald', aimFace: true, range: 10, r: 15, form: .6, march: 2.5, dist: 0, heal: 0, gap: .95,
+    arc: 2 * Math.PI / 3, ultX: .3, shove: 1.9, shoutR: 2, beats: [], stab: [40, 25], endX: 1.6, down: [.4, .8],
+    // (SKJ2, Arjun 3 Dec: hold, then break) the hold `march` s: his side behind the front take `cover.x` of a blow from the
+    // front (within `cover.r` m behind it), and a blow turned by the front staggers its striker `stagger` s; then the break
+    cover: { r: 4, x: .5 }, stagger: .4, brk: { dist: 4, dur: .5, dmg: [50, 35], down: [.6, 1], buff: .2, buffT: 4 },
     ai: (u, foe, fd, B) => fd < 14 && B.ownMen(u, 15).length >= 4,
     run(u, at, B) { B.testudo(u, at, this); } },
   // his lines and his army's (HROLF1, Arjun 28 Nov: for Hrolf the humour is broader and leans on the drinking; his

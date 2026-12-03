@@ -14,47 +14,6 @@ Last updated: 2026-12-03 (ULTFX1 built on launch26, waiting for ship; HOLD1 too)
   camera back as default (Settings > Camera). FIX13 picture after rotate, Fortify tappable. AUD1 sound bars.
 - Arjun hasn't played the FEEL build on his Android yet.
 
-## Shipped 26 Nov evening (main = launch26)
-- FEEL3 (card): block, parry, clash, computers' guard, champions turning arrows and the finisher only in a duel.
-  AI1's hunt had left a computer's guard up for minutes (now `huntT`). r_FEEL3 11/11.
-- FEEL4 (card): a joined phone shows its own blow's hit on the target at once (~130 ms after the press at 250 ms
-  lag), the host's word not played twice. r_FEEL4. Both: crown2sim/online roles off+on, r_FEEL1/2, r_DUEL4 pass.
-
-- AI3 (card): computers take a lane (left / right / jungle, by what players left, then class) and its job; at the
-  Sceptre and the Crown each side picks All in / Split / Hold / Third party and calls it to its players. `core/sim/lanes.js`.
-  r_AI3, crown2sim/online roles off+on, r_CASTLE9, r_AI1, r_AI2, r_BOT1 pass.
-
-- CASTLE11 (card): a broken gate silences its ballista and the archers beside it; Repair at level III (120 gold, one
-  bar). r_CASTLE11, shot_CASTLE11, crown2sim/online off+on, r_CASTLE2/3/9/10 pass.
-
-- BAL1 (card): champions grow in their trait (Titus health, Devi attack speed, Sigrun run speed), specials 2x his
-  blow and ults 5x, armies grow with him, moves in the faction colour, Upgrade names his tiers. r_BAL1.
-- FEEL5 (card): Devi's own arrows at once on a joined phone, boosted arrow after Evade, thwack, SA1 black tail, 4 s
-  Volley, Arrow storm hits everyone inside. r_FEEL5, r_FEEL5-join. Regression: crown2sim/online off+on, lagtest,
-  r_FEEL1/2/4, r_DUEL4, r_C1g pass (r_FEEL2 runs out of browser memory in one go: run PART=b,c,d / e / f / g).
-
-- FEEL7 (card, 27 Nov): Sigrun's Pounce marks a champion Hunted (faster at him, her hits slow him, +20%, lock on, Hunt
-  at 30%); aim marks for Pounce, the Hunt and Eagle's fall; Titus's Shield stores what it blocks and slams it back
-  (Riposte). A host's slow now reaches a joined phone's own champion. r_HUNT1.
-
-- RAGE1 (card, shipped 28 Nov): Sigrun's Berserkergang replaces Spin (5 s +15% dmg, +20% speed, +25% attack
-  speed, hits slow 15%; her screen's edges red). r_RAGE1.
-
-- HIST1 shipped 28 Nov: History on the main menu (battles from Play, phone + account, last 100; tap for the summary);
-  the Rage icon; r_ICONS checks every move has one. r_HIST1.
-- STAM1 shipped 28 Nov: stamina only in a duel (bar only there); computers dodge only in a duel; a champion's mount
-  heals in his home (+18/s) or a held castle (+20/s) and +6/s off the horse. r_STAM1. Known: r_C3k, r_C3b, r_C5d,
-  r_F9 fail before this too (charge/wolf tests: need a look).
-
-- P0.7b shipped 28 Nov (card): phones only play with the same build (service matchmaking, lobby, late
-  join, hand-over; `net/version.js`, `version.json` in every build); a newer build shows "New version ready · Update" on
-  the menus and Play updates first; positions in 2 cm steps. r_P07b, crown2sim/online off+on, lagtest pass.
-  Service part live (online deploy 28 Nov).
-
-- READ1 shipped 28 Nov (card): soldiers 1.25; no dust near you; 🌀/🐌/🎯/🔥 on health bars instead of stars; comic
-  words kept above your head; fight tips at the top; light shafts kept far (they were the big blue shape); your
-  ring with a facing arrow, seen through the crowd.
-
 ## Shipped 28 Nov afternoon (main = launch26)
 - AIM2 (card): Aiming specials: ✕ above the buttons cancels; camera still while aiming; Ram tap goes at an enemy
   champion in reach; army band for Testudo/Svinfylking, reach ring for circle moves (Arrow storm); army ult is a round
@@ -78,6 +37,11 @@ Last updated: 2026-12-03 (ULTFX1 built on launch26, waiting for ship; HOLD1 too)
   him), the caster's camera in then wide; Eagle's circle red for enemies, Tiger's volley roar / red line / thicker
   arrows / over-the-shoulder, the Hunt's red line and kill freeze, Last Round gulp and belch, no screen tint.
   `render/ultfx.js`, `config/ultfx.js`, `ui/ultsfx.js`. r_ULTFX1 pass.
+
+- POSE1 + SKJ2 (card, 3 Dec): the moves' bodies (pose layer over the clips, `render/rig/posefx.js`, `config/poses.js`):
+  Titus's sword up and into the floor, Ram bent lower, Testudo walks; Devi's bow the right way round, volley braced;
+  Sigrun's axe from the wolf, roars; Hrolf's horn chug (0.75 s wind-up), belch, toast, Thunder Drop slam. Skjaldborg
+  holds (cover, stagger) then breaks (hit, down, +20%). r_POSE1, r_ULTFX1 pass.
 
 ## Next (Arjun, 3 Dec): the effects pass and riders, one at a time, each waits for his go
 FX1b army ults (S) · RIDER1 riders and the pull-down (O) · FX1c specials (S) · FX1d skill and big moments (S) ·

@@ -1,0 +1,47 @@
+// POSE1 (Arjun 3 Dec) a move's body pose, laid over the clips: each pose (config/poses.js) is keyframes of turns per
+// bone of the shared skeleton, eased between keys. A turn is [pitch, yaw, roll] (rad) about the CHAMPION's own axes,
+// whatever the clip has done to the bone: pitch about his left-right line (+ tips the top of a spine forward, swings a
+// hanging arm back), yaw about up (+ to his left), roll about his forward line (+ tips toward his right). Set by the render
+// side on every phone: unit.posefx = { name, t: G.T, until? } (until: hold the last key to then). Runs after the clips.
+import * as THREE from 'three';
+import { POSES } from '../../config/poses.js';
+const _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), _r = new THREE.Quaternion(), _a = new THREE.Vector3(), acc = new Map();
+const AX = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
+const ORDER = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'RightShoulder', 'RightArm', 'RightForeArm', 'RightHand', 'LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand',
+  'RightUpLeg', 'RightLeg', 'RightFoot', 'LeftUpLeg', 'LeftLeg', 'LeftFoot'];
+const ease = k => k * k * (3 - 2 * k);
+// the turns now: { Bone: [p, y, r] }, or null when the pose is over
+export function poseAt(P, T) {
+  const D = POSES[P.name]; if (!D) return null;
+  let t = T - P.t; const end = D.keys[D.keys.length - 1][0];
+  if (t < 0) return null;
+  if (t > end) { if (P.until != null && T < P.until) t = end; else return null; }
+  let i = 0; while (i < D.keys.length - 2 && t > D.keys[i + 1][0]) i++;
+  const [t0, a] = D.keys[i], [t1, b] = D.keys[Math.min(i + 1, D.keys.length - 1)], k = t1 > t0 ? ease(Math.min(1, Math.max(0, (t - t0) / (t1 - t0)))) : 1;
+  acc.clear();
+  for (const n of ORDER) { const A = a[n], B = b[n]; if (!A && !B) continue; const x = A || [0, 0, 0], y = B || [0, 0, 0]; acc.set(n, [x[0] + (y[0] - x[0]) * k, x[1] + (y[1] - x[1]) * k, x[2] + (y[2] - x[2]) * k]); }
+  return acc;
+}
+// a pose's prop ('horn') in his fist instead of his weapon, while the pose lasts
+function prop(R, on) {
+  if (!R.horn || !!R.propOn === on) return; R.propOn = on; R.horn.visible = on;
+  for (const c of R.bones.hand_R.children) if (!c.isBone && c !== R.horn) { if (on) { c.userData.wasVis = c.visible; c.visible = false; } else if (c.userData.wasVis != null) c.visible = c.userData.wasVis; }
+}
+export function poseFx(R, u, T, top) {
+  const P = u.posefx; if (!P || !R.mx) { if (R.propOn) prop(R, false); return; }
+  const turns = poseAt(P, T); if (!turns) { u.posefx = null; prop(R, false); return; }
+  prop(R, POSES[P.name].prop === 'horn');
+  if (!turns.size) return;
+  top.updateMatrixWorld(true); top.getWorldQuaternion(_r);
+  for (const [n, v] of turns) {
+    const bone = R.mx[n]; if (!bone || !bone.parent) continue;
+    bone.parent.updateWorldMatrix(true, false); bone.parent.getWorldQuaternion(_p);
+    for (let i = 0; i < 3; i++) { if (!v[i]) continue;
+      _a.copy(AX[i]).applyQuaternion(_r); // (his axis, in the world)
+      _q.setFromAxisAngle(_a, v[i]); // (the turn in the world) -> in the parent's space, on the bone
+      bone.quaternion.premultiply(_q.premultiply(_p.clone().invert()).multiply(_p));
+    }
+    bone.updateMatrixWorld(true);
+  }
+}
+export const posing = u => !!(u && u.posefx);

@@ -33,7 +33,7 @@ function foldedMaterial(src) {
 // returns { meshes, pieces } (the folded meshes; the originals, now unseen)
 export function foldGear(R, movers) {
   const root = R.root, mov = new Set(movers.filter(Boolean)); root.updateMatrixWorld(true);
-  const shown = o => { for (let p = o; p && p !== root; p = p.parent) if (!p.visible) return false; return true; };
+  const shown = o => { for (let p = o; p && p !== root; p = p.parent) if (!p.visible || p.userData.noFold) return false; return true; }; // (POSE1: noFold: a piece swapped in and out stays its own)
   const groups = new Map();
   root.traverse(o => {
     if (!o.isMesh || o.isSkinnedMesh || Array.isArray(o.material) || !plain(o.material) || !shown(o)) return;

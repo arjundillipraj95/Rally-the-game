@@ -14,7 +14,7 @@ export function loadChampGear(champs, warHorse, scale) {
   const L = new GLTFLoader(), all = [];
   for (const c of Object.values(champs)) {
     const k = c.look || {};
-    for (const n of [k.bow, k.arrow, 'bow_devi']) if (n && !(n in GEAR)) { GEAR[n] = null; all.push(L.loadAsync(`models/${n}.glb`).then(g => { GEAR[n] = g.scene; }).catch(() => {})); }
+    for (const n of [k.bow, k.arrow, k.horn, 'bow_devi']) if (n && !(n in GEAR)) { GEAR[n] = null; all.push(L.loadAsync(`models/${n}.glb`).then(g => { GEAR[n] = g.scene; }).catch(() => {})); }
     for (const hn of [k.cavHorse, c.recruits && c.recruits.includes('cav') ? 'horse_fjord' : null]) if (hn && !(hn in HORSES)) { HORSES[hn] = null; all.push(L.loadAsync(`models/${hn}.glb`).then(g => { HORSES[hn] = warHorse(g.scene, scale); }).catch(() => {})); } // (C2b: a champion's cavalry horse)
     if (k.horse && !(k.horse in HORSES)) { HORSES[k.horse] = null; all.push(L.loadAsync(`models/${k.horse}.glb`).then(g => { HORSES[k.horse] = warHorse(g.scene, scale); }).catch(() => {})); }
   }
@@ -27,7 +27,9 @@ export const horseNamed = n => HORSES[n] || null; // (C2b)
 // ARCH2: the grips, measured at full draw in the bow clips (store/_probe.mjs): the bow upright with its belly toward the
 // mark, its grip in the left fist; the arrow from the right fingers toward the bow. The same for her archers (one rig).
 const BOW_Q = new THREE.Quaternion(.4338, -.4689, -.3885, .6641), ARROW_Q = new THREE.Quaternion(.4702, -.5393, -.3777, .5878);
-function holdBow(hand, o) { o.quaternion.copy(BOW_Q); o.position.set(0, .075, .02); hand.add(o); }
+const HORN = { scale: 3.2, at: [0, .06, .02], rot: [Math.PI / 2, 0, 0] }; // (POSE1: the horn's size in his fist, where it sits, its turn)
+const FLIP = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI); // (POSE1, Arjun 3 Dec: the bow was held back to front: its limbs' tips now sweep back toward her, the tiger to the mark)
+function holdBow(hand, o) { o.quaternion.copy(BOW_Q).multiply(FLIP); o.position.set(0, .075, .02); hand.add(o); }
 function holdArrow(hand, o) { o.quaternion.copy(ARROW_Q); o.position.set(0, .07, 0); hand.add(o); }
 // a clip-rig archer (any army's): her bow in the left fist, the code's bow (made for the code poses) hidden, the bow clips
 // (FIX11, Arjun 19 Nov: the bow run hunched them double, the bow flat behind) running: the captain's upright run, the bow
@@ -43,6 +45,7 @@ const piece = n => { const s = GEAR[n]; if (!s) return null; const o = s.clone(t
 export function champGear(R, cl) {
   if (!cl || !R.clip) return null;
   if (cl.clips) R.cmap = Object.assign({}, cl.clips);
+  if (cl.horn) { const h = piece(cl.horn); if (h) { h.scale.setScalar(HORN.scale); h.position.set(...HORN.at); h.rotation.set(...HORN.rot); h.visible = false; h.name = 'hornProp'; for (const c of R.bones.hand_R.children) if (!c.isBone) c.userData.noFold = true; R.bones.hand_R.add(h); R.horn = h; } } // (POSE1: Hrolf's drinking horn, in his fist for the chug and the toast)
   if (!cl.bow) return null;
   const hr = R.bones.hand_R, hl = R.bones.hand_L, chest = R.bones.chest;
   for (const c of hr.children) if (!c.isBone) c.visible = false; // (the sword: hidden; she draws arrows)
