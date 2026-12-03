@@ -68,6 +68,16 @@ bus.on('fxmsg', e => {
     at(.32, () => { const [x, z] = ahead(u, 1.6); sfx.axeChop(x, z); starburst(x, (u.y || 0) + .6, z, 2.4); dust(x, z); });
   }
 });
+// (LUNGE1) the wolf's lunge: it springs (a snarl, a streak to him), then the bite in passing
+bus.on('fxmsg', e => {
+  const u = e.u; if (!u || (e.k !== 'fxlunge' && e.k !== 'fxlungeland')) return; const W = u.mounted && wolfOf(u);
+  if (e.k === 'fxlunge') { if (W) wolfMove(W, 'pounce'); sfx.wolfSnarl(u.x, u.z); const tg = e.a; if (tg) { const len = Math.hypot(tg.x - u.x, tg.z - u.z); if (len > .5) mark(pathTex, 1.1, len, u.x, u.z, Math.atan2(tg.x - u.x, tg.z - u.z), { life: .45, color: teamIce(u), from: 0, opacity: .8 }); } return; }
+  if (e.q === 'miss') { dust(u.x, u.z); return; }
+  const tg = e.a, x = tg ? tg.x : u.x, z = tg ? tg.z : u.z; if (W) wolfMove(W, 'bite');
+  sfx.wolfBite(x, z); starburst(x, (tg && tg.y || 0) + 1.2, z, e.q === 'perfect' ? 3 : 2.2);
+  mark(biteTex, 2.4, 2.4, x, z, u.face, { life: .8, color: teamIce(u), grow: .25 });
+  if (tg && tg.leader) impact(tg, u, e.q === 'perfect' ? 1.2 : .9); else if (tg) spark(x, 1.1, z, '#e9f8ff', 8);
+});
 const flights = []; // (C5c) pounces in the air: { u, t0, tg, ring }
 bus.on('fxmsg', e => {
   const u = e.u; if (!u) return;

@@ -97,8 +97,14 @@ export function drawJavAim() {
 const rMat = () => new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .9, depthWrite: false, depthTest: false, side: THREE.DoubleSide });
 const rInner = new THREE.Mesh(new THREE.RingGeometry(.95, 1.2, 40), rMat()), rOuter = new THREE.Mesh(new THREE.RingGeometry(.95, 1.12, 40), rMat());
 for (const m of [rInner, rOuter]) { m.rotation.x = -Math.PI / 2; m.renderOrder = 3; m.visible = false; scene.add(m); }
+// (LOCK1) Devi on foot with Attack held: a thin gold ring on the one she's locked on
+const lRing = new THREE.Mesh(new THREE.RingGeometry(.85, 1.02, 40), rMat()); lRing.rotation.x = -Math.PI / 2; lRing.renderOrder = 3; lRing.visible = false; lRing.material.color.setHex(0xffd23a); scene.add(lRing);
+function drawShotLock(p) {
+  const tg = p && !p.dead && !p.mounted && p.ahT > 0 && p.holdTg; lRing.visible = !!(tg && !tg.dead && G.state === 'play');
+  if (lRing.visible) { lRing.position.set(tg.x, groundY(tg.x, tg.z) + RIDE.ringY, tg.z); lRing.scale.setScalar(Math.max(.7, (tg.r || .5) * 1.4)); }
+}
 export function drawRideAim() {
-  const p = G.player, tg = p && p.rideTg; rInner.visible = rOuter.visible = false;
+  const p = G.player, tg = p && p.rideTg; rInner.visible = rOuter.visible = false; drawShotLock(p);
   if (!p || p.dead || !p.mounted || !p.rideReady || !tg || tg.dead || G.state !== 'play') return;
   const d = Math.hypot(tg.x - p.x, tg.z - p.z), gap = d - strikeAt(p, tg), q = rideQuality(p, tg);
   const y = groundY(tg.x, tg.z) + RIDE.ringY; // (FEEL2f: at his waist, so your own horse doesn't hide it)

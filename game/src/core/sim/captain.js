@@ -167,7 +167,7 @@ function captainAttack0(p) {
   }
   const wpn = p.weapon || 'sword';
   if (p.mounted) {
-    if (wolfRider(p)) { wolfStrike(p); return; } // (C5b: on her wolf a press strikes: claw, claw, bite)
+    if (wolfRider(p)) { if (!p.human) wolfStrike(p); return; } // (C5b: a computer's wolf strikes at the press; LUNGE1: a player's on letting go, a tap claw, claw, bite, held the lunge)
     if (p.human) return; // (a captain on horseback strikes when Attack is let go: a tap swipes, a hold times a ride-by)
     if (wpn === 'jav' && throwCaptainJav(p)) return;
     startSweep(p);

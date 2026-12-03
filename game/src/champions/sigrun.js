@@ -23,6 +23,11 @@ export default {
   // the bite slowing `slow` for `slowT` s; they ride on at `pace` for `paceT` s a strike, never a dead stop
   combo: { chop: { arc: 2 * Math.PI / 3, n: 6, kb: .9, reachB: .2 } },
   wolfHits: { aim: 3.4, slow: .2, slowT: 1, pace: .7, paceT: .35, t: .15 },
+  // (LUNGE1, Arjun 3 Dec) the wolf's ride-by: hold Attack to lock on whoever is ahead (the ring), let go: the wolf lunges
+  // `dur` s (a hop `h` m) onto him and bites in passing, then runs on at `exit` m/s. The ring is gold when he's `at` m
+  // off, +-`perfect` m (white +-`good`): near and toward him is enough. Worth as every ride-by (RIDE); a perfect one
+  // slows him `slow` for `slowT` s. On a miss she only snaps at the air.
+  lunge: { at: 4.5, perfect: 2, good: 3.5, dur: .28, h: .5, exit: 9, slow: .3, slowT: 1.2 },
   army: { sword: { name: 'Swordsmen', tiers: ['Drengr', 'Huskarl', 'Úlfheðnar'], role: 'Axes and round shields; the wolf-pelts close in at a burst' },
     cav: { name: 'Cavalry', tiers: ['Riders', 'Spear riders', 'Barded riders'], role: 'Fjord horses: charge, ride past, wheel' } },
   // her lines (config SWORD_TIERS, CAV_TIERS renamed); the Úlfheðnar's charge-in burst: `x` pace for `t` s onto a foe

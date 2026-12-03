@@ -1,7 +1,7 @@
 # MOVES1 A Moves tab on the champion card
 
 Model: O · Written by the owner 3 Dec from Arjun's go (3 Dec, chat)
-Status: built (not shipped)
+Status: shipped
 
 ## What to build
 - The Champions screen's card gets a fourth tab, Moves (Stats · Moves · Army · Lore).

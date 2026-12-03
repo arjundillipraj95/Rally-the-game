@@ -1,5 +1,6 @@
 // Battle rules: ride-by strikes, parry, block, heavy blows, the brace.
-import { wolfRider } from './sigrun.js'; // (C5)
+import { wolfRider, wolfStrike } from './sigrun.js'; // (C5)
+import { lungeOf, lungeQuality, startLunge } from './wolflunge.js'; // (LUNGE1)
 import { STAMINA, TEAMS, PARRY, HEAVY, EXEC, HOLD_ATK, GUARD, RIDE, RALLY } from '../../config.js';
 import { G, isEnemy, colorOf } from '../state.js';
 import { clamp, angDiff, turn } from '../world.js';
@@ -13,7 +14,7 @@ import { CC, die, javTarget, softAim, throwJavelin } from './step.js'; // (later
 
 // ---------- fighting on horseback ----------
 const rideW = u => (u.weapon === 'spear' ? 'spear' : 'sword');
-export const strikeAt = (u, tg) => RIDE[rideW(u)].at + (tg ? tg.r * .5 : 0);
+export const strikeAt = (u, tg) => (wolfRider(u) && lungeOf(u) ? lungeOf(u).at : RIDE[rideW(u)].at) + (tg ? tg.r * .5 : 0); // (LUNGE1: the wolf lunges from further off)
 const inLock = (p, o) => { const d = Math.hypot(o.x - p.x, o.z - p.z); return d <= RIDE.lockR && Math.abs(angDiff(p.face, Math.atan2(o.x - p.x, o.z - p.z))) <= RIDE.lockCone * (d < 4 ? 1.6 : 1); };
 // whoever is ahead to ride at: the nearest enemy roughly in front
 export function rideLock(p) {
@@ -30,6 +31,7 @@ export function rideLock(p) {
 export function rideQuality(p, tg) {
   if (!tg || tg.dead) return 'miss';
   const d = Math.hypot(tg.x - p.x, tg.z - p.z), ahead = Math.abs(angDiff(p.face, Math.atan2(tg.x - p.x, tg.z - p.z)));
+  if (wolfRider(p) && lungeOf(p)) return lungeQuality(p, tg, ahead); // (LUNGE1: near and toward him is enough)
   if (ahead > 1.4) return d < 4 ? 'graze' : 'miss';
   const slack = p.remote ? RIDE.remote : 0, err = d - strikeAt(p, tg) + (p.remote ? Math.hypot(p.vx, p.vz) * .06 : 0); // (a joining player's release arrives a beat late: count from a little further out)
   return Math.abs(err) <= RIDE.perfect + slack ? 'perfect' : Math.abs(err) <= RIDE.good + slack ? 'good' : err > 0 ? 'miss' : 'graze';
@@ -37,8 +39,12 @@ export function rideQuality(p, tg) {
 // letting go of Attack on horseback
 export function rideRelease(p, w, t) {
   p.rideReady = false;
-  if (wolfRider(p)) { p.rideTg = null; return; } // (C5b: on the wolf the press struck)
   if (!p || p.dead || !p.mounted || p.cd > 0 || p.stun > 0) { p.rideTg = null; return; }
+  if (wolfRider(p)) { // (LUNGE1: on the wolf a tap is claw, claw, bite; held, the lunge)
+    const tg = t >= RIDE.tap ? (p.rideTg && !p.rideTg.dead ? p.rideTg : rideLock(p)) : null; p.rideTg = null;
+    if (t < RIDE.tap) wolfStrike(p); else startLunge(p, tg, tg ? rideQuality(p, tg) : 'miss');
+    return;
+  }
   if (w === 'jav') { javThrow(p, t > HOLD_ATK.jav ? Math.min(1, (t - HOLD_ATK.jav) / (HOLD_ATK.javFull - HOLD_ATK.jav)) : 0); return; }
   const near = !p.rideTg && !rideLock(p) && structureSwing(p); // (C5: no man close: a gate, wall, tower, nexus or chest in reach takes the blow)
   if (t < RIDE.tap) { if (near && !nearestFoe(p, 3)[0]) { startSwing(p, near); p.rideTg = null; return; } startSweep(p); if (p.pending) p.pending.mult = RIDE.tapMult; p.rideTg = null; return; } // a tap: a weak swipe at whatever's close
@@ -158,7 +164,7 @@ export function attackHold(p, held, dt, remote) {
     if (held) p.ahT = (p.ahT || 0) + dt;
     const t = held ? p.ahT : 0;
     p.javDraw = w === 'jav' && t > HOLD_ATK.jav ? Math.min(1, (t - HOLD_ATK.jav) / (HOLD_ATK.javFull - HOLD_ATK.jav)) : 0;
-    p.rideReady = w !== 'jav' && t > RIDE.tap && !wolfRider(p); // (C5b: no ride-by on the wolf: it strikes at the press)
+    p.rideReady = w !== 'jav' && t > RIDE.tap; // (LUNGE1: the wolf too: held, she locks on for the lunge)
     if (p.rideReady) { if (!p.rideTg || p.rideTg.dead || !inLock(p, p.rideTg)) p.rideTg = rideLock(p); } else p.rideTg = null;
     if (!held && p.ahT > 0) { const ht = p.ahT; p.ahT = 0; p.rideReady = false; if (!remote) rideRelease(p, w, ht); }
     return;

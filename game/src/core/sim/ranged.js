@@ -26,6 +26,7 @@ const inRange = (u, o, R) => Math.hypot(o.x - u.x, o.z - u.z) <= R + (o.r || .5)
 const canShoot = (u, o) => !o.dead && isEnemy(o, u) && duelFoe(u, o) && !(o.execT > 0) && !hiddenFrom(o, u);
 // what she shoots: the champion she's on, else the nearest enemy (champions first if she has asked), else a structure
 export function rangedTarget(u, R = rangeOf(u)) {
+  const H = u.holdTg; if (H && !u.mounted && canShoot(u, H) && inRange(u, H, R)) return H; // (LOCK1: Attack held, she stays on the one she started on)
   const st = u.rTg; // (FEEL2g: R, a perfect mounted shot reaches further)
   if (st && canShoot(u, st) && inRange(u, st, R)) return st;
   u.rTg = null;
@@ -72,6 +73,7 @@ export function rangedShot(u) {
   if (!u || u.dead || u.cd > 0 || u.stun > 0 || u.carrying || u.tvolley || u.pierce) return false; // (C4: not while a special shoots)
   const P = rangedOf(u); if (!P) return false;
   const tg = rangedTarget(u); if (!tg) return false;
+  if (u.human && !u.mounted && !tg.bld && !u.holdTg) u.holdTg = tg; // (LOCK1: her mark is kept while Attack stays held; a tap's is let go next step)
   u.face = Math.atan2(tg.x - u.x, tg.z - u.z);
   u.rN = ((u.rN | 0) + 1) % 3; const third = u.rN === 0;
   const boost = !!u.boostShot; u.boostShot = false; // (FEEL5: her first arrow after an Evade: double, a streak in her colour)
@@ -93,7 +95,8 @@ export function rangedTick(u) {
 export function rangedHold(p, held, dt) {
   p.heavyCharge = 0; p.bracing = false; p.javDraw = 0; p.rideReady = false;
   p.ahT = held ? (p.ahT || 0) + dt : 0;
-  if (G.role === 'client') { if (p.mounted) p.drawT = held ? (p.drawT || 0) + dt : 0; rangedPaceLocal(p, held); return; } // (a joined phone: the host shoots; here only her pace, and her draw for the aim)
+  if (!held || p.mounted) p.holdTg = null; // (LOCK1: let go: free to switch again)
+  if (G.role === 'client') { if (p.mounted) p.drawT = held ? (p.drawT || 0) + dt : 0; else if (held && !p.holdTg) { const t = rangedTarget(p); if (t && !t.bld) p.holdTg = t; } rangedPaceLocal(p, held); return; } // (LOCK1: her own phone marks the same pick for the ring) // (a joined phone: the host shoots; here only her pace, and her draw for the aim)
   if (mountedDraw(p, held, dt)) return; // (FEEL2g: on her mount she draws and lets go)
   if (!held || p.cd > 0 || p.stun > 0) return;
   rangedShot(p);

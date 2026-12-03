@@ -29,6 +29,7 @@ import { xpTick } from './levels.js';
 import { abilityTick } from './abilities.js';
 import { eagleStep } from './eagle.js';
 import { pounceStep, wolfRider, spinStep, huntStep } from './sigrun.js'; // (C5b-C5e)
+import { lungeStep } from './wolflunge.js'; // (LUNGE1)
 import { ramStep } from './ram.js';
 import { testudoStalls, testudoTick } from './testudo.js';
 import { hrolfTick } from './hrolf.js'; // (HROLF1)
@@ -360,6 +361,7 @@ export function update(dt, input) {
     if (u.ram && ramStep(u, dt)) continue; // (C3b: his rush moves him)
     if (u.eagle && eagleStep(u, dt)) continue;
     if (u.pounce && pounceStep(u, dt)) continue; // (C5c)
+    if (u.lunge && lungeStep(u, dt)) continue; // (LUNGE1)
     if (u.spin && spinStep(u, dt)) continue; // (C5d)
     if (u.hunt && huntStep(u, dt)) continue; // (C5e)
     if (u.testudo) continue; // (C3e: the block places its men) // (C3d: his leap moves him; a joined phone's is flown there, landed here)
