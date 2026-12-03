@@ -48,10 +48,11 @@ Last updated: 2026-12-04 (ULTFX1, POSE1/SKJ2 and HOLD1 shipped to main 4 Dec; th
 - NET2 4 Dec: checked on two phones: the new bodies and Testudo's walk show on a joined phone (no change needed).
 - FX1c shipped 4 Dec: Thunder Drop cracks, Ram/Riposte held beats, Hunted head mark + red edges, pierce thunks, Round's +.
 - FX1d shipped 4 Dec: perfect ride-by flash, parry flash, gate splinters, CAPTURED! column, SLAIN! gold edges.
+- HROLF2 shipped 4 Dec: Hrolf two-handed sweeps, belly shove, rammers grip the beam, Gristle bounds on Thunder Drop.
 
 ## Next (Arjun, 3 Dec): the effects pass and riders, one at a time, each waits for his go
   
-HROLF2 his own clips (O). CAM3 (nexus fade) parked until it's an issue.
+All six done 4 Dec. CAM3 (nexus fade) parked until it's an issue. Later: real two-handed axe clips for Hrolf (Blender).
 
 ## Shipped 3 Dec
 - MOVES1 (card, 3 Dec): a Moves tab on the champion card (Stats · Moves · Army · Lore): six rows per champion with the

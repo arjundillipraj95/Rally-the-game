@@ -5,7 +5,15 @@ const ROAR = { Spine: [-.25, 0, 0], Spine2: [-.15, 0, 0], Head: [-.4, 0, 0], Rig
 const CHUG = { Spine: [-.35, 0, 0], Spine2: [-.25, 0, 0], Head: [-.6, 0, 0], RightArm: [-2.2, 0, .9], RightForeArm: [-1.1, 0, 0], LeftArm: [0, 0, .5] };
 const LIFT = { Spine: [-.05, 0, 0], RightArm: [-1.5, 0, -.2], RightForeArm: [-1.4, 0, 0] };
 const BRACE = { LeftUpLeg: [0, 0, .28], RightUpLeg: [0, 0, -.28], Spine: [-.12, 0, 0] };
+const CARRY = { RightArm: [-.85, 0, .35], RightForeArm: [-.9, 0, 0], LeftArm: [-.85, 0, -.35], LeftForeArm: [-.9, 0, 0], Spine: [.1, 0, 0] };
+const TWO = { LeftArm: [-.7, 0, -.7], LeftForeArm: [-.6, 0, 0], Spine: [.08, 0, 0] };
 export const POSES = {
+  // (HROLF2) the rammers: both arms forward and in, gripping the ram's beam at the waist (held while they live)
+  carry: { keys: [[0, CARRY], [1, CARRY]] },
+  // (HROLF2) Hrolf's sweeps: his off hand comes onto the axe's haft, a two-handed swing over the clip's
+  twoHand: { keys: [[0, {}], [.08, TWO], [.4, TWO], [.55, {}]] },
+  // (HROLF2) the belly shove: rocked back, then the belly driven forward
+  bellyShove: { keys: [[0, {}], [.12, { Spine: [-.35, 0, 0], Spine2: [-.2, 0, 0], RightArm: [0, 0, -.6], LeftArm: [0, 0, .6] }], [.3, { Spine: [.2, 0, 0], Spine2: [.1, 0, 0], Hips: [-.25, 0, 0], RightArm: [.3, 0, -.9], LeftArm: [.3, 0, .9] }], [.6, {}]] },
   // a roar: chest out, head back, both arms flung wide (Berserkergang; Sigrun after the Hunt's kill)
   roar: { keys: [[0, {}], [.18, ROAR], [1, ROAR], [1.3, {}]] },
   // Last Round's wind-up (.75 s): the horn up to his lips, then tipped back and chugged; prop: the horn in his fist

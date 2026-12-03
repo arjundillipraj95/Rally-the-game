@@ -6,6 +6,7 @@
 // SPLIT2: loading and making a figure are in heroload.js, horses in herohorse.js, distant figures in herofar.js.
 import * as THREE from 'three';
 import { poseFx } from './rig/posefx.js'; // (POSE1)
+import { champOf } from '../champions/index.js';
 import { POSES as BODY } from '../config/poses.js';
 import { ANIM, EXEC, FEEL, RAMMERS } from '../config.js';
 import { G } from '../core/state.js';
@@ -223,6 +224,7 @@ function clipHero(u, a, h, dt, sp, blocking, hurt, P, rate, tag) {
   if (code) { if (!h.coded) h.cur = null; h.cur = settle(h.cur, P, 1 - Math.exp(-rate * Math.min(dt, .1))); } // (a code pose is eased toward as before; the blend from the clips eases it in)
   h.coded = code;
   tick(R, dt, { P: code ? h.cur : h.U ? P : null, code, ride: !!h.U, reel: a });
+  hrolfPose(u, h); // (HROLF2)
   poseFx(R, u, G.T, R.root); // (POSE1: a move's own pose, over the clips)
   if (!code) bashBody(R, h, T); // (FEEL1: the bash driven with his body)
   if (h.sky) { h.skyK = Math.min(1, (h.skyK || 0) + dt * 3); } else if (h.skyK) h.skyK = Math.max(0, h.skyK - dt * 3);
@@ -232,6 +234,14 @@ function clipHero(u, a, h, dt, sp, blocking, hurt, P, rate, tag) {
 
 // pose and place one captain. a: the old renderer's state for him (lift, sink, yaw, stumble).
 // Returns false when this one is left to the old renderer (models not loaded, mounted, dead).
+// (HROLF2) the rammers' grip on their beam; Hrolf's sweeps two-handed and his belly shove (his third blow)
+function hrolfPose(u, h) {
+  if (u.kind === 'ram') { if (!u.posefx) u.posefx = { name: 'carry', t: G.T, until: 1e9 }; return; }
+  if (!u.leader || h.U || !(u.swing > 0) || u.posefx || !HROLF2.has(champOf(u.ti).id)) return;
+  const k = u.lastSwingT ?? G.T; if (h.hrSw === k) return; h.hrSw = k;
+  u.posefx = { name: u.combo === 2 ? 'bellyShove' : 'twoHand', t: G.T };
+}
+const HROLF2 = new Set(['hrolf']);
 export function drawHero(u, a, dt) {
   // while the new models load, the old captain stays hidden (no flash of the old one)
   if (on && !SRC) return !u.dead && (u.kind === 'captain' || u.kind === 'foot' || u.kind === 'arch' || u.kind === 'sword' || u.kind === 'cav' || u.kind === 'ram');
@@ -261,6 +271,7 @@ export function drawHero(u, a, dt) {
   const fl = Math.max(0, Math.min(1, a.flash || 0)); if (R.mesh.material.emissive && fl !== h.fl) { h.fl = fl; R.mesh.material.emissive.setScalar(fl * FEEL.light.flash[0]); } // (FEEL1: toned down, Arjun 26 Nov)
   top.position.set(u.x, (u.y || 0) + (a.lift || 0) - (a.sink || 0) + (h.U ? 0 : .998 * h.sc), u.z);
   top.rotation.set(0, (R.clip ? strikeYaw(u, h, G.T) : u.face) + (a.yaw || 0) + turn, 0); // (F26: a spear strike turns him so the clip's strike lands along his facing)
+  if (h.U && u.eagle) { const y = u.y || 0, vy = (y - (h.py ?? y)) / Math.max(dt, 1e-3); h.py = y; top.rotation.order = 'YXZ'; top.rotation.x = Math.max(-.45, Math.min(.45, -vy * .05)); } else h.py = null; // (HROLF2: Gristle bounds: nose up on the rise, down onto the landing)
   if (u.ram && !h.U && R.clip) { top.rotation.order = 'YXZ'; h.lean = (h.lean || 0) + ((ANIM.acts.ram.lean || 0) - (h.lean || 0)) * Math.min(1, dt * 18); top.rotation.x = h.lean; } else h.lean = 0; // (RAM2: leaning into the charge)
   if (roll) { R.root.rotateZ(roll); R.root.position.y -= .25 * Math.sin(Math.abs(roll) / 2) * h.sc; } // (the side roll: a full turn about his forward axis, tucked low)
   if (R.cape) { const k = R.cape.userData, want = k.base + Math.min(.55, sp * .07) + Math.sin(FRAME * .09 + u.id) * .03 * mv; k.a = k.a === undefined ? want : k.a + (want - k.a) * Math.min(1, dt * 6); R.cape.rotation.x = k.a; } // (C4: lifts behind him as he runs, eased)
