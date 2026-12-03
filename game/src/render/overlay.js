@@ -53,6 +53,7 @@ import { drawRage } from './ragefx.js'; // (RAGE1)
 import { drawHrolf } from './hrolffx.js'; // (HROLF1)
 import { drawUlt } from './ultfx.js'; // (ULTFX1)
 import { drawArmy } from './armyfx.js'; // (FX1b)
+import { drawSpecial } from './specialfx.js'; // (FX1c)
 import { raging } from '../core/sim/rage.js'; // (READ1: the bar's status icons)
 import { drawScutum } from './scutumfx.js';
 import { drawTestudo } from './testudofx.js';
@@ -185,7 +186,7 @@ export function drawOverlay(opts) {
     drawWindups(); drawDuelSide(); drawDuels(); drawBeat(); drawStars(); drawFinish(); drawStreak();
     drawBubbles();
     if (G.flag) drawFlagPointer();
-    if (G.mode === 'ctrl') drawControlLabels(); drawHoldLabels(); drawGateBars(); drawSilenced(ctx, proj); drawHuntMarks(ctx, proj); drawTurretRange(ctx, proj); drawEagle(ctx, proj); drawUlt(); drawArmy(); drawRam(ctx, proj); drawDevi(); drawSigrun(); drawHunted(); drawRage(); drawHrolf(); drawScutum(ctx, proj); drawTestudo(ctx, proj); drawCaptureCircles(ctx, proj); drawCastleAlerts(ctx, proj); drawNexus(ctx, proj); // (CASTLE3, CASTLE4, CASTLE5, CASTLE8)
+    if (G.mode === 'ctrl') drawControlLabels(); drawHoldLabels(); drawGateBars(); drawSilenced(ctx, proj); drawHuntMarks(ctx, proj); drawTurretRange(ctx, proj); drawEagle(ctx, proj); drawUlt(); drawArmy(); drawSpecial(); drawRam(ctx, proj); drawDevi(); drawSigrun(); drawHunted(); drawRage(); drawHrolf(); drawScutum(ctx, proj); drawTestudo(ctx, proj); drawCaptureCircles(ctx, proj); drawCastleAlerts(ctx, proj); drawNexus(ctx, proj); // (CASTLE3, CASTLE4, CASTLE5, CASTLE8)
     if (G.mode === 'dm' && G.bounty === G.myTi && player && !player.dead && (performance.now() / 500 % 1) < .7) {
       ctx.font = 'italic 18px Bangers, Impact, sans-serif'; ctx.fillStyle = '#ffcf3a'; ctx.fillText('BOUNTY ON YOU', W / 2, 118);
     }

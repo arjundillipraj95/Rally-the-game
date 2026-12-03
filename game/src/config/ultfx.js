@@ -14,3 +14,6 @@ export const ULTFX = {
 // `hearR` m (quiet up to `hush` s); a glow under up to `maxMarks` of its men; Arrow storm's sky darkens to `sky`;
 // Svinfylking's form-up and Testudo's drum beats shake (`rumble`, `drum`) within `rumbleR` m
 export const ARMYFX = { wide: 1, hearR: 40, hush: 5, maxMarks: 24, sky: .45, rumble: .12, drum: .1, rumbleR: 18 };
+// FX1c (Arjun 3 Dec) the specials' touches: Thunder Drop's `cracks` lines last `crackT` s, its shake; the beats held
+// when a Ram or Riposte lands on you or by you; the Hunted mark's height over the head
+export const SPECFX = { cracks: 7, crackT: 3, thudShake: .6, ramStop: .07, ripStop: .09, headY: 3.4 };
