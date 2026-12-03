@@ -33,13 +33,13 @@ export function drawRage() {
   for (const u of G.units) {
     let m = glows.get(u.id);
     if (!raging(u) || !u.leader) { if (m) { drop(m); glows.delete(u.id); } continue; }
-    if (!m) { m = decal(glowTex, 3.4, 3.4, { add: true, from: .5, opacity: .8, color: amber(u) ? 0xffa020 : 0xff3a10 }); glows.set(u.id, m); }
+    if (!m) { const R = amber(u) ? 4.6 : 3.4; m = decal(glowTex, R, R, { add: true, from: .5, opacity: .8, color: amber(u) ? 0xffa020 : 0xff3a10 }); glows.set(u.id, m); }
     const k = 1 + .08 * Math.sin(t * 12); m.scale.set(u.mounted ? k * 1.4 : k, 1, u.mounted ? k * 1.4 : k); m.material.opacity = .55 + .25 * Math.sin(t * 12);
     place(m, u.x, u.z, 0, .1);
     if (Math.random() < .25) spark(u.x + (Math.random() - .5), (u.y || 0) + (u.mounted ? 2 : 1) + Math.random(), u.z + (Math.random() - .5), Math.random() < .5 ? '#ff7a2a' : '#ffb04a', 1);
   }
   for (const [id, m] of glows) if (!G.units.some(u => u.id === id)) { drop(m); glows.delete(id); }
-  const me = G.player, on = raging(me) && G.state === 'play';
+  const me = G.player, on = raging(me) && !amber(me) && G.state === 'play'; // (ULTFX1: Last Round's amber glows on Hrolf, never on your screen)
   if (!on && !red) return; layers();
   if (!on) { red.style.opacity = grey.style.opacity = '0'; return; }
   { const A = amber(me) ? 'a' : 'r'; if (red.dataset.c !== A) { red.dataset.c = A; red.style.background = A === 'a' ? 'radial-gradient(ellipse at center,rgba(140,80,0,0) 42%,rgba(190,110,10,.32) 70%,rgba(150,85,0,.7) 100%)' : 'radial-gradient(ellipse at center,rgba(120,0,0,0) 42%,rgba(150,10,0,.35) 70%,rgba(110,0,0,.75) 100%)'; } }

@@ -33,10 +33,10 @@ export function raisedFront(b, x, z) {
   return false;
 }
 // a straight visual arrow (no harm of its own: the shot's harm is resolved here, on its line)
-function streak(u, ax, az, len, spread = 0) {
+function streak(u, ax, az, len, spread = 0, ult = false) {
   if (spread) { const a = Math.atan2(ax, az) + rnd(-spread, spread); ax = Math.sin(a); az = Math.cos(a); } // (ARCH2: a fan, to the eye only: the harm is on the line)
   const x1 = u.x + ax * len, z1 = u.z + az * len, y0 = (u.y || 0) + (u.mounted ? 2.4 : 1.6);
-  G.arrows.push(makeArrow({ id: ++G.arrowN, x0: u.x, y0, z0: u.z, x1, z1, y1: groundY(x1, z1) + 1.2, dur: len / 60, peak: .2, ti: u.ti, t: 0, shooter: u, vis: true, champ: true }));
+  G.arrows.push(makeArrow({ id: ++G.arrowN, x0: u.x, y0, z0: u.z, x1, z1, y1: groundY(x1, z1) + 1.2, dur: len / 60, peak: .2, ti: u.ti, t: 0, shooter: u, vis: true, champ: true, ult }));
 }
 // the enemies along a line from u, nearest first: [o, distance along]
 function along(u, ax, az, len, w) {
@@ -127,7 +127,7 @@ function volleyStep(u, dt) {
   if (m) { const want = Math.atan2(m.x - u.x, m.z - u.z), df = Math.atan2(Math.sin(want - u.face), Math.cos(want - u.face)); u.face += Math.sign(df) * Math.min(Math.abs(df), d.turn * dt); }
   while (G.T >= V.next && V.n < d.n) {
     V.n++; V.next += d.dur / d.n;
-    const ax = Math.sin(u.face), az = Math.cos(u.face); streak(u, ax, az, d.len, .1); u.swing = .2; u.swingKind = 8; u.lastSwingT = G.T;
+    const ax = Math.sin(u.face), az = Math.cos(u.face); streak(u, ax, az, d.len, .1, true); u.swing = .2; u.swingKind = 8; u.lastSwingT = G.T;
     if (V.n % 3 === 1) sound('bow', u.x, u.z);
     const first = along(u, ax, az, d.len, d.w)[0];
     if (!first) continue;

@@ -3,7 +3,7 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-03 (MOVES1 shipped; HOLD1 built on launch26, waiting for ship).
+Last updated: 2026-12-03 (ULTFX1 built on launch26, waiting for ship; HOLD1 too).
 
 ## Live on main (26 Nov)
 - The relaunch: new mountain (MAP), castles (CASTLE1-10, ORD1), champions Titus (C3), Devi (C4), Sigrun (C5), Stage 1
@@ -73,6 +73,16 @@ Last updated: 2026-12-03 (MOVES1 shipped; HOLD1 built on launch26, waiting for s
   on), axes edge out (Sigrun, Hrolf, their men), Moves rows say what Hold does. `core/sim/wolflunge.js`. r_HOLD1,
   r_MOVES1, r_ICONS, r_FEEL5, r_STRUCT, crown2sim/online off+on pass (r_HUNT1 3 / r_RAGE1 1 fail as before).
 
+- ULTFX1 (card, 3 Dec, FX1a): every champion ult winds up 0.5 s first (planted, no stun or shove, the recharge from
+  the press, given back on a death or a lost target), a banner with the champion's art (small for enemies who see
+  him), the caster's camera in then wide; Eagle's circle red for enemies, Tiger's volley roar / red line / thicker
+  arrows / over-the-shoulder, the Hunt's red line and kill freeze, Last Round gulp and belch, no screen tint.
+  `render/ultfx.js`, `config/ultfx.js`, `ui/ultsfx.js`. r_ULTFX1 pass.
+
+## Next (Arjun, 3 Dec): the effects pass and riders, one at a time, each waits for his go
+FX1b army ults (S) · RIDER1 riders and the pull-down (O) · FX1c specials (S) · FX1d skill and big moments (S) ·
+HROLF2 his own clips (O). CAM3 (nexus fade) parked until it's an issue.
+
 ## Shipped 3 Dec
 - MOVES1 (card, 3 Dec): a Moves tab on the champion card (Stats · Moves · Army · Lore): six rows per champion with the
   button icon, level, one line, level-1 damage / recharge / reach, aim; tap opens the mounted version and a note. Words
@@ -88,11 +98,6 @@ Last updated: 2026-12-03 (MOVES1 shipped; HOLD1 built on launch26, waiting for s
 - Hold-to-aim for mounted specials (discussed, not built).
 - Battles on servers (P0.10 report first; Durable Objects free tier, paid $5/month).
 - Numbers pass (HP, damage, gold): designer. Skins and shop: after the game. Budget $50, nothing spent.
-
-## Next (Arjun's order, 26 Nov)
-1. Readability: READ1 shipped 28 Nov. Arjun to check on his phone.
-2. P0.7b version check: shipped 28 Nov.
-3. Fight-feel review: Devi, then Sigrun, then the soldiers.
 
 ## Build queue (open)
 | Ticket | What | Model |

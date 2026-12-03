@@ -20,7 +20,8 @@ bus.on('fxmsg', e => { if (e && e.u) setFc(e.u); // (BAL1)
   if (e.k === 'fxeagle') {
     const [x, z, late] = at(e.q), d = leapOf(e.u.ti); if (!d || !Number.isFinite(x)) return; const t0 = G.T - (late ? d.crouch : 0); // (FEEL2c: a lock-on's circle comes as he leaves the ground)
     clear(e.u.id);
-    const ring = decal(ringTex, d.r * 2, d.r * 2, { color: FC }), inner = decal(ringTex, d.r * 2, d.r * 2, { opacity: .8, color: FC }), bird = decal(eagleTex, 4.4, 2.75, { add: false, opacity: 0, color: 0x000000 });
+    const rc = d.slot !== 'special' && G.player && isEnemy(e.u, G.player) ? 0xff3a2a : FC; // (ULTFX1: Eagle's fall's circle red for his enemies)
+    const ring = decal(ringTex, d.r * 2, d.r * 2, { color: rc }), inner = decal(ringTex, d.r * 2, d.r * 2, { opacity: .8, color: rc }), bird = decal(eagleTex, 4.4, 2.75, { add: false, opacity: 0, color: 0x000000 });
     place(ring, x, z); place(inner, x, z, 0, .14); bird.visible = false;
     live.set(e.u.id, { u: e.u, x, z, t0, d, ring, inner, bird });
     if (e.fromNet && !late) e.u.act = { name: 'eagle', t: G.T }; // (the host's rules set it there; a lock-on's leap began a crouch ago, its act already sent)

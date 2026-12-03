@@ -48,6 +48,7 @@ export function go(u, gx, gz, spd, dt, stopAt = .3) {
 // ---------- physics ----------
 export function integrate(u, dt, pz) {
   const ox = u.x, oz = u.z;
+  if (u.uwind) u.vx = u.vz = 0; // (ULTFX1: planted in his ult's wind-up: nothing shoves him)
   u.x += u.vx * dt; u.z += u.vz * dt;
   for (const o of nearObstacles(u.x, u.z)) {
     if (o.gate && !gateShut(o)) continue;

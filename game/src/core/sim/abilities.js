@@ -11,6 +11,8 @@ import * as B from '../../champions/blocks.js';
 import { dismount, rallyCry } from './army.js';
 import { say } from './util.js';
 import { dropScutum } from './scutum.js';
+import { ULTFX } from '../../config/ultfx.js';
+import { fx } from './util.js';
 
 export const SLOTS = ['sp1', 'sp2', 'ult', 'armyUlt'];
 export const slotDef = (ti, slot) => champOf(ti)[slot] || null;
@@ -23,7 +25,7 @@ export function blocked(ti, slot) {
   if (!d) return 'none'; if (!unlocked(ti, slot)) return 'level'; { const v = u || (ti === G.myTi ? G.player : null); if (d.toggle && v && v.scutum && !v.dead) return ''; } if (slot !== 'armyUlt' && cdLeft(ti, slot) > 0) return 'cd'; // (C3c: tap again drops it)
   if (!u || u.dead) return 'down';
   if (d.need && !d.need(u, B)) return 'target'; // (C5e: a move that needs someone to use it on: dark without)
-  if (u.eagle || u.pounce || u.spin || u.hunt || u.ram || u.stun > 0 || u.carrying || u.duelId || u.execT > 0 || u.execV || u.flood || (u.mounted && d.needFoot)) return 'busy';
+  if (u.uwind || u.eagle || u.pounce || u.spin || u.hunt || u.ram || u.stun > 0 || u.carrying || u.duelId || u.execT > 0 || u.execV || u.flood || (u.mounted && d.needFoot)) return 'busy';
   return '';
 }
 // fire a slot (host and solo): aim is { x, z } on the ground, or none (his facing / the nearest foe in range)
@@ -35,7 +37,7 @@ export function useAbility(ti, slot, aim) {
   if (u.mounted && !d.mounted) dismount(u, false);
   const at = aim && Number.isFinite(aim.x) ? aim : B.aimOf(u, d);
   u.face = Math.atan2(at.x - u.x, at.z - u.z);
-  d.run(u, at, B);
+  if (slot === 'ult') startWind(u, d, at); else d.run(u, at, B); // (ULTFX1: a champion ult winds up first)
   if (slot !== 'armyUlt') cds(ti)[slot] = (d.cd || 0) + (d.toggle ? d.up || 0 : 0); // (C3c: a raised shield's recharge counts from when it drops)
   u.atkT = G.T; // (MAP5: seen once he strikes)
   say('ability', ti, SLOTS.indexOf(slot)); // (every phone: its sound and name)
@@ -45,7 +47,29 @@ export function useAbility(ti, slot, aim) {
 export function useArmyUlt(ti, at) { return !!slotDef(ti, 'armyUlt') && unlocked(ti, 'armyUlt') && useAbility(ti, 'armyUlt', at); }
 export function abilityTick(dt) {
   if (G.role === 'client') return;
-  G.teams.forEach((s, ti) => { if (!s.active || !s.cds) return; for (const k of SLOTS) if (s.cds[k] > 0) s.cds[k] -= dt; });
+  G.teams.forEach((s, ti) => { if (!s.active || !s.cds) return; for (const k of SLOTS) if (s.cds[k] > 0) s.cds[k] -= dt; windTick(s.leader); });
+}
+// ---------- (ULTFX1, Arjun 3 Dec) the ult's wind-up ----------
+// He is planted for `wind` s (his page's, else ULTFX.wind): nothing stuns or shoves him, he still takes damage. A
+// move that needs a target (The Hunt) takes it now, so its mark shows through the wind-up. The recharge runs from the
+// press; dying in it, or the target gone when it fires, gives it back. Every phone sees it from 'fxult' / 'fxultoff'.
+function startWind(u, d, at) {
+  const w = d.wind ?? ULTFX.wind, tg = d.need && B.huntTarget ? B.huntTarget(u, d, at) : at.u || null;
+  u.uwind = { d, at: tg && d.need ? { x: tg.x, z: tg.z, u: tg } : at, tg, until: G.T + w };
+  u.vx = u.vz = 0; u.swing = 0; u.pending = null; u.blocking = false;
+  fx('fxmsg', { k: 'fxult', u, a: tg, q: `${w},${at.x.toFixed(1)},${at.z.toFixed(1)}` });
+}
+function windTick(u) {
+  const W = u && u.uwind; if (!W) return;
+  const off = why => { u.uwind = null; cds(u.ti).ult = 0; fx('fxmsg', { k: 'fxultoff', u, q: why }); };
+  if (u.dead) { off('down'); return; }
+  u.stun = 0; u.vx = u.vz = 0; u.launch = false;
+  if (W.tg) u.face = Math.atan2(W.tg.x - u.x, W.tg.z - u.z);
+  if (G.T < W.until) return;
+  u.uwind = null;
+  if (W.d.need && !W.d.need(u, B)) { off('gone'); return; }
+  const at = W.tg && W.d.need ? { x: W.tg.x, z: W.tg.z, u: W.tg } : W.at;
+  if (W.d.run(u, at, B) === false) off('gone');
 }
 // a computer champion: each slot that is ready, when its page says this is the moment (def.ai), else when an enemy
 // champion is within its range, or three enemies

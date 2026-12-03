@@ -4,6 +4,7 @@
 // if a fire arrow); in the ground, a little dust. Every phone: the flags ride with the arrows (netgame field 11).
 import { fcOf } from './fxkit.js';
 import * as THREE from 'three';
+import { ULTFX } from '../config/ultfx.js';
 import { G, bus } from '../core/state.js';
 import { groundY } from '../core/world.js';
 import { scene, camera } from './scene.js';
@@ -67,7 +68,7 @@ export function drawArrows() {
     if (dx || dy || dz) { o3.lookAt(a.x + dx + 1e-4, a.y + dy, a.z + dz); a.q = (a.q || new THREE.Quaternion()).copy(o3.quaternion); } else if (a.q) o3.quaternion.copy(a.q);
     o3.updateMatrix(); shaft.setMatrixAt(n, o3.matrix); head.setMatrixAt(n, o3.matrix); fletch.setMatrixAt(n, o3.matrix);
     shaft.setColorAt(n, col.setHex(kind === 'champ' ? SHAFT.plain : SHAFT[kind])); if (kind === 'champ') col.set(fcOf(a)); else col.setHex(FLETCH[kind]); fletch.setColorAt(n, col);
-    const [c, len] = LOOK[kind], k = a.stuck ? 0 : 1, w = (a.champ ? 1.3 : 1) * big;
+    const [c, len0] = LOOK[kind], k = a.stuck ? 0 : 1, w = (a.ult ? ULTFX.volley.arrowW : a.champ ? 1.3 : 1) * big, len = a.ult ? len0 * ULTFX.volley.arrowLen : len0; // (ULTFX1: Tiger's volley's arrows thicker and longer)
     o3.translateZ(-.42 * big); o3.scale.set(w * k, w * k, len * k); o3.updateMatrix(); streak.setMatrixAt(n, o3.matrix); if (kind === 'champ') col.set(fcOf(a)); else col.setHex(c); streak.setColorAt(n, col); // (BAL1: a champion's arrow in her army's colour) o3.position.set(a.x, a.y, a.z);
     const fl = a.fire && !a.stuck ? big : 0, flick = 1 + .3 * Math.sin(G.T * 37 + a.id * 3) + .15 * Math.sin(G.T * 61 + a.id);
     o3.scale.set(fl * (1.1 - .1 * flick), fl * (1.1 - .1 * flick), fl * flick); o3.updateMatrix(); flame.setMatrixAt(n, o3.matrix); core.setMatrixAt(n, o3.matrix); flame.setColorAt(n, col.setHex(Math.sin(G.T * 23 + a.id) > 0 ? 0xff8a1a : 0xffb02e));

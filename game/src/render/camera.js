@@ -29,6 +29,7 @@ export function setCamMode(high) { camMode.fixed = !!high; fovMode.high = camMod
 export function setCamAngle(a) { if (!CAMVIEW.presets[a]) return; camMode.angle = +a; camMode.preset = CAMVIEW.presets[a]; try { localStorage.setItem('rally-cam', String(a)); } catch (e) {} }
 // looking somewhere else (ui/camlook.js): on: the camera's on {x, z} instead of on its target
 export const camLook = { on: false, x: 0, z: 0 };
+export const ultCam = { want: null }; // (ULTFX1: render/ultfx.js sets [zoom, lift, rate] while your ult's push-in or pull-out runs)
 // the faction's own view: from its nexus (base) toward the summit, so the base is at the bottom of the screen
 let yawKey = null, yawV = 0;
 export function fixedYaw() {
@@ -88,10 +89,11 @@ function direct(tgt, dt) {
   if (exU && exU !== dir.ex) { dir.side = Math.sin(cam.yaw + dir.orbit - exU.face) >= 0 ? 1 : -1; dir.zoom -= EXEC.push; } // (F7f: a very short extra push-in as it begins)
   dir.ex = exU || null;
   if (ex) { dir.want = camMode.fixed ? 1 : .68; dir.wantLift = -.9; dir.t = .4; }
+  const U = !ex && !tgt.dead && ultCam.want; if (U) { dir.want = U[0]; dir.wantLift = U[1]; dir.t = Math.min(dir.t, .05); } // (ULTFX1)
   dir.cin += ((ex ? 1 : 0) - dir.cin) * Math.min(1, dt * (ex ? 4 : 2)); // (CAM1: the close moment's swing down to the low camera, and back up)
   const wantOrbit = exU ? angTo(cam.yaw, exU.face + dir.side * 1.25) : 0;
   dir.orbit += (wantOrbit - dir.orbit) * Math.min(1, dt * (exU ? 3.5 : 1.6));
-  const k = Math.min(1, dt * (ex ? 4 : dir.want < dir.zoom ? 1.4 : .7)); // (eases out slowly, comes back in a little quicker)
+  const k = Math.min(1, dt * (U ? U[2] : ex ? 4 : dir.want < dir.zoom ? 1.4 : .7)); // (eases out slowly, comes back in a little quicker)
   dir.zoom += (dir.want - dir.zoom) * k; dir.lift += (dir.wantLift - dir.lift) * k;
 }
 export function followCamera(dt) {

@@ -57,6 +57,7 @@ export { faceTo, go, integrate, moveToward } from './move.js'; // (for earlier f
 // You keep moving and steering while swinging; in the air you keep your momentum with light control.
 export function driveCaptain(p, input, dt) {
   if (p.execT > 0 || p.execA || p.execV) { p.blocking = false; return; } // (an execution: the moment holds still)
+  if (p.uwind || p.uwindMs > performance.now()) { p.vx = p.vz = 0; p.blocking = false; return; } // (ULTFX1: planted in his ult's wind-up; a joined phone holds him from 'fxult')
   if (p.tvolley) { // (C4: planted for Tiger's volley; the stick turns her, at the volley's rate)
     const V = p.tvolley; if (input.mag > .5) { V.aim = null; // (a clear push of the stick takes over from her mark)
       const want = Math.atan2(input.wx, input.wz), df = Math.atan2(Math.sin(want - p.face), Math.cos(want - p.face)); p.face += Math.sign(df) * Math.min(Math.abs(df), V.d.turn * dt); }
