@@ -3,7 +3,7 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-04 (ULTFX1, POSE1/SKJ2 and HOLD1 shipped to main 4 Dec; the Pages deploy of HOLD1 had failed and went out with this one).
+Last updated: 2026-12-04 (all six effects/rider items and SEC1 shipped to main 4 Dec).
 
 ## Live on main (26 Nov)
 - The relaunch: new mountain (MAP), castles (CASTLE1-10, ORD1), champions Titus (C3), Devi (C4), Sigrun (C5), Stage 1
@@ -49,6 +49,7 @@ Last updated: 2026-12-04 (ULTFX1, POSE1/SKJ2 and HOLD1 shipped to main 4 Dec; th
 - FX1c shipped 4 Dec: Thunder Drop cracks, Ram/Riposte held beats, Hunted head mark + red edges, pierce thunks, Round's +.
 - FX1d shipped 4 Dec: perfect ride-by flash, parry flash, gate splinters, CAPTURED! column, SLAIN! gold edges.
 - HROLF2 shipped 4 Dec: Hrolf two-handed sweeps, belly shove, rammers grip the beam, Gristle bounds on Thunder Drop.
+- SEC1 shipped 4 Dec: dependency alerts cleared (npm audit 0 in game/, online/, peersrv); vite 6, wrangler 4, unused aedes and websocket-stream removed. After any npm install, relink playwright (see docs/tickets/SEC1.md). Run store tests one at a time.
 
 ## Next (Arjun, 3 Dec): the effects pass and riders, one at a time, each waits for his go
   
@@ -94,6 +95,7 @@ All six done 4 Dec. CAM3 (nexus fade) parked until it's an issue. Later: real tw
 - Branches never shipped and likely stale: t/CL2 (only the Crown in menus), t/F25, t/F26 (spear reach/facing).
 
 ## Known test issues
+- Timing flakes seen 4 Dec (pass alone, different check each run): r_ULTFX1 devi, r_RIDER1 slow-rider grab, r_POSE1 Skjaldborg stagger/break count.
 - Flaky before FEEL: r_C3k, r_C4. Out of date: r_F17, r_F26, r_F7 (b-d, f fail before FEEL3). Also flaky: r_CASTLE2 (needs an enemy army with spearmen; random champions), r_C5-join, r_F8 (e), r_F22, r_F24.
 - After editing src, restart vite (`pkill -f "vite --port 8766"`; `store/t.sh` does it) or tests import a second copy
   of modules and read empty. servers.sh can hang: start vite directly.
