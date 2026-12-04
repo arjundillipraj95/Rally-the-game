@@ -42,7 +42,7 @@ let bRing = null;
 function btnTick(T) {
   if (typeof document === 'undefined') return;
   const btn = document.getElementById('atk'); if (!btn) return;
-  if (!bRing) { bRing = document.createElement('div'); bRing.style.cssText = 'position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none;border:3px solid #fff;transform:translate(-50%,-50%);transition:border-color .08s'; btn.style.position = btn.style.position || 'relative'; btn.appendChild(bRing); }
+  if (!bRing) { bRing = document.createElement('div'); bRing.style.cssText = 'position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none;border:3px solid #fff;transform:translate(-50%,-50%);transition:border-color .08s'; btn.appendChild(bRing); }
   const p = G.player, tk = p && p.mounted && !p.dead && G.state === 'play' ? tackleTarget(p) : null;
   if (tk) { bRing.style.display = 'block'; bRing.style.width = bRing.style.height = '118%'; bRing.style.borderColor = '#ffc53a'; bRing.style.boxShadow = '0 0 12px #ffc53a'; return; }
   if (!T || T.t < -PULL.good) { bRing.style.display = 'none'; return; }
