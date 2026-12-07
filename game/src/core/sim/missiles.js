@@ -50,6 +50,7 @@ export function makeArrow(a) { a.x = a.x0; a.y = a.y0; a.z = a.z0; a.px = a.x0; 
 export function arrowHit(a, b) {
   if (a.show || a.local) return; // (FEEL5: an Arrow storm's arrows are for the eye; the storm hits everyone inside itself)
   if (b.execT > 0 || b.iframeT > 0) return;
+  if (a.x0 != null) { b.hitAng = Math.atan2(a.x0 - b.x, a.z0 - b.z); b.hitT = G.T; } // (FEEL8a: he reels away from where the arrow came from, not from the nearest enemy)
   const shooter = a.shooter;
   let dmg, loc = 'body';
   if (a.champ) { // (RANGE1: a champion's arrow: her blow, flat, no head roll)
