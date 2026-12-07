@@ -839,3 +839,9 @@ body.deadLow #deathFx .dVig{background:radial-gradient(ellipse at center,rgba(70
 .pvf.redial{border-color:rgba(240,168,58,.9);} .pvf.cut{border-color:rgba(224,53,43,.9);}
 body.bs #vDots{right:calc(max(12px, env(safe-area-inset-right,0px)) + 84px);top:50px;}
 @media (max-height:430px){ #vDots{right:calc(max(12px, env(safe-area-inset-right,0px)) + 146px);top:42px;width:30px;} body.bs #vDots{right:calc(max(12px, env(safe-area-inset-right,0px)) + 76px);top:43px;width:32px;} }
+/* (REJOIN1) the menu's Rejoin battle, above Play while a battle you dropped out of still runs */
+.go.rejoin{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 16px 8px;font-size:24px;line-height:1;background:linear-gradient(180deg,#e0352b,#a8231b);color:#fff;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 6px 18px rgba(0,0,0,.35);margin-bottom:6px;animation:rjpulse 1.6s ease-in-out infinite;}
+.go.rejoin[hidden]{display:none;}
+.go.rejoin small{font:800 11px var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:.85;}
+.go.rejoin:disabled{animation:none;opacity:.85;}
+@keyframes rjpulse{50%{box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 0 22px rgba(224,53,43,.8);}}

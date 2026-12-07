@@ -122,6 +122,7 @@ export function netHostSend() {
   if (NET.me === 'me') { const id = myPeer(NET.room); if (id) { const t = NET.seats.me; delete NET.seats.me; NET.me = id; if (t !== undefined) NET.seats[id] = t; } } // (a battle that began before this phone knew its own link name: put the name right, or joined phones can't tell the host is a player and show a computer captain's name for him)
   const pres = { role: 'host', ph: G.state === 'end' ? 'end' : 'play', seed: G.seed, mode: G.mode, map: G.map.id, diff: G.diff, time: G.time, tgt: G.target, al: G.ALLY.join(''), duo: duoStr(G.duo), seats: NET.seats, nick: session.myNick || 'Host', lk: (G.looks || []).map(lookCode).join(','), ch: champCode(), cr: Array.from({ length: ARMIES }, (_, i) => (G.crests && G.crests[i]) | 0).join(''), n: ++NET.snapN, s: encodeSnap(), m: NET.msgs };
   if (G.state === 'end' && G.endInfo) { pres.res = [G.endInfo.w, G.endInfo.why]; pres.kl = G.teams.map(t => t.kills | 0).join(','); pres.st = G.teams.map(t => [t.capK | 0, t.menK | 0, t.falls | 0, t.lost | 0, Math.round(t.earned || 0), t.spent | 0, t.dist | 0, t.gold | 0, t.recruits | 0, t.assists | 0, t.cover | 0, t.objA | 0].join(',')).join(';'); pres.hl = G.teams.map(t => t.hl ? Object.entries(t.hl).map(([k, v]) => k + ':' + v).join(',') : '').join(';'); }
+  if (NET.gone && NET.gone.size) pres.gn = [...NET.gone].join(','); // (REJOIN1: seats waiting for their player, so a new host keeps them)
   pres.ht = Math.round(performance.now()); // (P0.7: the host's clock, so phones can space snapshots as they were sent, not as they arrived)
   let json = JSON.stringify(pres);
   while (json.length > 3900) { // trim arrows first, then messages
@@ -146,6 +147,7 @@ export function netHostReadInputs() {
         G.teams[ti].human = false; const L = G.teams[ti].leader;
         if (L) { L.human = false; L.remote = false; applyChamp(L); }
         bus.emit('msg', { k: 'left', a: [ti] });
+        (NET.gone || (NET.gone = new Set())).add(ti); // (REJOIN1: their seat can be taken back while the battle runs)
       }
       delete NET.seats[peer];
       if (!Object.keys(NET.seats).some(k => NET.seats[k] !== G.myTi) && G.state === 'play') NET.orphanAt = performance.now(); // (F24: the last player gone)
@@ -155,21 +157,22 @@ export function netHostReadInputs() {
   // a matchmade Crown battle in its first minute: a friend who joined late takes over the computer army
   // the service gave them (it's played as theirs from the next moment). After a host handover, the
   // other players come back to their own armies the same way.
-  const HO = NET.handover, late = NET.match && G.mode === 'crown' && G.T < CROWN.lateJoin;
-  if (late || HO) for (const p of peers) {
+  const HO = NET.handover, late = NET.match && G.mode === 'crown' && G.T < CROWN.lateJoin, gone = NET.gone && NET.gone.size ? NET.gone : null;
+  if (late || HO || gone) for (const p of peers) {
     if (p.sameTab || NET.seats[p.peer] !== undefined) continue;
     const pr = p.presence || {}, ti = pr.want; if (!sameBuild(pr.bv) || typeof ti !== 'number' || ti < 0 || ti >= ARMIES || Object.values(NET.seats).includes(ti)) continue;
-    const s = G.teams[ti], back = HO && HO.tis.includes(ti) && pr.seed === G.seed; if (!s || !s.active || (s.human && !back) || (!late && !back)) continue;
-    NET.seats[p.peer] = ti; s.human = true;
+    const s = G.teams[ti], back = (HO && HO.tis.includes(ti) && pr.seed === G.seed) || !!(gone && gone.has(ti) && pr.rj && pr.seed === G.seed); if (!s || !s.active || (s.human && !back) || (!late && !back)) continue;
+    NET.seats[p.peer] = ti; s.human = true; if (gone) gone.delete(ti);
     const L = s.leader; if (L) { L.human = true; L.remote = true; applyChamp(L); }
     if (back) NET.inp[ti] = { sh: pr.sh | 0, atk: pr.atk | 0, chg: pr.chg | 0, ride: pr.ride | 0, vly: pr.vly | 0, par: pr.par | 0, ahN: pr.ahN | 0, bsh: pr.bsh | 0, evN: pr.evN | 0, dl: pr.dl | 0, rly: pr.rly | 0, hold: '', rec: (pr.rec || [0, 0, 0]).map(n => n | 0), up: UPGRADES.map((u, k) => (pr.up && pr.up[k]) | 0) }; // (their button counts carry on from where they were)
     else bus.emit('msg', { k: 'joined', a: [ti] });
+    if (back && pr.rj) bus.emit('msg', { k: 'back', a: [ti] }); // (REJOIN1)
     netHostSend(true);
   }
   if (HO && performance.now() > HO.until) { // whoever didn't make it back: the computer plays their army
     for (const ti of HO.tis) if (!Object.values(NET.seats).includes(ti) && G.teams[ti].human) {
       G.teams[ti].human = false; const L = G.teams[ti].leader; if (L) { L.human = false; L.remote = false; applyChamp(L); }
-      bus.emit('msg', { k: 'left', a: [ti] });
+      bus.emit('msg', { k: 'left', a: [ti] }); (NET.gone || (NET.gone = new Set())).add(ti); // (REJOIN1)
     }
     NET.handover = null;
   }
@@ -476,6 +479,7 @@ export function clientTick(dt) {
     if (G.c2 && G.state === 'play') holdingTick(dt); // (HEAL1: the castle heal's "+20"s; the host does the healing)
     const hp = hostP.presence || {};
     if (hp.seats && typeof hp.seats === 'object') { NET.lastSeats = hp.seats; seatHumans(hp.seats); }
+    C.gone = typeof hp.gn === 'string' && hp.gn ? hp.gn.split(',').map(Number) : []; // (REJOIN1)
     if (hp.ph === 'gone') { hooks.onAbort('The host ended the battle.'); return false; } // (the host chose to leave)
     if (hp.ph === 'lobby') { hooks.onLobby(); return false; }
     if (hp.seed === G.seed && (hp.ph === 'play' || hp.ph === 'end')) clientApply(hp);
@@ -626,7 +630,7 @@ async function handover() {
     const me = myPeer(room) || 'me', tis = left.slice(1).map(x => x[1]);
     if (gone != null) tis.push(gone); // (F24: the old host, if its phone comes back, rejoins as a player in its own army)
     session.NET = { role: 'host', room, name: code, base, gen, me, seats: { [me]: G.myTi }, msgs: [], msgN: C.lastMsgN + 50, snapN: C.lastN + 1000, inp: {}, match: NET.match,
-      handover: tis.length ? { tis, until: performance.now() + HANDOVER.rejoinMs } : null,
+      handover: tis.length ? { tis, until: performance.now() + HANDOVER.rejoinMs } : null, gone: new Set(C.gone || []),
       lobby: { mode: G.mode, map: G.map.id, diff: G.diff, time: G.time, tgt: G.target, al: [...G.ALLY], duo: G.duo } };
     bus.emit('msg', { k: 'newHost', a: [G.myTi] }); netHostSend(true);
     bus.emit('handing', false);

@@ -34,6 +34,7 @@ import { portal, portalInit } from './portal.js';
 import { setNamer } from './ui/messages.js';
 import { tlTick, tlPack, ledger } from './ui/timeline.js';
 import { bindVoice, voiceState, voiceLevels, voiceCalls } from './net/voice.js';
+import { bindRejoin } from './net/rejoin.js';
 import { updateHud } from './ui/hud.js';
 import { readMove, inp } from './ui/input.js';
 import { tutorialTick } from './ui/tutorial.js';
@@ -92,6 +93,7 @@ function drawScene(dt) {
   const tg = camTarget(); followSun(tg ? tg.x : 0, tg ? tg.z : 0, grassTime());
 }
 initFeed({ nickFor: ti => nickFor(ti) }); setNamer(nickFor); initDeath({ nickFor: ti => nickFor(ti) });
+bindRejoin(); // (REJOIN1: the menu's Rejoin battle, and the record of an online battle it needs)
 bindVoice(); // (party voice, V2: the main-screen bar and the battle's mic button, once; it runs on its own from then on)
 bus.on('voiceMsg', t => { if ($('inviteToast').hidden || $('inviteYes').hidden) toast(t); }); // (never over an invite waiting for an answer)
 let hudT = 0, last = performance.now(), fpsAvg = 60;

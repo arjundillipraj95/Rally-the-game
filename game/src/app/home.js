@@ -27,6 +27,7 @@ import { assignLooks, lookFrom } from '../core/look.js';
 import { assignChamps, myChamp, champDef, ownedIds } from '../champions/index.js';
 import { ROSTER } from '../config.js';
 import { actions, setNetHooks } from '../net/netgame.js';
+import { rejoinable, autoRejoin, forgetRejoin } from '../net/rejoin.js';
 import { bindLobby, showLobby, netLeave } from '../net/lobby.js';
 import { ON } from '../net/online.js';
 import { crowns, titleOf, FMT_NAME } from '../ui/crowns.js';
@@ -71,7 +72,10 @@ function beginMatch(humans, active) {
   startTutorial();
   if (!S.noIntro && !devNoIntro()) { G.state = 'intro'; startIntro(G.player); } // (the opening: every real battle, solo or hosted; never the warm-up; dev tests skip it unless they ask)
 }
-setNetHooks({ onMatchStart: viewForMatch, onAbort: msg => netLeave(msg), onLobby: () => showLobby() });
+setNetHooks({ onMatchStart: viewForMatch, onLobby: () => showLobby(),
+  onAbort: msg => { // (REJOIN1) lost the host mid-battle: back to the menu, which keeps trying to get you back in by itself
+    if (/ended the battle/.test(msg)) forgetRejoin();
+    if (G.state === 'play' && rejoinable() && /left the battle/.test(msg)) { netLeave().then(autoRejoin); } else netLeave(msg); } });
 bindLobby({ startMatch: beginMatch, seedDemo, teams: () => S.soloAl.slice(), resetSolo: () => resetSolo() });
 bindInput(actions); bindTutorial();
 

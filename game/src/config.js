@@ -31,6 +31,10 @@ export const HANDOVER = {
   silentMs: 6000,  // the host is silent but its link is still open (a frozen or backgrounded phone, or one that vanished without closing): wait this much longer, about 12 s in all
   rejoinMs: 40e3,  // the old host, back from a freeze, may rejoin the battle that moved on without it this long
 };
+// (REJOIN1, Arjun 8 Dec) a player whose phone dropped out of an online battle (signal, app closed, page reloaded) can
+// come back for as long as the battle runs. ahead: how many hand-over codes past the last one known to try; waitS: s to
+// wait for the host in each room; autoS: after a drop on the same page, s the menu keeps trying by itself
+export const REJOIN = { ahead: 3, waitS: 10, autoS: 60, key: 'rally-rejoin' };
 export const CROWN = {
   breakout: 15, siege: 240, // (the break-out countdown at the start; castles stormable from 4:00)
   castleTake: 2.2, // (a castle takes this much longer to capture than a village)
