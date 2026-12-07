@@ -261,6 +261,14 @@ export class Hub {
   }
   // F2 lobby picks: a lane (a plan only: left, jungle, right), ready (Done), and moving to a computer's seat
   lobbyOf(s) { const room = s.room && this.rooms.get(s.room); return room && !room.started && room.p ? room : null; }
+  // (LOBBY2, Arjun 17 Nov) the champion picked in the lobby for this battle only (your main stays your main); one
+  // champion per army: a pick a sidemate already holds is refused
+  async m_pick(s, m) {
+    const ch = cleanCh(m.ch); if (!ch) return; const room = this.lobbyOf(s);
+    if (room) { const side = room.sides.find(sd => sd.includes(s.id)) || [];
+      if (side.some(id => id && id !== s.id && (this.live.get(id) || {}).ch === ch)) return this.send(s, { t: 'note', msg: 'A teammate already picked that champion' }); }
+    s.ch = ch; if (room) this.lobbyUpdate(room); else this.partyUpdate(s.party);
+  }
   async m_lane(s, m) { const room = this.lobbyOf(s); if (!room || !room.p[s.id]) return; room.p[s.id].lane = LANES.includes(m.lane) ? m.lane : null; this.lobbyUpdate(room); }
   async m_ready(s, m) {
     const room = this.lobbyOf(s); if (!room || !room.p[s.id]) return;

@@ -18,7 +18,12 @@ export const champOf = ti => champDef(G.champs && G.champs[ti]);
 const okId = id => (id && CHAMPS[id] ? id : null);
 const q = k => { try { return new URLSearchParams(location.search).get(k); } catch (e) { return null; } };
 
+// (LOBBY2) the champion picked in the lobby for the coming battle; null back at home, where your main shows
+let pick = null;
+export const setPick = id => { pick = okId(id) && owned(id) ? id : null; };
+export const thePick = () => pick;
 export function myChamp() {
+  if (pick) return pick;
   let s = null; try { s = localStorage.getItem('rally-champ'); } catch (e) { /* none */ }
   return okId(q('champ')) || okId(s) || CHAMP.def;
 }

@@ -28,6 +28,7 @@ import { assignChamps, myChamp, champDef, ownedIds } from '../champions/index.js
 import { ROSTER } from '../config.js';
 import { actions, setNetHooks } from '../net/netgame.js';
 import { rejoinable, autoRejoin, forgetRejoin } from '../net/rejoin.js';
+import { setPick } from '../champions/index.js';
 import { bindLobby, showLobby, netLeave } from '../net/lobby.js';
 import { ON } from '../net/online.js';
 import { crowns, titleOf, FMT_NAME } from '../ui/crowns.js';
@@ -91,6 +92,7 @@ export function previewChamp(id) { (G.champs || (G.champs = []))[G.myTi] = id; }
 export const homeTurn = d => { champYaw += d; };
 const homeV = { sx: 0, k: 0 }; // (the camera's eased slide)
 export function seedDemo() {
+  setPick(null); // (LOBBY2: back home, your main shows again)
   if (S.soloPick) { G.mode = S.soloPick.mode; G.time = S.soloPick.time; G.target = S.soloPick.target; S.soloPick = null; }
   G.map = MAPS.valley; // (the home is always out in the green valley; the battle's map is kept in soloMap)
   G.layout = makeLayout(G.map.id, false, false, 7); buildNav(G.layout);
