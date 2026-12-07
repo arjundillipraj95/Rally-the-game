@@ -3,7 +3,16 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-04 (all six effects/rider items, SEC1 and UI1 shipped to main 4 Dec).
+Last updated: 2026-12-08 (V1e, REJOIN1, LOBBY2, FEEL8a, LEFT1, NET1 built on launch26, not shipped).
+
+## On launch26, not shipped (8 Dec: Arjun's "build 1 to 6")
+- V1e (card): party voice watched for life; dropped calls redial; wakes after app switch; friend dots. r_V1e. Needs a 2-phone test.
+- REJOIN1 (card): Rejoin battle on the menu while a dropped online battle runs; host gives the seat back. r_REJOIN1.
+- LOBBY2 (card): champion pick in the lobby (class filter, picture grid, one per army, main kept). Service m_pick. r_LOBBY2.
+- FEEL8a: a man hit by an arrow reels away from the shot. Soldiers' fight feel: design sent to Arjun, waiting for his go.
+- LEFT1 (card): thrower crews wear their army's figure; home buttons unsquashed (history .hrow clash, live since 28 Nov). r_LEFT1, r_SIZE1 current.
+- NET1 (card): region-first matchmaking, best-RTT host, hand-over to the lowest-ping phone. r_NET1. Service parts deploy on ship.
+- Not done: P0.8 fair timing, host stepping down on its own collapse; light far soldier figure (Blender).
 
 ## Live on main (26 Nov)
 - The relaunch: new mountain (MAP), castles (CASTLE1-10, ORD1), champions Titus (C3), Devi (C4), Sigrun (C5), Stage 1
