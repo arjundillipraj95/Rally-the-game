@@ -14,6 +14,7 @@ import { scene } from './scene.js';
 import { sfx } from '../ui/audio.js';
 import { SRC, SCALE, SOLDIER_SCALE } from './heroload.js';
 import { NEUTRAL } from '../config.js';
+import { champOf } from '../champions/index.js';
 
 let proto = null;
 new GLTFLoader().loadAsync('models/onager.glb').then(g => { proto = g.scene; }).catch(() => { /* drawn as soon as it loads */ });
@@ -44,14 +45,18 @@ for (const m of [ballMesh, markMesh, fireMesh, stormMesh]) { m.frustumCulled = f
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3();
 // C2b: the crew, one batch per army colour; where they stand behind the arm (m, in the onager's frame) and how they lean
 const CREW = { at: [[-1.05, -1.9], [1.05, -1.9]], wind: .45, back: -.25, max: 64 }, crews = new Map();
-function crewBatch(hex) {
-  let b = crews.get(hex); if (b) return b; const L = SRC && SRC.spearLod; if (!L) return null;
-  b = new THREE.InstancedMesh(L.geo, L.mats(hex), CREW.max); b.count = 0; b.frustumCulled = false; b.castShadow = true; scene.add(b); crews.set(hex, b); return b;
+// (LEFT1, 8 Dec) the crew wear their own army's figure: Devi's crews are her archers, not Roman spearmen
+const LOD_OF = { foot: 'spearLod', arch: 'archLod', sword: 'swordLod' };
+function crewKind(u) { if (u.neutral) return 'foot'; try { const r = champOf(u.ti).recruits || []; return r.find(k => LOD_OF[k]) || 'foot'; } catch (e) { return 'foot'; } }
+function crewBatch(hex, kind) {
+  const key = hex + kind; let b = crews.get(key); if (b) return b; const L = SRC && (SRC[LOD_OF[kind]] || SRC.spearLod); if (!L) return null;
+  b = new THREE.InstancedMesh(L.geo, L.mats(hex), CREW.max); b.count = 0; b.frustumCulled = false; b.castShadow = true; scene.add(b); crews.set(key, b); return b;
 }
+export const crewFigure = u => LOD_OF[crewKind(u)]; // (tests)
 const E = new THREE.Euler();
 export const crewDrawn = () => [...crews.values()].reduce((s, b) => s + b.count, 0); // (tests)
 function drawCrew(u, r) {
-  const hex = u.neutral ? NEUTRAL.hex : TEAMS[colorOf(u.ti)].hex, b = crewBatch(hex); if (!b || b.count >= CREW.max - 1) return;
+  const hex = u.neutral ? NEUTRAL.hex : TEAMS[colorOf(u.ti)].hex, b = crewBatch(hex, crewKind(u)); if (!b || b.count >= CREW.max - 1) return;
   const t = G.T - (u.throwT ?? -9), down = Math.max(1, (u.shootBase || STONE.flight) * .7), sc = SCALE * SOLDIER_SCALE;
   const winding = t > .25 && t < .25 + down, lean = t >= 0 && t < .5 ? CREW.back * Math.sin(Math.PI * t / .5) : winding ? CREW.wind * (.8 + .2 * Math.sin(G.T * 6 + u.id)) : 0;
   const sn = Math.sin(u.face), cs = Math.cos(u.face);

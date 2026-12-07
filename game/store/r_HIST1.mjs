@@ -36,14 +36,14 @@ await page.evaluate(async () => { const { G } = window.__fb, H = await import('/
   window.__testSheet = false; G.state = 'menu'; M.setHomeView('home'); document.getElementById('ovTitle').hidden = false; });
 await frames(page, 5); await page.screenshot({ path: '/tmp/hist/0-home.png' });
 await page.click('#histBtn'); await frames(page, 3);
-const n = await page.evaluate(() => document.querySelectorAll('#histList .hrow').length); ok(n === 3, `History lists ${n} battles`);
+const n = await page.evaluate(() => document.querySelectorAll('#histList .hbrow').length); ok(n === 3, `History lists ${n} battles`);
 await page.screenshot({ path: '/tmp/hist/1-list.png' });
-await page.click('#histList .hrow'); await frames(page, 3);
+await page.click('#histList .hbrow'); await frames(page, 3);
 const d = await page.evaluate(() => ({ sides: document.querySelectorAll('.hside').length, caps: document.querySelectorAll('.hcaps tbody tr').length, chart: !!document.querySelector('.hchart'), back: !document.getElementById('histBack').hidden }));
 ok(d.sides >= 2 && d.caps >= 4 && d.chart && d.back, `a tap opens the summary (${d.sides} sides, ${d.caps} captains, chart ${d.chart})`);
 await page.screenshot({ path: '/tmp/hist/2-summary.png' });
 await page.evaluate(() => { document.getElementById('histList').scrollTop = 400; }); await frames(page, 2); await page.screenshot({ path: '/tmp/hist/3-summary-low.png' });
-await page.click('#histBack'); ok(await page.evaluate(() => document.querySelectorAll('#histList .hrow').length) === 3, 'Back returns to the list');
+await page.click('#histBack'); ok(await page.evaluate(() => document.querySelectorAll('#histList .hbrow').length) === 3, 'Back returns to the list');
 ok(!errs.length, `no errors${errs.length ? ' (' + errs[0] + ')' : ''}`);
 await browser.close();
 console.log(fails ? `${fails} FAILED` : 'ALL PASS'); process.exit(fails ? 1 : 0);

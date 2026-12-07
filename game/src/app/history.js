@@ -79,13 +79,13 @@ export function renderList() {
   if (!list.length) { el.innerHTML = '<p class="wsub hempty">No battles yet. Every battle you start from Play shows up here.</p>'; return; }
   const won = list.filter(e => e.result === 'win').length;
   el.innerHTML = `<p class="wsub">${list.length} battles · ${won} won · ${Math.round(won / list.length * 100)}%</p>` + list.map(e => `
-    <button type="button" class="hrow ${RES[e.result][1]}" data-k="${esc(e.k)}" style="--fc:${e.css}">
+    <button type="button" class="hbrow ${RES[e.result][1]}" data-k="${esc(e.k)}" style="--fc:${e.css}">
       ${face(e.ch)}<span class="hres"><b>${RES[e.result][0]}</b><small>${ord(e.place)} of ${e.n} · ${e.pts} pts</small></span>
       <span class="hkda"><b>${e.kl ?? 0} / ${e.f ?? 0} / ${e.a ?? 0}</b><small>kills / falls / assists</small></span>
       <span class="hrt"><b>${(+e.r || 0).toFixed(1)}</b><small>${e.mvp ? 'MVP' : 'rating'}</small></span>
       <span class="hwhen"><b>${when(e.t)}</b><small>${mmss(e.len)}${e.vsCpu ? ' · vs computers' : ''}</small></span>
     </button>`).join('');
-  el.querySelectorAll('.hrow').forEach(b => b.addEventListener('click', () => renderOne(b.dataset.k)));
+  el.querySelectorAll(".hbrow").forEach(b => b.addEventListener('click', () => renderOne(b.dataset.k)));
 }
 function chart(e) {
   if (!e.curve || e.curve.length < 2) return '';
