@@ -13,6 +13,11 @@ const HIST_MAX = 100; // (HIST1: battles kept per player)
 const FMT_CAP = [1, 2, 3]; // captains per side: Solo, Duo, Trio
 const ROOM_FMT = 2; // (MATCH1, Arjun 18 Nov: every battle is 12 captains, 3 a side; Solo/Duo/Trio is only your party's size)
 const LOBBY_WAIT = 60e3, READY_WAIT = 10e3, VERSUS_MS = 10e3, LANES = ['L', 'J', 'R'], LATE_JOIN = 60e3, QUEUE_JOIN = 110e3, PARTY_MAX = 3; // (searchers drop into a battle in its first 110 s: the game takes late captains for 120) // (a friend can join a running battle in its first minute)
+// (NET1, P0.11) matchmaking by region first: a searcher joins an open lobby of his own region (Cloudflare's continent
+// for his connection); one from another region only once it has waited REGION_WAIT with no-one local coming.
+// (P0.4) best host: every phone reports its round trip to the Hub (median of a few); the battle's host is the
+// player with the lowest, and so is the phone a hand-over moves it to.
+const REGION_WAIT = 15e3, RTT_UNKNOWN = 9e3;
 const cleanCh = v => String(v || '').replace(/[^a-z]/g, '').slice(0, 16); // (MENU4: a champion id)
 const CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const rid = (n, set = CODE) => { const b = new Uint8Array(n); crypto.getRandomValues(b); return [...b].map(x => set[x % set.length]).join(''); };
@@ -25,7 +30,9 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     if (url.pathname === '/health') return new Response(JSON.stringify({ ok: true, at: Date.now() }), { headers: { ...cors, 'content-type': 'application/json' } });
     if (url.pathname === '/turn') return turnResponse(req, env, ctx, cors); // (relay credentials for voice and the game link, V1b)
-    if (url.pathname === '/ws') { const hub = env.HUB.get(env.HUB.idFromName('hub')); return hub.fetch(req); }
+    if (url.pathname === '/ws') { // (NET1: the connection's region rides along to the Hub)
+      const cf = req.cf || {}, h = new Headers(req.headers); h.set('x-rally-region', String(cf.continent || cf.country || '').slice(0, 8));
+      const hub = env.HUB.get(env.HUB.idFromName('hub')); return hub.fetch(new Request(req, { headers: h })); }
     if (url.pathname === '/admin' || url.pathname === '/admin/data') { // (the admin page and its numbers: only with the key)
       if (!(await isAdmin(url.searchParams.get('key')))) return new Response('Not found', { status: 404 });
       if (url.pathname === '/admin') return new Response(adminPage(), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
@@ -53,7 +60,8 @@ export class Hub {
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('expected a websocket', { status: 426 });
     const [client, server] = Object.values(new WebSocketPair());
     server.accept();
-    const s = { ws: server, id: null, dev: /^(127\.0\.0\.1|localhost)(:|$)/.test(u.host) }; // (a local test server: tests may ask for a longer lobby clock)
+    const s = { ws: server, id: null, dev: /^(127\.0\.0\.1|localhost)(:|$)/.test(u.host) };
+    s.region = (s.dev && u.searchParams.get('region')) || req.headers.get('x-rally-region') || ''; s.rtt = null; // (NET1; a local test server takes ?region=) // (a local test server: tests may ask for a longer lobby clock)
     server.addEventListener('message', ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } this.onMsg(s, m).catch(err => this.send(s, { t: 'error', msg: String(err && err.message || err) })); });
     server.addEventListener('close', () => this.onClose(s));
     server.addEventListener('error', () => this.onClose(s));
@@ -221,9 +229,11 @@ export class Hub {
     // Trio) and sees who's in it. It starts when every seat is full or after the wait, the computer
     // playing the empty seats. A battle still in its first minutes also takes a late party in.
     const now = Date.now();
-    let room = [...this.rooms.values()].find(r => !r.started && r.fmt === ROOM_FMT && r.bv === s.bv && this.fits(r, ids.length));
+    const near = r => !r.region || !s.region || r.region === s.region, waited = r => now - r.created > REGION_WAIT; // (NET1: your region first)
+    const lobbies = [...this.rooms.values()].filter(r => !r.started && r.fmt === ROOM_FMT && r.bv === s.bv && this.fits(r, ids.length));
+    let room = lobbies.find(near) || lobbies.find(waited);
     if (room) { this.seat(room, ids); this.lobbyUpdate(room); this.arm(); return; }
-    const open = [...this.rooms.values()].filter(r => r.started && r.fmt === ROOM_FMT && r.bv === s.bv && now - r.startedAt < QUEUE_JOIN && this.live.has(r.host) && this.fits(r, ids.length))
+    const open = [...this.rooms.values()].filter(r => r.started && r.fmt === ROOM_FMT && r.bv === s.bv && now - r.startedAt < QUEUE_JOIN && this.live.has(r.host) && this.fits(r, ids.length) && near(r))
       .sort((a, b) => this.humans(b) - this.humans(a));
     if (open[0] && this.seat(open[0], ids, null, true)) {
       const room2 = open[0], nicks = Object.fromEntries(Object.keys(room2.seats).filter(i => this.live.has(i)).map(i => [i, this.live.get(i).nick]));
@@ -231,9 +241,13 @@ export class Hub {
       return;
     }
     const cap = FMT_CAP[ROOM_FMT];
-    room = { id: rid(8), bv: s.bv, fmt: ROOM_FMT, sides: [0, 1, 2, 3].map(() => new Array(cap).fill(null)), p: {}, created: now, deadline: now + (s.dev && m.wait > 0 ? Math.min(m.wait, 600e3) : LOBBY_WAIT), started: false }; this.rooms.set(room.id, room);
+    room = { id: rid(8), bv: s.bv, fmt: ROOM_FMT, sides: [0, 1, 2, 3].map(() => new Array(cap).fill(null)), p: {}, created: now, deadline: now + (s.dev && m.wait > 0 ? Math.min(m.wait, 600e3) : LOBBY_WAIT), started: false, region: s.region }; this.rooms.set(room.id, room);
     this.seat(room, ids); this.lobbyUpdate(room); this.arm();
   }
+  // (P0.4) the player whose phone answers the Hub fastest; a phone that hasn't said (an old build) counts as slow
+  bestHost(ids) { const rtt = id => { const x = this.live.get(id); return x && x.rtt != null ? x.rtt : RTT_UNKNOWN; }; return ids.slice().sort((a, b) => rtt(a) - rtt(b))[0]; }
+  async m_rtt(s, m) { const v = +m.ms; if (Number.isFinite(v) && v >= 0 && v < 60e3) s.rtt = Math.round(v); }
+  async m_ping(s, m) { this.send(s, { t: 'pong', at: m.at }); }
   // F2: every seat is a fixed slot (an id, or null: a computer captain plays it), so nobody moves when someone
   // leaves, and the next player in takes that computer's seat. Army = colour + 4 * slot.
   free(sd) { return sd.filter(x => x == null).length; }
@@ -313,7 +327,7 @@ export class Hub {
     for (const sd of room.sides) for (const [k, id] of sd.entries()) if (id != null && !this.live.has(id)) sd[k] = null;
     const all = room.sides.flat().filter(id => id != null);
     if (!all.length) { this.rooms.delete(room.id); return; } // (FIX1: everyone dropped out of the lobby)
-    room.host = all[0]; room.code = 'M' + rid(7); // (a battle code for the phones' own link-up)
+    room.host = this.bestHost(all); room.code = 'M' + rid(7); // (a battle code for the phones' own link-up; P0.4: the best connection hosts)
     room.seats = {}; room.sides.forEach((sd, c) => sd.forEach((id, k) => { if (id != null) room.seats[id] = c + 4 * k; }));
     const lanes = Object.fromEntries(all.map(i => [i, (room.p[i] || {}).lane || null])); // (the versus screen shows every army's plan)
     for (const id of all) { const x = this.live.get(id); x.where = 'battle'; this.send(x, { t: 'start', room: room.id, fmt: room.fmt, host: room.host, code: room.code, seats: room.seats, nicks: Object.fromEntries(all.map(i => [i, this.live.get(i).nick])), chs: Object.fromEntries(all.map(i => [i, this.live.get(i).ch || ''])), lanes, vs: VERSUS_MS }); } // (MENU1: chs = each player's main, for the versus screen)
@@ -342,7 +356,7 @@ export class Hub {
   handover(room, goneId) {
     const rest = Object.keys(room.seats).filter(id => id !== goneId && this.live.has(id) && this.live.get(id).room === room.id);
     if (!rest.length) { this.rooms.delete(room.id); return; }
-    room.host = rest[0]; room.code = 'M' + rid(7);
+    room.host = this.bestHost(rest); room.code = 'M' + rid(7);
     for (const id of rest) this.to(id, { t: 'newHost', room: room.id, host: room.host, code: room.code, gone: goneId });
   }
 

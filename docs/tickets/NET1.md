@@ -1,8 +1,19 @@
-# NET1: bush reveal on joined phones
-Status: done (launch26)
+# NET1: region-first matchmaking (P0.11), best host (P0.4), hand-over to the best phone (P0.9 part)
 
-Arjun (07:22): "Can we do anything about this" (an enemy striking from a bush stayed hidden on a joined phone).
-- The host already knew (`u.atkT`); joined phones only had the swing animation.
-- Now the host sets bit 30 of a man's unit flags while he's in a bush and struck within `CROWN26.bush.reveal` s; the joined phone reads it as `u.netSeen` and `bushHid` shows him.
-- Code: net/netgame.js (send, read), core/sim/bush.js.
-- Test: store/r_NET1.mjs (online, needs the servers): an enemy held in a bush is seen while striking, hidden when quiet. Fails without the fix.
+Status: built on launch26 (8 Dec), waiting for "ship". The service part deploys with the ship to main (online.yml).
+
+Built:
+- P0.11 (`online/src/index.js`): the worker passes the connection's Cloudflare continent to the Hub (x-rally-region);
+  a searcher joins an open lobby of his region, a lobby from another region only once it has waited REGION_WAIT
+  (15 s) with nobody local; a battle in its first minutes takes late searchers of its region only. Unknown region
+  matches anyone. A local service takes ?region= (tests).
+- P0.4: every phone pings the Hub every 4 s and sends the median of five (`net/online.js`, `t:'rtt'`); the battle's
+  host is the player with the lowest (`bestHost`), and so is the service's hand-over pick. Proxy for "ping to each
+  other": the phone with the worst link never hosts.
+- P0.9 (part): in a battle each joined phone sends its ping to the host (`pg`); the host shares them in the snapshot;
+  when the host drops, the phone with the lowest ping takes over (then the lowest seat), the same order on every phone.
+
+Done when: r_NET1 (EU+EU share, AS apart, the 40 ms phone hosts over the 180 ms one, a 15 s-old lobby takes another
+region). handover.mjs, r_FIX1, crown2online still pass.
+Not done: P0.8 fair timing; the host stepping down by itself when its own link collapses (ping over twice the
+others' for 15 s). Both need a lag test on real phones first.

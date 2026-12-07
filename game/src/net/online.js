@@ -21,8 +21,9 @@ export async function startOnline(extra) {
   ON.url = await findUrl(); if (!ON.url) { bus.emit('online', { k: 'off' }); return; }
   connect();
 }
+const REGION_Q = (() => { try { return new URLSearchParams(location.search).get('region') || ''; } catch (e) { return ''; } })(); // (NET1: tests only; a local service honours it)
 function connect() {
-  let ws; try { ws = new WebSocket(ON.url.replace(/^http/, 'ws').replace(/\/$/, '') + '/ws'); } catch (e) { return retry(); }
+  let ws; try { ws = new WebSocket(ON.url.replace(/^http/, 'ws').replace(/\/$/, '') + '/ws' + (REGION_Q ? '?region=' + encodeURIComponent(REGION_Q) : '')); } catch (e) { return retry(); }
   ON.ws = ws;
   ws.onopen = () => { ON.tries = 0; send({ t: 'hello', id: store.get('rally-acct'), key: store.get('rally-key'), nick: session.myNick || '', bv: BUILD, ...helloExtra() }); }; // (P0.7b: bv, the service only matches phones on one build)
   ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } onMsg(m); };
@@ -32,9 +33,18 @@ function connect() {
 function retry() { ON.tries++; setTimeout(connect, Math.min(30e3, 1500 * 2 ** Math.min(5, ON.tries))); }
 export function send(m) { if (ON.ws && ON.ws.readyState === 1) { ON.ws.send(JSON.stringify(m)); return true; } return false; }
 
+// (NET1, P0.4) round trip to the Hub every few seconds; the median of the last five goes up, so the best-connected
+// phone in a battle can host it
+const RTT = { every: 4000, keep: 5, reads: [], timer: null };
+function rttTick() { if (!ON.up) return; send({ t: 'ping', at: performance.now() }); }
+function onPong(at) {
+  if (typeof at !== 'number') return; RTT.reads.push(performance.now() - at); if (RTT.reads.length > RTT.keep) RTT.reads.shift();
+  const a = [...RTT.reads].sort((x, y) => x - y); ON.rtt = Math.round(a[a.length >> 1]); send({ t: 'rtt', ms: ON.rtt });
+}
 function onMsg(m) {
+  if (m.t === 'pong') return onPong(m.at);
   switch (m.t) {
-    case 'me': ON.me = m; ON.up = true; store.set('rally-acct', m.id); store.set('rally-key', m.key); if (ON.vp) send({ t: 'voice', vp: ON.vp }); break; // (party voice: the Hub forgets it on a reconnect)
+    case 'me': if (!RTT.timer) RTT.timer = setInterval(rttTick, RTT.every); RTT.reads.length = 0; setTimeout(rttTick, 300); ON.me = m; ON.up = true; store.set('rally-acct', m.id); store.set('rally-key', m.key); if (ON.vp) send({ t: 'voice', vp: ON.vp }); break; // (party voice: the Hub forgets it on a reconnect)
     case 'friends': ON.friends = m.list || []; ON.reqs = m.reqs || []; break;
     case 'party': ON.party = m.id ? m : null; break;
     case 'lobby': ON.lobby = m.room ? m : null; break;
