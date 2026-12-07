@@ -10,6 +10,7 @@ import { newVoicePeer } from './p2p.js';
 import { G, bus } from '../core/state.js';
 import { LV, onLevels, setTalking } from '../ui/levels.js';
 import { DUCK } from '../config/sound.js';
+import { keepCall, onWake } from './voicekeep.js';
 
 const KEY = 'rally.mic', JOIN = 'rally.pvoice', MUTED = 'rally.pvmute';
 const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
@@ -94,10 +95,12 @@ function attach(call, id, vp, dir) {
   const watch = setInterval(() => {
     if (V.calls.get(id) !== call) { clearInterval(watch); return; }
     const pc = call.peerConnection, st = pc ? pc.iceConnectionState : 'new';
-    if (st === 'connected' || st === 'completed') { clearInterval(watch); if (V.state.get(id) !== 'sound') V.state.set(id, 'linked'); }
+    if (st === 'connected' || st === 'completed') { clearInterval(watch); if (V.state.get(id) !== 'sound') V.state.set(id, 'linked'); keepCall(call, () => V.calls.get(id) === call, () => dropped(id)); }
     else if (st === 'failed' || now() - t0 > 12000) { clearInterval(watch); hang(id); failedCall(id); say('nolink', "Voice can't get through to a friend's phone"); }
   }, 500);
 }
+// (V1e) a live call that dropped: hang up and redial at once (the lower id calls; the other waits its 8 s as usual)
+function dropped(id) { hang(id); V.state.set(id, 'redial'); V.since.set(id, now()); V.fail.delete(id); say('redial', 'Voice dropped: reconnecting'); V.said.delete('redial'); paintAll(); }
 function link() {
   if (!V.stream || !V.peer || !V.vp || V.peer.disconnected) return;
   const ms = partyMates(), t = now();
@@ -111,6 +114,7 @@ function link() {
   for (const m of ms) {
     if (!m.vp || V.calls.has(m.id)) continue;
     if (V.sinceVp.get(m.id) !== m.vp) { V.since.set(m.id, t); V.sinceVp.set(m.id, m.vp); V.fail.delete(m.id); V.state.delete(m.id); }
+    if (V.state.get(m.id) === 'redial' && t - V.since.get(m.id) > 20000) V.state.set(m.id, 'failed'), failedCall(m.id);
     if (V.state.get(m.id) === 'failed') { const f = V.fail.get(m.id); if (f && f.n < 3 && t - f.at > 10000) { V.state.delete(m.id); V.since.set(m.id, t); } else continue; }
     // the lower id calls; with no call in 8 s the other phone calls instead. __voiceDropUntil: tests only (the lower id never calls)
     if (V.vp < m.vp ? window.__voiceDropUntil > t : t - V.since.get(m.id) < 8000) continue;
@@ -203,7 +207,7 @@ function friendLine(m) { // one friend's state, in words
   const st = V.state.get(m.id), o = D.out.get(m.id), i = D.inn.get(m.id), mine = V.vp && m.vp && V.vp < m.vp, f = V.fail.get(m.id), er = V.err.get(m.id);
   const w = Math.round((now() - (V.since.get(m.id) || now())) / 1000);
   const t = !m.vp ? 'not in voice yet' : !st ? (er ? `can't start the call: ${er}` : mine ? 'calling…' : `waiting for their call ${w}s`)
-    : st === 'failed' ? `can't link${f ? ` (try ${f.n})` : ''}` : st === 'calling' ? 'linking…'
+    : st === 'redial' ? 'dropped, reconnecting…' : st === 'failed' ? `can't link${f ? ` (try ${f.n})` : ''}` : st === 'calling' ? 'linking…'
     : `${i && i.up ? 'hearing them' : 'linked, silent'} · ${o && o.up ? 'they hear you' : 'sending nothing'}${D.route.get(m.id) ? ` · ${D.route.get(m.id)}` : ''}`;
   return `${m.nick} ${sid(m.vp)}${m.vp ? ` (${mine ? 'I call' : 'they call'})` : ''}: ${t}${V.muted.has(m.id) ? ' · muted by you' : ''}`;
 }
@@ -233,7 +237,7 @@ function paintBar() {
   }
   const mic = document.getElementById('pvMic'); if (mic) { mic.classList.toggle('off', !V.on); mic.title = V.on ? 'Mic on (tap to mute)' : 'Muted (tap to unmute)'; }
   bar.querySelectorAll('[data-pvf]').forEach(b => { const id = b.dataset.pvf, m = ms.find(x => x.id === id);
-    b.classList.toggle('talk', !!D.talk.get(id)); b.classList.toggle('muted', V.muted.has(id)); b.classList.toggle('linked', V.state.get(id) === 'sound');
+    b.classList.toggle('talk', !!D.talk.get(id)); b.classList.toggle('muted', V.muted.has(id)); b.classList.toggle('linked', V.state.get(id) === 'sound'); b.classList.toggle('redial', ['redial', 'calling'].includes(V.state.get(id))); b.classList.toggle('cut', V.state.get(id) === 'failed');
     b.title = m ? friendLine(m) : ''; });
   const st = document.getElementById('pvStat'); if (st) st.textContent = statText();
 }
@@ -243,6 +247,9 @@ function paintBattle() {
   if (b) { b.hidden = !show; b.classList.toggle('off', !V.on || !V.stream); b.classList.toggle('ask', !V.stream);
     b.title = !V.stream ? 'Tap to join your party\'s voice' : V.on ? 'Mic on (tap to mute)' : 'Muted (tap to unmute)'; }
   if (el) { el.hidden = !show; if (show) el.textContent = statText(); }
+  const dots = document.getElementById('vDots'); // (V1e) a dot per party friend: green talking link, amber reconnecting, red cut off
+  if (dots) { dots.hidden = !show || !V.stream; if (!dots.hidden) dots.innerHTML = partyMates().map(m => { const s = V.state.get(m.id);
+    return `<i class="${s === 'sound' || s === 'linked' ? 'ok' : s === 'failed' || !m.vp ? 'cut' : 'redial'}${D.talk.get(m.id) ? ' talk' : ''}"></i>`; }).join(''); }
 }
 function paintAll() { paintBar(); paintBattle(); }
 
@@ -255,6 +262,13 @@ export function bindVoice() {
     else if (t.dataset.pvf) muteFriend(t.dataset.pvf, !V.muted.has(t.dataset.pvf));
   });
   bus.on('online', ({ k }) => { if (k === 'party' || k === 'me') tick(); });
+  onWake(() => { // (V1e) back from an app switch, a locked screen or no signal: mic, link and sound pick up again
+    if (V.want && !V.stream && V.failed === 'ended' && partyMates().length) { V.failed = null; startVoice(false); }
+    if (V.peer && V.peer.disconnected) { try { V.peer.reconnect(); } catch (e) {} }
+    for (const a of V.audio.values()) a.play().catch(() => {});
+    if (D.ac && D.ac.state === 'suspended') D.ac.resume().catch(() => {});
+    tick();
+  });
   clearInterval(V.timer); V.timer = setInterval(tick, 1000);
   clearInterval(V.fastT); V.fastT = setInterval(fastTalk, DUCK.poll);
   paintAll();

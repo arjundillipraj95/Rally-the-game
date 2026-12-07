@@ -7,3 +7,7 @@ export const BARS = { music: { def: .2, max: .6 }, fx: { def: .35, max: 1 }, voi
 // attack/release: seconds the dip takes to arrive and to lift; hold: how long after the last word it stays down;
 // poll: ms between checks of who is speaking; level: the loudness (0..1, from the call's own stats) that counts as speech.
 export const DUCK = { music: .3, fx: .75, attack: .12, release: .6, hold: .5, poll: 250, level: .03 };
+// (V1e, Arjun 8 Dec) keeping a live voice call alive: a link 'disconnected' this many s, or no sound packets for
+// `silentS` s once it was carrying sound, counts as dropped; the call is hung up and redialled at once (not a failure).
+// checkS: how often each call is checked
+export const VKEEP = { dropS: 3, silentS: 8, checkS: 1 };
