@@ -15,6 +15,7 @@ import { sfx } from '../ui/audio.js';
 import { SRC, SCALE, SOLDIER_SCALE } from './heroload.js';
 import { NEUTRAL } from '../config.js';
 import { champOf } from '../champions/index.js';
+import { lodOf } from './herofar.js';
 
 let proto = null;
 new GLTFLoader().loadAsync('models/onager.glb').then(g => { proto = g.scene; }).catch(() => { /* drawn as soon as it loads */ });
@@ -48,15 +49,15 @@ const CREW = { at: [[-1.05, -1.9], [1.05, -1.9]], wind: .45, back: -.25, max: 64
 // (LEFT1, 8 Dec) the crew wear their own army's figure: Devi's crews are her archers, not Roman spearmen
 const LOD_OF = { foot: 'spearLod', arch: 'archLod', sword: 'swordLod' };
 function crewKind(u) { if (u.neutral) return 'foot'; try { const r = champOf(u.ti).recruits || []; return r.find(k => LOD_OF[k]) || 'foot'; } catch (e) { return 'foot'; } }
-function crewBatch(hex, kind) {
-  const key = hex + kind; let b = crews.get(key); if (b) return b; const L = SRC && (SRC[LOD_OF[kind]] || SRC.spearLod); if (!L) return null;
+function crewBatch(hex, kind, ti) {
+  const [k, L0] = lodOf(kind, ti), key = hex + k; let b = crews.get(key); if (b) return b; const L = L0 || (SRC && SRC.spearLod); if (!L) return null; // (LOD2: Devi's crews are her Chola archers)
   b = new THREE.InstancedMesh(L.geo, L.mats(hex), CREW.max); b.count = 0; b.frustumCulled = false; b.castShadow = true; scene.add(b); crews.set(key, b); return b;
 }
 export const crewFigure = u => LOD_OF[crewKind(u)]; // (tests)
 const E = new THREE.Euler();
 export const crewDrawn = () => [...crews.values()].reduce((s, b) => s + b.count, 0); // (tests)
 function drawCrew(u, r) {
-  const hex = u.neutral ? NEUTRAL.hex : TEAMS[colorOf(u.ti)].hex, b = crewBatch(hex, crewKind(u)); if (!b || b.count >= CREW.max - 1) return;
+  const hex = u.neutral ? NEUTRAL.hex : TEAMS[colorOf(u.ti)].hex, b = crewBatch(hex, crewKind(u), u.ti); if (!b || b.count >= CREW.max - 1) return;
   const t = G.T - (u.throwT ?? -9), down = Math.max(1, (u.shootBase || STONE.flight) * .7), sc = SCALE * SOLDIER_SCALE;
   const winding = t > .25 && t < .25 + down, lean = t >= 0 && t < .5 ? CREW.back * Math.sin(Math.PI * t / .5) : winding ? CREW.wind * (.8 + .2 * Math.sin(G.T * 6 + u.id)) : 0;
   const sn = Math.sin(u.face), cs = Math.cos(u.face);

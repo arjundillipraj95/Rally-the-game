@@ -3,7 +3,7 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-08 (V1e, REJOIN1, LOBBY2, FEEL8a, LEFT1, NET1 built on launch26, not shipped).
+Last updated: 2026-12-08 (two batches built on launch26, not shipped: see "On launch26").
 
 ## On launch26, not shipped (8 Dec: Arjun's "build 1 to 6")
 - V1e (card): party voice watched for life; dropped calls redial; wakes after app switch; friend dots. r_V1e. Needs a 2-phone test.
@@ -12,7 +12,12 @@ Last updated: 2026-12-08 (V1e, REJOIN1, LOBBY2, FEEL8a, LEFT1, NET1 built on lau
 - FEEL8a: a man hit by an arrow reels away from the shot. Soldiers' fight feel: design sent to Arjun, waiting for his go.
 - LEFT1 (card): thrower crews wear their army's figure; home buttons unsquashed (history .hrow clash, live since 28 Nov). r_LEFT1, r_SIZE1 current.
 - NET1 (card): region-first matchmaking, best-RTT host, hand-over to the lowest-ping phone. r_NET1. Service parts deploy on ship.
-- Not done: P0.8 fair timing, host stepping down on its own collapse; light far soldier figure (Blender).
+- Batch 2 (Arjun's go 8 Dec): PTS1 nexus points in history/report, Points panel on the left; LOBBY3 two-step lobby
+  (champion select with filters/search/splash/Lock in, then lane; auto-lock at 20 s); FEEL8 soldiers' feel (rippled
+  draws, stuck arrows, fire patches, brace/charge/shove/ram moments, riders lean); NET2 host steps down on a collapsed
+  link; NET3 fair timing (blows judged where the target was on the attacker's screen, <=200 ms); LOD2 Devi's far
+  archers Chola. Cards for each; r_ tests pass; crown2sim (roles off/on) and crown2online pass.
+- Waiting on Arjun: two-phone tests of voice (V1e) and rejoin; Metered sign-up for the voice relay (V1b).
 
 ## Live on main (26 Nov)
 - The relaunch: new mountain (MAP), castles (CASTLE1-10, ORD1), champions Titus (C3), Devi (C4), Sigrun (C5), Stage 1
