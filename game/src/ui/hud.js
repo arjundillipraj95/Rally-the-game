@@ -40,12 +40,17 @@ function capList() {
   const nx = (K.breaks || []).filter(b => b.kind === 'nexus' && G.teams.some((s, j) => s && s.active && colorOf(j) === b.c)).map(b => { const n = (glory.nexus || []).find(x => x.c === b.c), mineN = G.ALLY[b.c] === own;
     return `<div class="cl"><i style="background:${TEAMS[b.c].css}"></i><b>${TEAMS[b.c].name}${mineN ? ' (yours)' : ''}</b>${n ? `<span class="${n.a === own ? 'ok' : 'open'}">✓ ${n.a === own ? 'your side' : side(n.a)} ${fmt(n.T)}</span>` : `<span class="open">${Math.ceil(Math.max(0, b.hp))}/${b.max}</span>`}</div>`; }).join('');
   const m26 = G.layout && G.layout.map26; // (MAP4: the new mountain has castles only, three a side)
-  const html = `<div><h4>${m26 ? 'Castles' : 'Castles &amp; keeps'} <em>${m26 ? `${CASTLE26.hold.pts.mid} middle · ${CASTLE26.hold.pts.outer} outer` : P.castle + ' each'}</em></h4><div class="pls">${cas.map(place).join('')}</div>
-    ${m26 ? '' : `<h4>Villages <em>${P.village} each</em></h4><div class="pls">${vil.map(place).join('')}</div>`}</div>
+  // (PTS2, Arjun 8 Dec) the middle castles (5) and the outer ones (3) apart; the nexus under the castles, where a long
+  // list of enemy captains can't push it out of sight
+  const mid = cas.filter(h => h.mid), outer = cas.filter(h => !h.mid), HP = CASTLE26.hold.pts;
+  const castles = m26 ? `<h4>Middle castles <em>${HP.mid} each</em></h4><div class="pls">${mid.map(place).join('')}</div>
+    <h4>Outer castles <em>${HP.outer} each</em></h4><div class="pls">${outer.map(place).join('')}</div>`
+    : `<h4>Castles &amp; keeps <em>${P.castle} each</em></h4><div class="pls">${cas.map(place).join('')}</div><h4>Villages <em>${P.village} each</em></h4><div class="pls">${vil.map(place).join('')}</div>`;
+  const html = `<div>${castles}
+    ${nx ? `<h4>Nexus <em>${CASTLE26.nexus.pts} each</em></h4>${nx}` : ''}</div>
     <div><h4>Sceptre <em>${P.chest}</em></h4><div class="gl">${chestTxt}</div>
     <h4>The Crown <em>${P.crown}</em></h4><div class="gl">${crownTxt}</div>
-    <h4>Enemy captains <em>${P.killCaptain} / ${P.killArmy}</em></h4>${caps}
-    ${nx ? `<h4>Nexus <em>${CASTLE26.nexus.pts} each</em></h4>${nx}` : ''}</div>`;
+    <h4>Enemy captains <em>${P.killCaptain} / ${P.killArmy}</em></h4>${caps}</div>`;
   if (html === capSig) return; capSig = html; el.innerHTML = html;
 }
 export function buildHud() {
