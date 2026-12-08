@@ -24,7 +24,7 @@ jobs:
           if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; echo "::warning::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as repository secrets to deploy the online service."; fi
       - uses: actions/setup-node@v4
         if: steps.chk.outputs.ok == 'true'
-        with: { node-version: 20 }
+        with: { node-version: 22 } # (wrangler needs Node 22.12+ since 8 Dec)
       - name: Deploy the worker
         if: steps.chk.outputs.ok == 'true'
         id: dep
