@@ -34,7 +34,7 @@ export function recordOf(rep, w, nickFor, force) {
   const mine = G.ALLY[colorOf(G.myTi)], act = G.teams.map((t, i) => i).filter(i => G.teams[i] && G.teams[i].active);
   const sides = [...new Set(act.map(i => G.ALLY[colorOf(i)]))].map(a => { const b = (G.c2 && c2Breakdown(a)) || { total: 0 };
     return { a, name: allyNames(a), css: TEAMS.find((_, c) => G.ALLY[c] === a).css, pts: b.total | 0,
-      parts: { castles: b.castles | 0, villages: b.villages | 0, chest: b.chest | 0, crown: b.crown | 0, caps: b.caps | 0 }, won: a === w, me: a === mine }; })
+      parts: { castles: b.castlePts != null ? b.castlePts | 0 : b.castles | 0, villages: b.villages | 0, chest: b.chest | 0, crown: b.crown | 0, caps: b.caps | 0, nexus: b.nexus | 0 }, won: a === w, me: a === mine }; })
     .sort((x, y) => y.pts - x.pts);
   sides.forEach((s, n) => { s.place = n + 1; });
   const rows = rep.rows.map(r => ({ n: r.i === G.myTi ? (ON.me && ON.me.nick) || 'You' : r.name, me: r.i === G.myTi, css: r.css, ch: (champOf(r.i) || {}).id || '', lv: levelOf(r.i),
@@ -96,7 +96,7 @@ function chart(e) {
   e.sides.forEach((s, n) => { g += `<polyline fill="none" stroke="${s.css}" stroke-width="${s.me ? 3.5 : 2}" points="${e.curve.map(p => `${X(p[0]).toFixed(1)},${Y(p[n + 1]).toFixed(1)}`).join(' ')}"/>`; });
   return `<svg class="hchart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${g}</svg>`;
 }
-const PARTS = [['castles', 'Castles', '#c9a46a'], ['villages', 'Villages', '#7fbf6a'], ['chest', 'Sceptre', '#e0803a'], ['crown', 'Crown', '#9fdcf5'], ['caps', 'Kills', '#e05a5a']];
+const PARTS = [['castles', 'Castles', '#c9a46a'], ['villages', 'Villages', '#7fbf6a'], ['chest', 'Sceptre', '#e0803a'], ['crown', 'Crown', '#9fdcf5'], ['caps', 'Kills', '#e05a5a'], ['nexus', 'Nexus', '#b07ae0']]; // (PTS1: nexus banners count too)
 function renderOne(k) {
   const e = loadLocal().find(x => x.k === k); if (!e) return renderList(); openK = k;
   $('histBack').hidden = false; $('histT').textContent = `${RES[e.result][0]} · ${when(e.t)}`;

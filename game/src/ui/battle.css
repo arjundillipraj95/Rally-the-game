@@ -126,3 +126,6 @@ body.bs .pad .ab.locked .abI{display:none;}
 #deadAllies button.on{background:rgba(255,207,58,.28);border-color:#ffcf3a;}
 #deadAllies img{width:40px;height:40px;border-radius:7px;object-fit:cover;background:#2a2622;}
 @media (max-height:430px){ #deadAllies{top:calc(max(4px,env(safe-area-inset-top)) + 180px);} #deadAllies img{width:34px;height:34px;} }
+/* (PTS1, Arjun 8 Dec) the opened Points panel sits on the left, under the minimap, and scrolls if it is taller than the room */
+body.bs #points.open, #points.open{left:max(12px, env(safe-area-inset-left,0px));right:auto;transform:none;top:100px;bottom:auto;max-height:calc(100vh - 108px);overflow:auto;}
+@media (max-height:430px){ body.bs #points.open, #points.open{top:92px;max-height:calc(100vh - 98px);} }

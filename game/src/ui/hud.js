@@ -40,7 +40,7 @@ function capList() {
   const nx = (K.breaks || []).filter(b => b.kind === 'nexus' && G.teams.some((s, j) => s && s.active && colorOf(j) === b.c)).map(b => { const n = (glory.nexus || []).find(x => x.c === b.c), mineN = G.ALLY[b.c] === own;
     return `<div class="cl"><i style="background:${TEAMS[b.c].css}"></i><b>${TEAMS[b.c].name}${mineN ? ' (yours)' : ''}</b>${n ? `<span class="${n.a === own ? 'ok' : 'open'}">✓ ${n.a === own ? 'your side' : side(n.a)} ${fmt(n.T)}</span>` : `<span class="open">${Math.ceil(Math.max(0, b.hp))}/${b.max}</span>`}</div>`; }).join('');
   const m26 = G.layout && G.layout.map26; // (MAP4: the new mountain has castles only, three a side)
-  const html = `<div><h4>${m26 ? 'Castles' : 'Castles &amp; keeps'} <em>${P.castle} each</em></h4><div class="pls">${cas.map(place).join('')}</div>
+  const html = `<div><h4>${m26 ? 'Castles' : 'Castles &amp; keeps'} <em>${m26 ? `${CASTLE26.hold.pts.mid} middle · ${CASTLE26.hold.pts.outer} outer` : P.castle + ' each'}</em></h4><div class="pls">${cas.map(place).join('')}</div>
     ${m26 ? '' : `<h4>Villages <em>${P.village} each</em></h4><div class="pls">${vil.map(place).join('')}</div>`}</div>
     <div><h4>Sceptre <em>${P.chest}</em></h4><div class="gl">${chestTxt}</div>
     <h4>The Crown <em>${P.crown}</em></h4><div class="gl">${crownTxt}</div>

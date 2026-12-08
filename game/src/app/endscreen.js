@@ -116,7 +116,7 @@ function sendReports(w, why) {
   online.perf({ client: isClient(), mobile: /Android|iPhone|iPad|Mobile/i.test(ua), relay: !!ON.relayed, ping: isClient() ? pingMedian(session.NET) || 0 : 0, fps: perfS.n ? perfS.fps / perfS.n : 0, slow: perfS.n ? perfS.slow / perfS.n * 100 : 0, errs: perfS.errs, dev });
   if (isClient()) return;
   const act = G.teams.map((t, i) => i).filter(i => G.teams[i] && G.teams[i].active), cols = a => [0, 1, 2, 3].filter(c => G.ALLY[c] === a && act.some(i => colorOf(i) === c)).join('');
-  const sides = [...new Set(act.map(i => G.ALLY[colorOf(i)]))].map(a => { const b = G.c2 ? c2Breakdown(a) : null; return b ? { c: cols(a), pts: b.total, cas: b.castles, vil: b.villages, chest: b.chest, crown: b.crown, caps: b.caps } : { c: cols(a), pts: 0 }; });
+  const sides = [...new Set(act.map(i => G.ALLY[colorOf(i)]))].map(a => { const b = G.c2 ? c2Breakdown(a) : null; return b ? { c: cols(a), pts: b.total, cas: b.castles, vil: b.villages, chest: b.chest, crown: b.crown, caps: b.caps, nexus: b.nexus } : { c: cols(a), pts: 0 }; });
   const seats = (ON.start && ON.start.seats) || {}, idOf = i => i === G.myTi ? ON.me.id : (Object.keys(seats).find(k => seats[k] === i) || '');
   online.report({ fmt: Math.max(0, ...(G.duo || [0]).map(n => n | 0)), mode: G.mode, map: G.map.id, humans: act.filter(i => G.teams[i].human).length, bots: act.filter(i => !G.teams[i].human).length,
     len: G.T, endk: why, win: w < 0 ? '' : cols(w), sides, players: act.map(i => [idOf(i), colorOf(i), G.teams[i].human ? 1 : 0]),
