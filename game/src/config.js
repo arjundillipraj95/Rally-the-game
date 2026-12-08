@@ -34,6 +34,9 @@ export const HANDOVER = {
 // (REJOIN1, Arjun 8 Dec) a player whose phone dropped out of an online battle (signal, app closed, page reloaded) can
 // come back for as long as the battle runs. ahead: how many hand-over codes past the last one known to try; waitS: s to
 // wait for the host in each room; autoS: after a drop on the same page, s the menu keeps trying by itself
+// (LOBBY3, Arjun 8 Dec) the two-step lobby: not locked in with autoLockS s left, your current pick (your main unless
+// you chose) is locked for you; no lane with autoLaneS s left, you get one your side hasn't taken
+export const LOBBY3 = { autoLockS: 20, autoLaneS: 3 };
 export const REJOIN = { ahead: 3, waitS: 10, autoS: 60, key: 'rally-rejoin' };
 export const CROWN = {
   breakout: 15, siege: 240, // (the break-out countdown at the start; castles stormable from 4:00)

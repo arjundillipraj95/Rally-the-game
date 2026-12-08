@@ -108,13 +108,45 @@
 .mvnum{margin:0;display:flex;flex-wrap:wrap;gap:4px;font:700 10px var(--body);}
 .mvnum b{padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.08);color:#fff;font-weight:700;} .mvnum i{padding:1px 5px;font-style:normal;color:#9d978b;}
 .mvmore p{margin:3px 0 0;font:500 11px/1.35 var(--body);color:#c9c4b8;} .mvmore b{color:var(--gold,#ffcf3a);font-weight:800;}
-/* (LOBBY2) the lobby's champion pick: a class filter and a picture grid on one row; a teammate's champion is taken */
-.mlchamp{display:flex;align-items:center;gap:6px;font:700 12px var(--body);}
-.mlcls{display:flex;gap:4px;flex:none;} .mlcls button{font:700 11px var(--body);color:#fff;padding:5px 9px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);min-height:32px;}
-.mlcls button.on{background:var(--gold);color:#1b1512;border-color:var(--gold);}
-.mlgrid{display:flex;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;}
-.mlch{position:relative;flex:none;width:84px;height:50px;padding:0;border-radius:8px;border:2px solid rgba(255,255,255,.2);background:#111;color:#fff;overflow:hidden;}
-.mlch .pimg{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;}
-.mlch b{position:absolute;left:0;right:0;bottom:0;padding:8px 4px 2px;font:700 11px/1 var(--body);text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.85));}
-.mlch small{display:none;} .mlch.on{border-color:var(--gold);box-shadow:0 0 10px rgba(255,210,58,.6);}
-.mlch.taken .pimg{filter:grayscale(1) brightness(.45);} .mlch.taken small{display:block;position:absolute;inset:0;display:grid;place-items:center;font:800 11px var(--body);color:#ff8a7a;letter-spacing:.06em;text-transform:uppercase;}
+/* (LOBBY3) the lobby's champion step: clock, filters and search on top; your side, the grid of pictures, the one
+   you're on with Lock in; then the lane step's small "your champion" card */
+.mlbox.lsbox{width:min(98vw,960px);height:calc(100dvh - 12px);max-height:none;padding:8px 10px;overflow:hidden;}
+.lsel{display:flex;flex-direction:column;gap:6px;height:100%;min-height:0;}
+.lshead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.lshead>b{font:400 22px/1 var(--display);letter-spacing:.03em;color:var(--gold);}
+.lshead #mlClock{font:800 15px var(--body);color:#fff;background:rgba(255,255,255,.1);border-radius:8px;padding:3px 8px;}
+.lsfilt{display:flex;gap:4px;margin-left:auto;}
+.lsfilt button{font:700 11px var(--body);color:#fff;padding:5px 9px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);min-height:32px;}
+.lsfilt button.on{background:var(--gold);color:#1b1512;border-color:var(--gold);}
+.lssearch{width:110px;min-height:32px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;font:600 12px var(--body);padding:0 10px;}
+.lsbody{flex:1;min-height:0;display:grid;grid-template-columns:140px minmax(0,1fr) 230px;gap:8px;}
+.lsteam{display:flex;flex-direction:column;gap:5px;overflow:auto;}
+.lsteam h4{margin:0;font:800 10px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);}
+.lsmate{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:6px;align-items:center;padding:4px;border-radius:8px;background:rgba(255,255,255,.05);}
+.lsmate .chface{grid-row:span 2;width:34px;height:34px;border-radius:7px;overflow:hidden;display:grid;place-items:center;background:#000;}
+.lsmate .chface .pimg{width:100%;height:100%;object-fit:cover;object-position:50% 20%;}
+.lsmate b{font:700 12px var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .lsmate b em{font-style:normal;color:var(--gold);font-size:10px;}
+.lsmate small{font:600 11px var(--body);color:var(--dim);} .lsmate.me{outline:1px solid var(--gold);}
+.lsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));grid-auto-rows:74px;gap:6px;overflow-y:auto;align-content:start;padding:2px;}
+.lsch{position:relative;padding:0;border-radius:9px;border:2px solid rgba(255,255,255,.18);background:#111;color:#fff;overflow:hidden;}
+.lsch[hidden]{display:none;}
+.lsch .pimg{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block;}
+.lsch b{position:absolute;left:0;right:0;bottom:0;padding:10px 4px 3px;font:700 11px/1 var(--body);background:linear-gradient(transparent,rgba(0,0,0,.85));}
+.lsch.on{border-color:var(--gold);box-shadow:0 0 12px rgba(255,210,58,.6);}
+.lsch.taken .pimg,.lsch.locked .pimg{filter:grayscale(1) brightness(.45);}
+.lsch small{position:absolute;inset:0;display:grid;place-items:center;font:800 11px var(--body);color:#ff8a7a;letter-spacing:.06em;text-transform:uppercase;}
+.lsch .lslock{position:absolute;top:5px;right:5px;width:16px;height:16px;color:#fff;}
+.lsnone{color:var(--dim);font:600 13px var(--body);}
+.lspick{position:relative;border-radius:10px;overflow:hidden;background:#000;display:flex;flex-direction:column;justify-content:flex-end;min-height:0;}
+.lssplash{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%;}
+.lsinfo{position:relative;padding:40px 10px 10px;background:linear-gradient(transparent,rgba(0,0,0,.92) 40%);display:flex;flex-direction:column;gap:3px;}
+.lsinfo>b{font:400 22px/1 var(--display);letter-spacing:.03em;} .lsinfo>small{font:700 11px var(--body);color:var(--gold);text-transform:uppercase;letter-spacing:.08em;}
+.lsinfo dl{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;margin:4px 0;font:600 12px var(--body);} .lsinfo dt{color:var(--dim);} .lsinfo dd{margin:0;}
+.lslockin{min-height:44px;font-size:20px;}
+.lsauto{font:600 10px var(--body);color:var(--dim);}
+.mlmine{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:9px;background:rgba(255,255,255,.06);}
+.mlmine .chface{width:38px;height:38px;border-radius:8px;overflow:hidden;} .mlmine span{display:flex;flex-direction:column;}
+.mlmine small{font:700 10px var(--body);color:var(--dim);text-transform:uppercase;letter-spacing:.07em;} .mlmine b{font:700 14px var(--body);}
+.mlchange{margin-left:auto;min-height:36px;font-size:14px;padding:0 12px;}
+@media (max-height:430px){ .lsbody{grid-template-columns:120px minmax(0,1fr) 200px;} .lshead>b{font-size:19px;} .lsgrid{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));grid-auto-rows:66px;} }
+.lsinfo>small.lsauto{color:var(--dim);text-transform:none;letter-spacing:0;font-weight:600;}
