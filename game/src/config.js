@@ -40,6 +40,9 @@ export const LOBBY3 = { autoLockS: 20, autoLaneS: 3 };
 // (NET2, Arjun 8 Dec) the host steps down: joined phones' median ping to it over pingMs for holdS s, and its own round
 // trip to the Hub at least ratio x the best joined phone's; not before minT s of battle
 export const STEPDOWN = { pingMs: 350, holdS: 15, ratio: 2, minT: 30, leaveMs: 600 };
+// (NET3, P0.8) fair timing: the host judges a joined player's blow where the target was on his screen, up to maxMs
+// back (half his ping plus drawMs, the drawing delay); keepS s of positions kept
+export const FAIR = { maxMs: 200, drawMs: 100, keepS: .35 };
 export const REJOIN = { ahead: 3, waitS: 10, autoS: 60, key: 'rally-rejoin' };
 export const CROWN = {
   breakout: 15, siege: 240, // (the break-out countdown at the start; castles stormable from 4:00)

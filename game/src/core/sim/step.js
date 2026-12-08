@@ -1,4 +1,5 @@
 // Battle rules: one step of the battle (update), driving the player's captain.
+import { recordTick } from './rewind.js';
 import { STAMINA, CROWN2, FEEL, ECON, TEAMS, DIFF, UPGRADES, CHARGE, PARRY, FORT, RIDE, MORALE, STREAK } from '../../config.js';
 import { G, bus, isEnemy, colorOf, ARMIES, noCastle, capOf, isC2 } from '../state.js';
 import { stance, markBraces } from '../charge.js';
@@ -113,6 +114,7 @@ function breakWatch(u, dt) {
   u.huntT = G.T + 20; G.teams[u.ti].plan = { kind: 'hunt', target: cap }; u.pending = null;
 }
 export function update(dt, input) {
+  recordTick(); // (NET3: the host's record of where everyone was)
   buildGrid();
   G.T += dt;
   bushTick(); // (MAP5: who stands in which bush; nothing without bushes)

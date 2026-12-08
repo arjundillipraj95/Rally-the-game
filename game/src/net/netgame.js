@@ -29,6 +29,7 @@ import { cam, CAM_PITCH } from '../render/camera.js';
 import { pingTick, pingPong, pingMedian } from './ping.js';
 import { sameBuild } from './version.js'; // (P0.7b)
 import { shouldStepDown, myHubRtt } from './stepdown.js'; // (NET2)
+import { setLag } from '../core/sim/rewind.js'; // (NET3)
 import { freshGates } from '../core/sim/forts.js';
 import { applyChamp, champHp, champReach, paceOf } from '../champions/stats.js';
 import { unitRow } from '../champions/army.js';
@@ -184,7 +185,7 @@ export function netHostReadInputs() {
     if (p.sameTab) continue;
     const ti = NET.seats[p.peer]; if (ti === undefined) continue;
     const pr = p.presence || {}; if (pr.seed !== G.seed || pr.ph !== 'play') continue;
-    if (typeof pr.pg === 'number') (NET.pg || (NET.pg = {}))[ti] = pr.pg; // (NET1: each phone's ping to the host, for picking the next host)
+    if (typeof pr.pg === 'number') { (NET.pg || (NET.pg = {}))[ti] = pr.pg; setLag(ti, pr.pg); } // (NET1: each phone's ping to the host, for picking the next host; NET3: how far back its screen is)
     if (typeof pr.hr === 'number') (NET.hr || (NET.hr = {}))[ti] = pr.hr; // (NET2: its round trip to the Hub)
     const s = G.teams[ti], L = s.leader;
     { // idle for 30 s: the computer plays their army until they touch the controls again
