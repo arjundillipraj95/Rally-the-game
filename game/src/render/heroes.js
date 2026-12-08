@@ -4,6 +4,7 @@
 // localStorage 'rally.models' = '0') turns it off and the game looks as before.
 // Captains only for now: a few skinned meshes are cheap; soldiers (hundreds) need baked instancing.
 // SPLIT2: loading and making a figure are in heroload.js, horses in herohorse.js, distant figures in herofar.js.
+import { SOLDFX } from '../config/soldfx.js';
 import * as THREE from 'three';
 import { poseFx } from './rig/posefx.js'; // (POSE1)
 import { champOf } from '../champions/index.js';
@@ -279,6 +280,7 @@ export function drawHero(u, a, dt) {
   if (h.legs) { const [bob, pitch] = gait(h.legs, sp, dt, h.wolf ? WOLF_GAITS : undefined), [wr, wp] = wolfPose(h.wolf, h.legs, sp, dt); top.position.y += bob + wr; top.rotation.order = 'YXZ'; top.rotation.x = pitch + wp; if (h.wolf) R.root.rotation.x = wolfLean(h.wolf); } // (C5: the wolf's own gait, head, tail and strikes)
   const B = h.legs && buckPose(h.legs, dt); // (FX2: hit, the horse tosses, steps aside, or rears)
   if (B) { const f = u.face; top.rotation.x += B.rp; top.rotation.y += B.yp; top.position.y += Math.sin(-B.rp) * FEEL.horse.lift * h.sc; top.position.x += Math.cos(f) * B.sp; top.position.z -= Math.sin(f) * B.sp; } // (the horse walks, trots or gallops for its speed, the rider going with it)
+  if (!h.U && (u.kind === 'cav' || u.kind === 'sword')) { const ch = u.charge > 0 || Math.hypot(u.vx || 0, u.vz || 0) > (u.kind === 'cav' ? 9 : 6.5); h.cLean = (h.cLean || 0) + ((ch ? SOLDFX.lean * (u.kind === 'cav' ? 1 : .7) : 0) - (h.cLean || 0)) * Math.min(1, dt * 8); if (h.cLean > .01) { top.rotation.order = 'YXZ'; top.rotation.x += h.cLean; } } // (FEEL8: riders and swordsmen lean into a charge)
   if (R.clip) lookAlong(R, h, top, u.face + (a.yaw || 0)); // (F26: his head, then his chest, toward the target)
   if (R.clip) stabArm(R, h, G.T, u, top); // (FEEL2b: the stab over the shield, aimed in the world once he's placed)
   if (R.shaft) aimShaft(u, h, R, dt);

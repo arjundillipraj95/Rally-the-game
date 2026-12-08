@@ -1,5 +1,6 @@
 // Hit sparks, floating text, paint splats on the ground and arrows in flight.
 // Splats and arrows are batched (one draw call each); sparks and text are drawn on the 2D layer.
+import { soldierFx } from './soldierfx.js';
 import * as THREE from 'three';
 import { TEAMS, READ } from '../config.js';
 import { G, colorOf } from '../core/state.js';
@@ -222,6 +223,7 @@ export function drawEffects() {
   splatMesh.count = decals.length;
   splatMesh.instanceMatrix.needsUpdate = true; splatMesh.instanceColor.needsUpdate = true; alphaAttr.needsUpdate = true;
   drawArrows(); // (ARCH2: render/arrowfx.js)
+  soldierFx(); // (FEEL8: soldiers' brace, charge, shove and ram moments)
   drawBolts();
 }
 

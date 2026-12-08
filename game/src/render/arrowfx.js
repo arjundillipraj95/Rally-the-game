@@ -5,6 +5,7 @@
 import { fcOf } from './fxkit.js';
 import * as THREE from 'three';
 import { ULTFX } from '../config/ultfx.js';
+import { SOLDFX } from '../config/soldfx.js';
 import { G, bus } from '../core/state.js';
 import { groundY } from '../core/world.js';
 import { scene, camera } from './scene.js';
@@ -37,6 +38,19 @@ const SHAFT = { plain: 0x6b4c2e, champ: 0xd9a92e, fire: 0x5b3a22 }, FLETCH = { p
 export const arrowStats = { drawn: 0, landed: 0, hits: 0, calls: 0 }; // (tests)
 if (import.meta.env.DEV) window.__arrowStats = arrowStats; // (and drawArrows below: store/look.mjs)
 
+// (FEEL8, Arjun 8 Dec) an arrow that lands stays where it struck for a moment: in a man (riding with him), in a shield,
+// a wall or the ground; a fire arrow in the ground leaves a short burning patch. Drawing only.
+const stuck = [];
+function keep(a, man) {
+  if (!a.q || stuck.length >= SOLDFX.stuckMax) return;
+  const life = man ? SOLDFX.stuckS : SOLDFX.groundS, q = a.q.clone();
+  const fwd = cv.set(0, 0, 1).applyQuaternion(q), sink = SOLDFX.sink;
+  const at = { x: a.x - fwd.x * sink, y: a.y - fwd.y * sink, z: a.z - fwd.z * sink };
+  if (man) { at.y = Math.max((man.y || 0) + .7, Math.min((man.y || 0) + 1.7, at.y)); }
+  else if (!a.bld) at.y = Math.max(at.y, groundY(a.x, a.z) + .05);
+  stuck.push({ u: man, ox: man ? at.x - man.x : at.x, oy: man ? at.y - (man.y || 0) : at.y, oz: man ? at.z - man.z : at.z, q, until: G.T + life, kind: kindOf(a),
+    burn: a.fire && !man && !a.bld ? G.T + SOLDFX.fireS : 0, id: a.id });
+}
 const kindOf = a => (a.fire ? 'fire' : a.champ ? 'champ' : 'plain');
 // where it came down: on a man, a building or the ground
 function land(a) {
@@ -47,12 +61,32 @@ function land(a) {
   if (a.bld) {
     bus.emit('spark', { x, y: y + .6, z, c: '#cdbb9a', n: a.champ ? 10 : 6 }); bus.emit('spark', { x, y: y + .6, z, c: '#6b4a2a', n: 4 });
     if (fire) { bus.emit('spark', { x, y: y + .7, z, c: '#ff7a1a', n: 8 }); bus.emit('spark', { x, y: y + 1.2, z, c: '#3b3631', n: 5 }); }
+    keep(a, null);
   } else if (man) {
-    arrowStats.hits++; if (a.local && a.shooter && man.ti !== a.ti) bus.emit('predhit', { u: man, a: a.shooter, heavy: !!a.third }); /* (FEEL5: her own arrow, felt at once) */ const my = (man.y || 0) + 1.2;
+    keep(a, man); arrowStats.hits++; if (a.local && a.shooter && man.ti !== a.ti) bus.emit('predhit', { u: man, a: a.shooter, heavy: !!a.third }); /* (FEEL5: her own arrow, felt at once) */ const my = (man.y || 0) + 1.2;
     bus.emit('spark', { x: man.x, y: my, z: man.z, c: a.champ ? fcOf(a) : '#f2e4c0', n: a.champ ? 9 : 5 }); bus.emit('spark', { x: man.x, y: my - .7, z: man.z, c: '#cdbb9a', n: 3 });
     if (fire) { bus.emit('spark', { x: man.x, y: my, z: man.z, c: '#ff7a1a', n: man.kind === 'thrower' ? 14 : 7 }); bus.emit('spark', { x: man.x, y: my + .6, z: man.z, c: '#3b3631', n: man.kind === 'thrower' ? 8 : 3 }); }
-  } else bus.emit('spark', { x, y: groundY(x, z) + .15, z, c: '#cdbb9a', n: 3 });
+  } else { bus.emit('spark', { x, y: groundY(x, z) + .15, z, c: '#cdbb9a', n: 3 }); keep(a, null); }
 }
+// the arrows still standing where they struck (and a fire arrow's patch of flame), after the flying ones
+function drawStuck(n) {
+  let w = 0;
+  for (const s of stuck) {
+    if (G.T > s.until || (s.u && s.u.dead) || G.T < s.until - 30) continue; stuck[w++] = s; if (n >= MAX) continue;
+    const x = s.u ? s.u.x + s.ox : s.ox, y = s.u ? (s.u.y || 0) + s.oy : s.oy, z = s.u ? s.u.z + s.oz : s.oz, kind = s.kind === 'champ' ? 'plain' : s.kind;
+    o3.position.set(x, y, z); o3.quaternion.copy(s.q); o3.scale.setScalar(1); o3.updateMatrix();
+    shaft.setMatrixAt(n, o3.matrix); head.setMatrixAt(n, o3.matrix); fletch.setMatrixAt(n, o3.matrix);
+    shaft.setColorAt(n, col.setHex(SHAFT[kind])); fletch.setColorAt(n, col.setHex(FLETCH[kind]));
+    o3.scale.set(0, 0, 0); o3.updateMatrix(); streak.setMatrixAt(n, o3.matrix); streak.setColorAt(n, col);
+    const b = s.burn > G.T ? Math.min(1, (s.burn - G.T) / .6) * SOLDFX.fireSize : 0, fk = 1 + .3 * Math.sin(G.T * 31 + s.id);
+    o3.position.set(x, groundY(x, z) + .02, z); o3.rotation.set(-Math.PI / 2, 0, 0); o3.scale.set(b * (1.1 - .1 * fk), b * (1.1 - .1 * fk), b * fk); o3.updateMatrix();
+    flame.setMatrixAt(n, o3.matrix); core.setMatrixAt(n, o3.matrix); flame.setColorAt(n, col.setHex(Math.sin(G.T * 19 + s.id) > 0 ? 0xff8a1a : 0xffb02e));
+    if (b && Math.random() < .08) bus.emit('spark', { x, y: groundY(x, z) + .5, z, c: '#3b3631', n: 1 });
+    n++;
+  }
+  stuck.length = w; return n;
+}
+export const stuckCount = () => stuck.length; // (tests)
 let prev = [], frame = 0;
 export function drawArrows() {
   let n = 0; frame++; arrowStats.calls++;
@@ -76,7 +110,7 @@ export function drawArrows() {
     n++;
   }
   for (const a of prev) if (a.seenF !== frame && !a.fxDone) land(a);
-  prev = now;
+  prev = now; n = drawStuck(n);
   arrowStats.drawn = Math.max(arrowStats.drawn, n);
   for (const m of [shaft, head, fletch, streak, flame, core]) { m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; }
   if (n) for (const m of [streak, shaft, fletch, flame]) m.instanceColor.needsUpdate = true;

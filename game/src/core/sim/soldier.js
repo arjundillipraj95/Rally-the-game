@@ -1,4 +1,5 @@
 // Battle rules: formations and soldiers' thinking.
+import { SOLDFX } from '../../config/soldfx.js';
 import { body } from '../body.js';
 import { CROWN2, TEAMS, CASTLE_REACH, JAVELIN, HEAVY } from '../../config.js';
 import { G, isEnemy, isEnemyTi, colorOf, activeArmies, gateOff, capOf } from '../state.js';
@@ -30,7 +31,10 @@ function shelter(u, L, dt, range) {
   const S = L.scutum, f = S.face, i = u.slot || 0, k = body.soldier, row = Math.floor(i / 4), lat = (i % 4 - 1.5) * 1.1 * k, back = (1.3 + row * 1.1) * k, fx = Math.sin(f), fz = Math.cos(f); // (SIZE1: k, room for bigger men)
   const gx = L.x - fx * back + fz * lat, gz = L.z - fz * back - fx * lat, foe = u.foe, fd = u.fd;
   const d = go(u, gx, gz, speedOf(u) * 1.15, dt, .2);
-  if (u.kind === 'arch' && foe && fd <= range && d < 1.5) { u.aim = true; faceTo(u, foe.x, foe.z, dt, 8); if (u.shootCd <= 0 && u.stun <= 0 && Math.abs(angDiff(u.face, Math.atan2(foe.x - u.x, foe.z - u.z))) < .3) { shoot(u, foe); u.shootCd = u.shootBase * rnd(.85, 1.2); } return; }
+  if (u.kind === 'arch' && foe && fd <= range && d < 1.5) { u.aim = true; faceTo(u, foe.x, foe.z, dt, 8); if (u.shootCd <= 0 && u.stun <= 0 && Math.abs(angDiff(u.face, Math.atan2(foe.x - u.x, foe.z - u.z))) < .3) {
+    if (!u.drawAt) u.drawAt = G.T + SOLDFX.draw + ((u.id * 0.618) % 1) * SOLDFX.ripple; // (FEEL8: he draws first, each man a beat apart: a ripple)
+    if (G.T >= u.drawAt) { u.drawAt = 0; shoot(u, foe); u.shootCd = u.shootBase * rnd(.85, 1.2) + Math.max(-SOLDFX.draw - SOLDFX.ripple, Math.min(0, u.shootCd)); } } return; } // (the draw comes out of the wait, so they loose as often as before)
+  if (u.kind === 'arch') u.drawAt = 0;
   if (foe && fd < u.r + foe.r + u.reach) { faceTo(u, foe.x, foe.z, dt); startSwing(u, foe); return; }
   if (d < 1) u.face = turn(u.face, f, dt * 6);
 }
