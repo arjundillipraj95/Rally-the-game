@@ -1,10 +1,15 @@
 // (LOBBY3, Arjun 8 Dec) step 1 of the matchmade lobby: pick your champion, built for 50+ champions like Unite or
 // League. Top: the clock, class filters, Owned, and a search box. Left: your side's players and what they've picked.
 // Middle: every built champion as a square picture (yours first; ones you don't own locked; a teammate's Taken).
-// Right: the one you're on (splash, name, class, health, attack, speed) and Lock in. Step 2 (your lane) is matchlobby.js.
+// Right: the one you're on: his splash and name, then Stats / Moves / Army / Lore / Skins (the Champions screen's own
+// tabs, app/champinfo.js), Lock in always at the bottom. Step 2 (your lane) is matchlobby.js.
 import { ROSTER, LOBBY3 } from '../config.js';
 import { portraitImg, splashSrc } from './portraits.js';
 import { owned, playable, champDef } from '../champions/index.js';
+import { statRows, armyTab, loreTab, skinsRow } from '../app/champinfo.js';
+import { movesTab, movesOpen } from '../app/champmoves.js';
+export { movesOpen };
+const INFO = [['stats', 'Stats'], ['moves', 'Moves'], ['army', 'Army'], ['lore', 'Lore'], ['skins', 'Skins']];
 
 export const CLS_NAME = { vanguard: 'Vanguard', striker: 'Striker', raider: 'Raider' };
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -24,7 +29,7 @@ export function freeChamp(main, taken) {
 // S: { cls, own, pick, taken: Set, team: [{ nick, ch, you, locked }] }
 export function champStepHtml(S) {
   const list = roster().filter(r => (!S.cls || r.cls === S.cls) && (!S.own || r.own));
-  const d = champDef(S.pick), st = d.stats || {}, clash = S.taken.has(S.pick);
+  const d = champDef(S.pick), clash = S.taken.has(S.pick);
   const filt = [['', 'All'], ...Object.entries(CLS_NAME)].map(([k, n]) => `<button type="button" data-cls="${k}" class="${S.cls === k ? 'on' : ''}" aria-pressed="${S.cls === k}">${n}</button>`).join('')
     + `<button type="button" data-own class="${S.own ? 'on' : ''}" aria-pressed="${!!S.own}">Owned</button>`;
   const team = S.team.map(t => `<div class="lsmate${t.you ? ' me' : ''}"><span class="chface">${t.ch ? portraitImg(t.ch) : '<i class="cpuq">?</i>'}</span><b>${esc(t.nick)}${t.you ? ' <em>you</em>' : ''}</b><small>${t.ch ? esc(champDef(t.ch).name.split(' ')[0]) + (t.locked ? ' ✓' : '') : t.cpu ? 'Picks at the start' : 'Picking…'}</small></div>`).join('');
@@ -36,11 +41,11 @@ export function champStepHtml(S) {
     <div class="lsbody">
       <div class="lsteam"><h4>Your side</h4>${team}</div>
       <div class="lsgrid">${grid || '<p class="lsnone">No champion fits these filters.</p>'}</div>
-      <div class="lspick"><img class="lssplash" src="${splashSrc(S.pick)}" alt="" draggable="false">
-        <div class="lsinfo"><b>${esc(d.name)}</b><small>${CLS_NAME[(ROSTER.find(r => r.id === S.pick) || {}).cls] || ''}</small>
-          <dl><dt>Health</dt><dd>${st.hp | 0}</dd><dt>Attack</dt><dd>${st.dmg | 0} × ${st.rate}/s</dd><dt>Speed</dt><dd>${st.spd}</dd></dl>
-          <button type="button" class="go lslockin" data-lockin ${clash ? 'disabled' : ''}>${clash ? 'Taken' : 'Lock in'}</button>
-          <small class="lsauto">Not locked by ${LOBBY3.autoLockS} s left: we lock this one.</small></div></div>
+      <div class="lspick"><div class="lstop"><img class="lssplash" src="${splashSrc(S.pick)}" alt="" draggable="false"><div class="lsname"><b>${esc(d.name)}</b><small>${CLS_NAME[(ROSTER.find(r => r.id === S.pick) || {}).cls] || ''}</small></div></div>
+        <div class="csitabs lsitabs" role="tablist" aria-label="About ${esc(d.name)}">${INFO.map(([k, n]) => `<button type="button" role="tab" data-info="${k}" aria-selected="${S.info === k}">${n}</button>`).join('')}</div>
+        <div class="lsinfo">${S.info === 'moves' ? movesTab(d) : S.info === 'army' ? armyTab(d) : S.info === 'lore' ? loreTab(d) : S.info === 'skins' ? skinsRow(S.skin || 'default') + '<p class="lssoon">More skins come with the shop.</p>' : `<div class="csstats">${statRows(d)}</div>`}</div>
+        <button type="button" class="go lslockin" data-lockin ${clash ? 'disabled' : ''}>${clash ? 'Taken' : 'Lock in'}</button>
+        <small class="lsauto">Not locked by ${LOBBY3.autoLockS} s left: we lock this one.</small></div>
     </div></div>`;
 }
 // the search box filters the grid in place (a rebuild would close the phone's keyboard)

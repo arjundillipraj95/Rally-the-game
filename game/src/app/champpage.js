@@ -13,6 +13,7 @@ import { portraitImg, splashSrc, portraitSrc } from '../ui/portraits.js';
 import { UPGRADES } from '../config.js';
 import { setHomeView, previewChamp, homeInfo } from './home.js';
 import { movesTab, movesOpen } from './champmoves.js'; // (MOVES1)
+import { statRows, armyTab, loreTab, skinsRow } from './champinfo.js'; // (LOBBY3: shared with the lobby)
 
 const TABS = [['all', 'All'], ['vanguard', 'Vanguard'], ['striker', 'Striker'], ['raider', 'Raider']];
 const CLS = { vanguard: 'Vanguard', striker: 'Striker', raider: 'Raider' };
@@ -26,7 +27,6 @@ const CS = { tab: 'all', sel: null, info: 'stats' };
 const $ = id => document.getElementById(id);
 const nameOf = r => r.name || `${r.culture} ${CLS[r.cls]}`;
 // a bar's fill from the real number, between the guardrails' floor and ceiling (10%..100%)
-const bar = (v, [lo, hi]) => Math.round(100 * Math.max(.1, Math.min(1, .1 + .9 * (v - lo) / (hi - lo))));
 
 function tile(r) {
   const id = r.id, play = playable(id), own = owned(id), main = myChamp() === id, back = myBackup() === id;
@@ -39,29 +39,6 @@ function tile(r) {
 }
 const lockSvg = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
-function statRows(d) {
-  const s = d.stats, dps = s.dmg * s.rate, rg = !!d.ranged, horse = (d.mount && d.mount.spd) || B.horse, army = (ARMY[d.cls] || ARMY.vanguard).start;
-  const row = (name, shown, pct, kind) => `<div class="csrow"><span>${name}</span><b>${shown}</b><u class="${kind}"><i style="width:${pct}%"></i></u></div>`;
-  return row('Health', s.hp, bar(s.hp, LIM.hp), 'tough')
-    + row('Attack', `${s.dmg} × ${d.levels && d.levels.rate ? d.levels.rate.join('→') : s.rate}/s`, bar(dps, LIM.dps), 'hit')
-    + row('Reach', `${s.reach} m`, rg ? bar(s.reach, LIM.rangedReach) : bar(s.reach, LIM.reach), 'move')
-    + row('Speed', `${s.spd} · ${horse} m/s`, bar(s.spd, LIM.spd), 'move')
-    + row('Army', `${army} to start`, bar(army, [2, 6]), 'move');
-}
-// his soldiers take his shares off the base champion (champions/army.js): shown as ▲ / ▼
-function soldiers(d) {
-  const s = d.stats, pc = v => Math.round((v - 1) * 100), parts = [['health', pc(s.hp / B.hp)], ['damage', pc(s.dmg / B.dmg)], ['rate', pc(s.rate / B.rate)], ['speed', pc(s.spd / B.spd)], [d.ranged ? 'range' : 'reach', pc(d.ranged ? s.reach / B.rangedReach : s.reach / B.reach)]].filter(([, v]) => v);
-  return parts.length ? `<p class="cssold">His soldiers against neutral ones: ${parts.map(([k, v]) => `<b class="${v > 0 ? 'up' : 'down'}">${v > 0 ? '▲' : '▼'}${Math.abs(v)}% ${k}</b>`).join(' ')}</p>` : '<p class="cssold">His soldiers: as the base</p>';
-}
-const UNIT = { foot: { name: 'Footmen', up: ['foot1', 'foot2'] }, arch: { name: 'Archers', up: ['arch1', 'arch2'] }, thr: { name: 'Stone throwers', up: ['thr1', 'thr2'] } };
-function armyTab(d) { // (MENU5: what he recruits, each type's tiers by name, how his men differ, his army ult)
-  const rows = (d.recruits || []).map(k => { const a = (d.army || {})[k], base = UNIT[k] || { name: k, up: [] };
-    const tiers = a ? a.tiers.join(' → ') : ['Base', ...base.up.map(id => (UPGRADES.find(x => x.id === id) || {}).name)].join(' → ');
-    const role = a ? a.role : base.up.map(id => (UPGRADES.find(x => x.id === id) || {}).desc).filter(Boolean).join('; ');
-    return `<div class="csunit"><b>${esc(a ? a.name : base.name)}</b><small>${esc(role)}</small><span>${esc(tiers)}</span></div>`; }).join('');
-  return `<div class="csarmy">${rows}${soldiers(d)}</div>`; // (MOVES1: his army ult moved to Moves)
-}
-function loreTab(d) { const S = d.lines && d.lines.self, line = !S ? '' : Array.isArray(S) ? S[S.length - 1] : (S.crown || S.kill || [''])[0]; return `<div class="cslorebox"><p>${esc(d.lore || '')}</p>${line ? `<p class="csline">“${esc(line)}”</p>` : ''}</div>`; }
 function panel() {
   const id = CS.sel, r = rosterOf(id), d = CHAMPS[id], play = playable(id);
   if (!play) return `<div class="csnote"><b>Coming soon</b><p>${r.launch === 'buy' ? `To earn or buy: ${silver(r.price)} Silver.` : 'Free for everyone at launch.'}</p></div>`;
@@ -71,7 +48,7 @@ function panel() {
     : `<button type="button" class="go" disabled>${lockSvg} ${silver(r.price || 0)} Silver · shop soon</button>`;
   const tabs = [['stats', 'Stats'], ['moves', 'Moves'], ['army', 'Army'], ['lore', 'Lore']].map(([k, n]) => `<button type="button" role="tab" data-info="${k}" aria-selected="${CS.info === k}">${n}</button>`).join('');
   const body = CS.info === 'moves' ? movesTab(d) : CS.info === 'army' ? armyTab(d) : CS.info === 'lore' ? loreTab(d)
-    : `<div class="csstats">${statRows(d)}</div><div class="csskins" role="group" aria-label="Skins"><button type="button" class="skin on" aria-pressed="true" aria-label="Default skin, worn"><span>Default</span></button><span class="skin soon" aria-label="More skins coming with the shop">Soon</span><span class="skin soon" aria-hidden="true">Soon</span></div>`;
+    : `<div class="csstats">${statRows(d)}</div>${skinsRow()}`;
   return `<div class="csitabs" role="tablist" aria-label="About ${esc(d.name)}">${tabs}</div><div class="csbody">${body}</div><div class="csacts">${acts}</div>`;
 }
 // the centre: his story art, with his name over it

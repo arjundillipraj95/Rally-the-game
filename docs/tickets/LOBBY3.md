@@ -13,3 +13,9 @@ Built:
   No lane with LOBBY3.autoLaneS (3) s left: one your side hasn't taken.
 - Classes prefixed `ls` (the Champions screen owns `cs`).
 Done when: r_LOBBY3. Screens: shot_LOBBY3_champ, _lane, _taken.
+
+## LOBBY3b (Arjun 8 Dec): every detail before you lock in
+- The right side of the champion step: his splash and name, then the Champions screen's own tabs: Stats, Moves (all
+  six, tap to open), Army (recruits, tiers, his soldiers' shares), Lore, Skins (Default; more with the shop). The
+  content scrolls; Lock in stays at the bottom. The tab content moved to `app/champinfo.js`, shared with the
+  Champions screen (r_MENU5, r_MOVES1 still pass). r_LOBBY3 checks every tab. Screens: shot_LOBBY3_champ, _moves.

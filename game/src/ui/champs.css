@@ -119,7 +119,7 @@
 .lsfilt button{font:700 11px var(--body);color:#fff;padding:5px 9px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);min-height:32px;}
 .lsfilt button.on{background:var(--gold);color:#1b1512;border-color:var(--gold);}
 .lssearch{width:110px;min-height:32px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;font:600 12px var(--body);padding:0 10px;}
-.lsbody{flex:1;min-height:0;display:grid;grid-template-columns:140px minmax(0,1fr) 230px;gap:8px;}
+.lsbody{flex:1;min-height:0;display:grid;grid-template-columns:140px minmax(0,1fr) 300px;gap:8px;}
 .lsteam{display:flex;flex-direction:column;gap:5px;overflow:auto;}
 .lsteam h4{margin:0;font:800 10px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);}
 .lsmate{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:6px;align-items:center;padding:4px;border-radius:8px;background:rgba(255,255,255,.05);}
@@ -148,5 +148,16 @@
 .mlmine .chface{width:38px;height:38px;border-radius:8px;overflow:hidden;} .mlmine span{display:flex;flex-direction:column;}
 .mlmine small{font:700 10px var(--body);color:var(--dim);text-transform:uppercase;letter-spacing:.07em;} .mlmine b{font:700 14px var(--body);}
 .mlchange{margin-left:auto;min-height:36px;font-size:14px;padding:0 12px;}
-@media (max-height:430px){ .lsbody{grid-template-columns:120px minmax(0,1fr) 200px;} .lshead>b{font-size:19px;} .lsgrid{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));grid-auto-rows:66px;} }
+@media (max-height:430px){ .lsbody{grid-template-columns:112px minmax(0,1fr) 290px;} .lshead>b{font-size:19px;} .lsgrid{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));grid-auto-rows:66px;} }
 .lsinfo>small.lsauto{color:var(--dim);text-transform:none;letter-spacing:0;font-weight:600;}
+/* (LOBBY3b) the right side: his splash and name on top, then his info tabs (scrolling), Lock in at the bottom */
+.lspick{justify-content:flex-start;gap:4px;padding:0 0 6px;background:rgba(255,255,255,.04);}
+.lstop{position:relative;flex:none;height:92px;overflow:hidden;}
+.lstop .lssplash{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;}
+.lsname{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 4px;background:linear-gradient(transparent,rgba(0,0,0,.9));display:flex;align-items:baseline;gap:8px;}
+.lsname b{font:400 20px/1 var(--display);letter-spacing:.03em;} .lsname small{font:700 10px var(--body);color:var(--gold);text-transform:uppercase;letter-spacing:.08em;}
+.lsitabs{flex:none;margin:0 6px;} .lsitabs button{min-height:30px;font-size:11px;padding:0 6px;}
+.lsinfo{flex:1;min-height:0;overflow-y:auto;padding:2px 8px;font-size:11px;}
+.lssoon{margin:6px 0 0;font:600 11px var(--body);color:var(--dim);}
+.lspick .lslockin{flex:none;margin:0 8px;min-height:42px;font-size:19px;}
+.lspick .lsauto{margin:0 8px;font:600 10px var(--body);color:var(--dim);}

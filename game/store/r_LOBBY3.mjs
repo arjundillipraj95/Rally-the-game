@@ -15,6 +15,12 @@ await A.waitForFunction(() => document.querySelector('#mlPop:not([hidden]) .lsch
 const g0 = await A.evaluate(() => ({ ids: [...document.querySelectorAll('#mlPop .lsch')].map(b => b.dataset.ch), on: (document.querySelector('#mlPop .lsch.on') || {}).dataset?.ch, lock: !!document.querySelector('#mlPop [data-lockin]'), lane: !!document.querySelector('#mlPop [data-lane]') }));
 ok(g0.ids.length >= 4 && g0.on === 'titus' && g0.lock && !g0.lane, `step 1: the grid, your main picked, Lock in, no lanes yet (${g0.ids})`);
 await A.screenshot({ path: 'store/shot_LOBBY3_champ.png' });
+for (const [k, want] of [['moves', '.mvrow'], ['army', '.csunit'], ['lore', '.cslorebox'], ['skins', '.csskins'], ['stats', '.csrow']]) {
+  await A.evaluate(k => document.querySelector(`#mlPop [data-info="${k}"]`).click(), k); await sleep(200);
+  const n = await A.evaluate(w => document.querySelectorAll('#mlPop .lsinfo ' + w).length, want);
+  ok(n > 0, `his ${k} tab shows (${n} ${want})`);
+  if (k === 'moves') await A.screenshot({ path: 'store/shot_LOBBY3_moves.png' });
+}
 await A.evaluate(() => document.querySelector('#mlPop [data-cls="striker"]').click()); await sleep(300);
 const f = await A.evaluate(() => [...document.querySelectorAll('#mlPop .lsch')].map(b => b.dataset.ch));
 ok(f.length && f.every(id => id === 'devi'), `Striker shows strikers only (${f})`);
@@ -24,7 +30,7 @@ const sr = await A.evaluate(() => [...document.querySelectorAll('#mlPop .lsch')]
 ok(sr.join() === 'sigrun', `search "sig" finds Sigrun (${sr})`);
 await A.fill('#mlPop .lssearch', ''); await sleep(200);
 await A.evaluate(() => document.querySelector('#mlPop .lsch[data-ch="devi"]').click()); await sleep(1200);
-const p = await A.evaluate(() => ({ on: document.querySelector('#mlPop .lsch.on').dataset.ch, name: document.querySelector('#mlPop .lsinfo b').textContent, main: localStorage.getItem('rally-champ') }));
+const p = await A.evaluate(() => ({ on: document.querySelector('#mlPop .lsch.on').dataset.ch, name: document.querySelector('#mlPop .lsname b').textContent, main: localStorage.getItem('rally-champ') }));
 ok(p.on === 'devi' && /Devi/.test(p.name) && p.main === 'titus', `picking Devi shows her on the right; main stays Titus (${p.name}, ${p.main})`);
 await A.evaluate(() => document.querySelector('#mlPop [data-lockin]').click()); await sleep(500);
 const l = await A.evaluate(() => ({ lane: !!document.querySelector('#mlPop [data-lane]'), card: (document.querySelector('#mlPop .mlmine b') || {}).textContent, done: document.querySelector('#mlPop [data-done]').disabled }));
@@ -45,8 +51,7 @@ const t = await A.evaluate(async () => {
 ok(t.dis && t.tag === 'Taken' && t.lock === 'Taken' && /Devi/.test(t.mate), `a teammate's champion is Taken and his pick shows on the left (${t.mate})`);
 await A.screenshot({ path: 'store/shot_LOBBY3_taken.png' });
 // 15 s left and not locked: locked for you on a free champion
-const a = await A.evaluate(async () => { const M = await import('/src/ui/matchlobby.js'), L = JSON.parse(JSON.stringify(M.mlState().L)); L.endsIn = 15000; M.mlRender(L);
-  await new Promise(z => setTimeout(z, 800)); return { step: M.mlState().step, locked: M.mlState().locked, ch: (await import('/src/champions/index.js')).myChamp() }; });
+const a = await A.evaluate(async () => { const M = await import('/src/ui/matchlobby.js'), L = JSON.parse(JSON.stringify(M.mlState().L)); L.endsIn = 15000; M.mlRender(L); M.mlAutos(); return { step: M.mlState().step, locked: M.mlState().locked, ch: (await import('/src/champions/index.js')).myChamp() }; });
 ok(a.step === 'lane' && a.locked, `with 15 s left you're locked in (${a.ch})`);
 const fc = await A.evaluate(async () => { const C = await import('/src/ui/champselect.js'); return [C.freeChamp('devi', new Set(['devi'])), C.freeChamp('titus', new Set(['devi']))]; });
 ok(fc[0] !== 'devi' && fc[1] === 'titus', `a locked pick a teammate holds moves to a free champion; a free main stays (${fc})`);

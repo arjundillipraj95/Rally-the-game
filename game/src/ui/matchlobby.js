@@ -6,7 +6,7 @@ import { ON, online } from '../net/online.js';
 import { G } from '../core/state.js';
 import { portraitImg, splashSrc } from './portraits.js';
 import { myChamp, setPick, thePick, champDef } from '../champions/index.js';
-import { champStepHtml, applySearch, freeChamp } from './champselect.js';
+import { champStepHtml, applySearch, freeChamp, movesOpen } from './champselect.js';
 const face = id => `<span class="chface">${portraitImg(id || CHAMP.bot)}</span>`; // (MENU1: the champion's picture beside each name)
 const cpuFace = () => '<span class="chface cpuq">?</span>'; // (FX3: a computer picks its champion at the start (BOT1): a ? till then)
 
@@ -14,7 +14,7 @@ const $ = id => document.getElementById(id);
 export const LANE_NAME = { L: 'Left', J: 'Jungle', R: 'Right' };
 // (MATCH1: every lobby is The Crown, 12 captains; the party's size is shown elsewhere)
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const ML = { room: null, open: false, ask: null, L: null, cls: '', own: false, q: '', step: 'champ', locked: false }; // (LOBBY3: champion step, then lane)
+const ML = { room: null, open: false, ask: null, L: null, cls: '', own: false, q: '', step: 'champ', locked: false, info: 'stats' }; // (LOBBY3: champion step, then lane)
 const mine = L => { const me = ON.me && ON.me.id; for (const [c, sd] of L.sides.entries()) { const k = sd.findIndex(x => x && x.id === me); if (k >= 0) return { c, k, x: sd[k] }; } return null; };
 
 function el(id, cls, html) {
@@ -30,6 +30,9 @@ function bind() {
     if (b.dataset.lane) { online.lane(b.dataset.lane); if (me) me.x.lane = b.dataset.lane; render(); }
     else if (b.dataset.cls != null) { ML.cls = b.dataset.cls; render(); } // (LOBBY3: the class filter)
     else if (b.dataset.own != null) { ML.own = !ML.own; render(); }
+    else if (b.dataset.info) { ML.info = b.dataset.info; render(); } // (LOBBY3b: his Stats / Moves / Army / Lore / Skins)
+    else if (b.dataset.move) { if (!b.dataset.flat) { movesOpen.has(b.dataset.move) ? movesOpen.delete(b.dataset.move) : movesOpen.add(b.dataset.move); ML.html = null; render(); } }
+    else if (b.dataset.skin) { ML.skin = b.dataset.skin; render(); }
     else if (b.dataset.ch) { if (b.disabled) return; choose(b.dataset.ch); }
     else if (b.dataset.lockin != null) { if (!b.disabled) lockIn(); }
     else if (b.dataset.change != null) { ML.locked = false; ML.step = 'champ'; render(); }
@@ -58,6 +61,7 @@ export function mlOpen() { if (!ML.L) return; ML.open = true; render(); }
 export function mlHide() { ML.html = null; ML.L = null; ML.room = null; ML.open = false; ML.ask = null; const p = $('mlPop'); if (p) p.hidden = true; }
 export function mlClock() { const L = ML.L; return L ? Math.max(0, L.endsIn - (performance.now() - L.at)) : 0; }
 export const mlState = () => ML;
+export const mlAutos = () => autos(); // (tests)
 
 function choose(id) { const me = mine(ML.L); setPick(id); online.pick(id); if (me) me.x.ch = id; render(); }
 function takenNow() { const L = ML.L, me = L && mine(L); return new Set(me ? L.sides[me.c].filter(x => x && x.id !== me.x.id && x.ch).map(x => x.ch) : []); }
@@ -75,7 +79,7 @@ function render() {
   if (!ML.open) return;
   if (ML.step === 'champ' && me) { // (LOBBY3 step 1)
     const taken = takenNow(), team = L.sides[me.c].map(x => x ? { nick: x.nick, ch: x.id === me.x.id ? myChamp() : x.ch, you: x.id === me.x.id, locked: x.id === me.x.id ? ML.locked : !!x.ready } : { nick: 'Computer', ch: null, cpu: true });
-    const html = champStepHtml({ cls: ML.cls, own: ML.own, pick: myChamp(), taken, team, clock: ML.clockTxt });
+    const html = champStepHtml({ cls: ML.cls, own: ML.own, pick: myChamp(), taken, team, clock: ML.clockTxt, info: ML.info, skin: ML.skin });
     if (html !== ML.html) { ML.html = html; pop.innerHTML = `<div class="mlbox lsbox">${html}</div>`; const q = pop.querySelector('.lssearch'); q.value = ML.q; q.addEventListener('input', () => { ML.q = q.value; applySearch(pop, ML.q); }); applySearch(pop, ML.q); }
     return;
   }
