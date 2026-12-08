@@ -41,6 +41,7 @@ export function msgText(k, a) {
     case 'focusDone': return mine(a[0]) ? ['Group destroyed', 'Your men fall back in', '#ffcf3a'] : null;
     case 'left': return [`${nm(a[0])}'s player left`, 'The computer takes over their army', css(a[0])];
     case 'rejoined': return ['Back in the battle', 'Your phone froze for a moment and another phone took over hosting. Play on', css(a[0])];
+    case 'switchHost': return ['Switching host…', 'A better connection takes over. Play on', '#ffd23a']; // (NET2)
     case 'newHost': return mine(a[0]) ? ['The host left: your phone runs the battle now', 'Play on. Everyone else is linking back up', css(a[0])] : ['The host left', `${nm(a[0])}'s phone runs the battle now. Play on`, css(a[0])];
     case 'idle': return mine(a[0]) ? ['You went quiet', 'The computer is leading your army. Move to take it back', css(a[0])] : null;
     case 'back': return mine(a[0]) ? ['Welcome back', 'Your army is yours again', css(a[0])] : null;

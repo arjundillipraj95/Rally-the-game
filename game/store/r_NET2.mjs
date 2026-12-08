@@ -1,45 +1,41 @@
-// NET2 check (crown2online's setup, then): on a joined phone the host's ult shows its wind-up body, the joined player's own
-// ult shows his banner, and a Testudo's men walk. node store/r_NET2.mjs (bash store/servers.sh first)
-// Dev check: the new Crown online (?crown2=1). Late join (needs `wrangler dev` in /online on :8787 and the peer server on :9000): two players become
-// friends, form a party, search Duo together, the lobby starts, the host's phone opens the battle and the
-// friend links up: both in one Crown battle, on the same side.
+// NET2: a host whose own link collapses steps down: everyone hands over at once to the best-connected phone, and the old
+// host comes straight back in as a player in its own army.
 import { chromium } from 'playwright';
-const opts = { executablePath: '/opt/pw-browsers/chromium', args: ['--disable-features=WebRtcHideLocalIpsWithMdns', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] };
-const b1x = await chromium.launch(opts), b2x = await chromium.launch(opts);
-const pages = [];
-for (const [b, nick] of [[b1x, 'Arjun'], [b2x, 'Ravi']]) {
-  const ctx = await b.newContext({ viewport: { width: 844, height: 390 } });
-  await ctx.addInitScript(nick => { window.__testSheet = null; window.__PEER_OPTS = { host: '127.0.0.1', port: 9000, path: '/', secure: false, config: { iceServers: [] } }; localStorage.setItem('rally-tutorial-done', '1'); localStorage.setItem('rally-quality', 'low'); localStorage.setItem('fb-nick', nick); }, nick);
-  const p = await ctx.newPage(); p.on('pageerror', e => console.log(nick, 'ERR', e.message)); pages.push(p);
-  await p.goto('http://127.0.0.1:8766/?online=http://127.0.0.1:8787&' + (process.env.Q ?? '?crown2=1').replace(/^\?/, '')); // (Q='?crown2=1&roles=1' for roles on, as crown2sim)
+const opts = { executablePath: '/opt/pw-browsers/chromium', args: ['--disable-features=WebRtcHideLocalIpsWithMdns', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] };
+let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
+const bs = [], pages = [];
+for (let i = 0; i < 3; i++) {
+  const b = await chromium.launch(opts); bs.push(b);
+  const ctx = await b.newContext({ viewport: { width: 851, height: 393 } });
+  await ctx.addInitScript(() => { window.__PEER_OPTS = { host: '127.0.0.1', port: 9000, path: '/', secure: false, config: { iceServers: [] } }; window.__testSheet = true; localStorage.setItem('rally-tutorial-done', '1'); localStorage.setItem('rally-quality', 'low'); });
+  const p = await ctx.newPage(); p.on('pageerror', e => console.log(i, 'ERR', e.message)); pages.push(p);
+  await p.goto('http://127.0.0.1:8766/');
 }
-const [A, B] = pages, sleep = ms => new Promise(r => setTimeout(r, ms));
-const ev = (p, f) => p.evaluate(f);
-await A.waitForFunction(() => document.getElementById('friendsSub').textContent !== 'Connecting…', null, { timeout: 20000 }); await sleep(1500);
-const codeB = await B.evaluate(async () => { const ON = window.__on.ON; for (let k = 0; k < 60 && !(ON.me && ON.me.id); k++) await new Promise(r => setTimeout(r, 500)); return ON.me && ON.me.id; });
-console.log('B code', codeB);
-await A.click('#friendsBtn'); await A.fill('#fAddCode', codeB); await A.click('#fAddBtn'); await sleep(800);
-await B.click('#friendsBtn'); await B.waitForSelector('[data-acc]'); await B.click('[data-acc]'); await sleep(800);
-await A.click('#friendsDone'); await B.click('#friendsDone'); await sleep(500);
-// Arjun starts a Solo battle alone; once it's running, Ravi joins it from his friends list
-await A.click('#segFmt button[data-v="0"]'); await A.click('#playBtn');
-console.log('waiting for Arjun\'s battle to start (60 s)...');
-await A.waitForFunction(() => window.__fb && window.__fb.G.state === 'play' && window.__fb.G.role === 'host', null, { timeout: 120000 });
-await sleep(3000);
-await B.click('#friendsBtn'); await sleep(800); await B.waitForSelector('[data-join]'); await B.click('[data-join]');
-await B.waitForFunction(() => window.__fb && window.__fb.G.state === 'play', null, { timeout: 60000 }); await sleep(3000);
-const T = await A.evaluate(() => Math.round(window.__fb.G.T)); console.log('joined at battle time', T);
-let fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fail++; };
-const hostId = await A.evaluate(async () => { const { G } = window.__fb, stats = await import('/src/champions/stats.js'), A2 = await import('/src/core/sim/abilities.js'), army = await import('/src/core/sim/army.js');
-  for (const s of G.teams) if (s) { s.lvl = 7; s.cds = {}; } const p = G.player; if (p.mounted) army.dismount(p, false); stats.applyChamp(p);
-  A2.useAbility(p.ti, 'ult', { x: p.x + Math.sin(p.face) * 6, z: p.z + Math.cos(p.face) * 6 }); return p.id; });
-await sleep(300);
-const b1 = await B.evaluate(id => { const u = window.__fb.G.units.find(o => o.id === id); return { act: u && u.act && u.act.name, pose: u && u.posefx && u.posefx.name }; }, hostId);
-ok(!!(b1.act || b1.pose), `joined phone: the host's ult shows its body (${JSON.stringify(b1)})`);
-// (the joined player's own ult rides the same 'fxult' moment onto G.player, which is his unit in G.units: net/netgame.js)
-const ids = await A.evaluate(async () => { const { G } = window.__fb, sim = await import('/src/core/sim.js'), p = G.player; const men = [0, 1, 2, 3].map(i => { const u = sim.mkUnit(p.ti, p.x + (i - 1.5) * 1.2, p.z - 2, 'foot'); u.thinkT = 1e9; return u; });
-  G.teams[p.ti].cds = {}; G.teams[p.ti].rally = 100; window.__fb.rally({ x: p.x + Math.sin(p.face) * 8, z: p.z + Math.cos(p.face) * 8 }); return men.map(o => o.id); });
-let w = 0; for (let k = 0; k < 8; k++) { await sleep(250); w = Math.max(w, await B.evaluate(ids => Math.max(0, ...ids.map(id => window.__fb.G.units.find(o => o.id === id)).filter(Boolean).map(o => Math.hypot(o.vx || 0, o.vz || 0))), ids)); }
-ok(w > .8, `joined phone: Testudo's men walk (${w.toFixed(2)} m/s)`);
-await b1x.close(); await b2x.close();
-console.log(fail ? `${fail} FAILED` : 'ALL PASS'); process.exit(fail ? 1 : 0);
+const [A, B, Cp] = pages; await A.waitForTimeout(1500);
+await A.click('#mpBtn'); await A.fill('#nick', 'Host'); await A.click('#hostBtn'); await A.waitForTimeout(2500);
+const code = await A.evaluate(() => document.getElementById('codeTxt').textContent);
+const aTi = await A.evaluate(() => window.__fb.info.myTi);
+await B.click('#mpBtn'); await B.fill('#nick', 'Ana'); await B.fill('#codeIn', code); await B.click('#joinBtn');
+await B.waitForFunction(() => !document.getElementById('ovLobby').hidden, null, { timeout: 30000 }); await B.waitForTimeout(800);
+await B.click('#seats .seatcol:nth-child(' + (((aTi + 1) % 4) + 1) + ') .seat'); await B.waitForTimeout(1200);
+await Cp.click('#mpBtn'); await Cp.fill('#nick', 'Cy'); await Cp.fill('#codeIn', code); await Cp.click('#joinBtn');
+await Cp.waitForFunction(() => !document.getElementById('ovLobby').hidden, null, { timeout: 30000 }); await Cp.waitForTimeout(800);
+await Cp.click('#seats .seatcol:nth-child(' + (((aTi + 2) % 4) + 1) + ') .seat'); await Cp.waitForTimeout(1200);
+await A.click('#startBtn'); await Cp.waitForFunction(() => window.__fb.G.state === 'play', null, { timeout: 30000 }); await B.waitForFunction(() => window.__fb.G.state === 'play', null, { timeout: 30000 }); await B.waitForTimeout(4000);
+const tis = await Promise.all([A, B, Cp].map(p => p.evaluate(() => window.__fb.G.myTi)));
+await A.evaluate(() => window.__fb.G.T = Math.max(window.__fb.G.T, 40)); await B.waitForTimeout(3000);
+// A's link collapses: slow to everyone and to the Hub; B is the best phone
+for (const [p, r] of [[A, 600], [B, 40], [Cp, 90]]) await p.evaluate(r => { const O = window.__on && window.__on.ON; if (O) O.rtt = r; }, r);
+await A.evaluate(async () => { const C = await import('/src/config.js'); Object.assign(C.STEPDOWN, { pingMs: -1, holdS: 1, minT: 0 }); });
+await B.waitForFunction(() => window.__fb.info.net && window.__fb.info.net.role === 'host', null, { timeout: 30000 }).catch(() => {});
+const roles = await Promise.all([A, B, Cp].map(p => p.evaluate(() => window.__fb.info.net && window.__fb.info.net.role)));
+ok(roles[1] === 'host', `the best-connected phone hosts now (${roles})`);
+await A.waitForFunction(() => window.__fb.info.net && window.__fb.info.net.role === 'client' && window.__fb.G.state === 'play', null, { timeout: 45000 }).catch(() => {});
+const a2 = await A.evaluate(() => ({ role: window.__fb.info.net && window.__fb.info.net.role, ti: window.__fb.G.myTi, state: window.__fb.G.state }));
+ok(a2.role === 'client' && a2.ti === tis[0] && a2.state === 'play', `the old host is back in as a player in its own army (${JSON.stringify(a2)})`);
+const c2 = await Cp.evaluate(() => ({ role: window.__fb.info.net && window.__fb.info.net.role, state: window.__fb.G.state }));
+ok(c2.role === 'client' && c2.state === 'play', `the third phone plays on (${JSON.stringify(c2)})`);
+ok(await B.evaluate(ti => window.__fb.G.teams[ti].human, tis[0]), 'the new host gives the old host its army back');
+await A.screenshot({ path: 'store/shot_NET2.png' });
+for (const b of bs) await b.close();
+console.log(fails ? `${fails} FAILED` : 'ALL OK'); process.exit(fails ? 1 : 0);

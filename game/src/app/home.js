@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { walkable, buildNav } from '../core/nav.js';
 import { TEAMS, MAPS, FEEL } from '../config.js';
-import { G, colorOf, activeFrom } from '../core/state.js';
+import { G, bus, colorOf, activeFrom } from '../core/state.js';
 import { startMatch, mkUnit, newTeams } from '../core/sim.js';
 import { makeLayout, gatePos, groundY, W } from '../core/world.js';
 import { renderer, scene, camera, followSun } from '../render/scene.js';
@@ -73,6 +73,7 @@ function beginMatch(humans, active) {
   startTutorial();
   if (!S.noIntro && !devNoIntro()) { G.state = 'intro'; startIntro(G.player); } // (the opening: every real battle, solo or hosted; never the warm-up; dev tests skip it unless they ask)
 }
+bus.on('stepdownFailed', () => { if (!session.NET) netLeave("Couldn't link up with the new host. Tap Rejoin battle."); }); // (NET2)
 setNetHooks({ onMatchStart: viewForMatch, onLobby: () => showLobby(),
   onAbort: msg => { // (REJOIN1) lost the host mid-battle: back to the menu, which keeps trying to get you back in by itself
     if (/ended the battle/.test(msg)) forgetRejoin();

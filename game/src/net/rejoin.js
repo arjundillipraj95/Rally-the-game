@@ -37,7 +37,7 @@ function paint() {
 }
 
 // the codes the battle may be under now: the last one known, then the hand-overs after it
-function codes(r) { const out = [r.code]; for (let g = r.gen + 1; g <= r.gen + REJOIN.ahead; g++) out.push(r.base + 'H' + g); if (r.gen && !out.includes(r.base)) out.push(r.base); return out; }
+function codes(r, skip) { const out = skip ? [] : [r.code]; for (let g = r.gen + 1; g <= r.gen + REJOIN.ahead; g++) out.push(r.base + 'H' + g); if (r.gen && !out.includes(r.base)) out.push(r.base); return out; }
 
 async function tryCode(r, code) {
   let room = null; try { room = await makeP2PRoom(code, false); } catch (e) { return null; }
@@ -56,10 +56,10 @@ async function tryCode(r, code) {
 }
 
 // one go at every code; true when back in the battle (or at its results)
-export async function rejoin() {
+export async function rejoin(skip = false) {
   const r = read(); if (!r || trying || session.NET) return false;
   trying = true; paint(); status('Finding your battle…');
-  let got = null; const list = codes(r);
+  let got = null; const list = codes(r, skip);
   for (let i = 0; i < list.length && !got; i++) { status(`Finding your battle… ${i + 1}/${list.length}`); got = await tryCode(r, list[i]); if (session.NET) { if (got) got.room.leave(); got = null; break; } }
   trying = null;
   if (!got) { paint(); if (!autoUntil || Date.now() > autoUntil) { status("Can't reach it. Tap to try again"); } return false; }
@@ -84,7 +84,14 @@ export async function autoRejoin() {
   autoUntil = 0; paint();
 }
 
+// (NET2) this phone stepped down as host: straight back in as a player under the next host
+async function afterStepDown() {
+  const until = Date.now() + REJOIN.autoS * 1000; status('Switching host…');
+  while (Date.now() < until && read() && !session.NET) { if (await rejoin(true)) return; await new Promise(z => setTimeout(z, 1500)); }
+  if (!session.NET) bus.emit('stepdownFailed');
+}
 export function bindRejoin() {
+  bus.on('stepdown', afterStepDown);
   const b = $('rejoinBtn'); if (b) b.addEventListener('click', () => { autoUntil = 0; rejoin(); });
   setInterval(keep, 1000); keep();
 }

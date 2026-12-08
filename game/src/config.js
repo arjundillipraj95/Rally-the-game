@@ -37,6 +37,9 @@ export const HANDOVER = {
 // (LOBBY3, Arjun 8 Dec) the two-step lobby: not locked in with autoLockS s left, your current pick (your main unless
 // you chose) is locked for you; no lane with autoLaneS s left, you get one your side hasn't taken
 export const LOBBY3 = { autoLockS: 20, autoLaneS: 3 };
+// (NET2, Arjun 8 Dec) the host steps down: joined phones' median ping to it over pingMs for holdS s, and its own round
+// trip to the Hub at least ratio x the best joined phone's; not before minT s of battle
+export const STEPDOWN = { pingMs: 350, holdS: 15, ratio: 2, minT: 30, leaveMs: 600 };
 export const REJOIN = { ahead: 3, waitS: 10, autoS: 60, key: 'rally-rejoin' };
 export const CROWN = {
   breakout: 15, siege: 240, // (the break-out countdown at the start; castles stormable from 4:00)

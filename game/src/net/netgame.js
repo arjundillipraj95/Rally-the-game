@@ -6,7 +6,7 @@ import { pierceInput } from '../core/sim/deviShots.js'; // (FIX9)
 import { holdingTick } from '../core/sim/holding.js'; // (HEAL1)
 import { wolfRider, flyPounce, pounceStep, flySpin, spinStep, flyHunt, huntStep } from '../core/sim/sigrun.js'; // (C5b-C5e)
 import { flyLunge, lungeStep } from '../core/sim/wolflunge.js'; // (LUNGE1)
-import { CROWN2, CROWN26, SMOOTH, FEEL, NEUTRAL, HANDOVER } from '../config.js';
+import { CROWN2, CROWN26, SMOOTH, FEEL, NEUTRAL, HANDOVER, STEPDOWN } from '../config.js';
 import { SHOUTS, CROWN, HUMAN_CAPTAIN, ARMOUR, RHYTHM, BASH, EVADE, TEAMS, MAPS, KINDS, STATS, RECRUITS, ORDERS, UPGRADES, WEAPONS, WEAPON_NAMES, CAPTAIN_COMBAT, HOLD_ATK, PARRY, STONE } from '../config.js';
 import { G, bus, colorOf, isEnemyTi, activeFrom, ARMIES, duoStr, duoParse } from '../core/state.js';
 import { makeLayout, groundY, clamp, rnd, turn, angDiff } from '../core/world.js';
@@ -28,6 +28,7 @@ import { floatText } from '../render/effects.js';
 import { cam, CAM_PITCH } from '../render/camera.js';
 import { pingTick, pingPong, pingMedian } from './ping.js';
 import { sameBuild } from './version.js'; // (P0.7b)
+import { shouldStepDown, myHubRtt } from './stepdown.js'; // (NET2)
 import { freshGates } from '../core/sim/forts.js';
 import { applyChamp, champHp, champReach, paceOf } from '../champions/stats.js';
 import { unitRow } from '../champions/army.js';
@@ -122,6 +123,8 @@ export function netHostSend() {
   if (NET.me === 'me') { const id = myPeer(NET.room); if (id) { const t = NET.seats.me; delete NET.seats.me; NET.me = id; if (t !== undefined) NET.seats[id] = t; } } // (a battle that began before this phone knew its own link name: put the name right, or joined phones can't tell the host is a player and show a computer captain's name for him)
   const pres = { role: 'host', ph: G.state === 'end' ? 'end' : 'play', seed: G.seed, mode: G.mode, map: G.map.id, diff: G.diff, time: G.time, tgt: G.target, al: G.ALLY.join(''), duo: duoStr(G.duo), seats: NET.seats, nick: session.myNick || 'Host', lk: (G.looks || []).map(lookCode).join(','), ch: champCode(), cr: Array.from({ length: ARMIES }, (_, i) => (G.crests && G.crests[i]) | 0).join(''), n: ++NET.snapN, s: encodeSnap(), m: NET.msgs };
   if (G.state === 'end' && G.endInfo) { pres.res = [G.endInfo.w, G.endInfo.why]; pres.kl = G.teams.map(t => t.kills | 0).join(','); pres.st = G.teams.map(t => [t.capK | 0, t.menK | 0, t.falls | 0, t.lost | 0, Math.round(t.earned || 0), t.spent | 0, t.dist | 0, t.gold | 0, t.recruits | 0, t.assists | 0, t.cover | 0, t.objA | 0].join(',')).join(';'); pres.hl = G.teams.map(t => t.hl ? Object.entries(t.hl).map(([k, v]) => k + ':' + v).join(',') : '').join(';'); }
+  if (!NET.steppedDown && shouldStepDown(NET)) stepDown(NET, pres); // (NET2)
+  if (NET.steppedDown) pres.sd = 1;
   if (NET.pg) pres.pg = Object.entries(NET.pg).filter(([ti]) => Object.values(NET.seats).includes(+ti)).map(([ti, v]) => ti + ':' + v).join(','); // (NET1)
   if (NET.gone && NET.gone.size) pres.gn = [...NET.gone].join(','); // (REJOIN1: seats waiting for their player, so a new host keeps them)
   pres.ht = Math.round(performance.now()); // (P0.7: the host's clock, so phones can space snapshots as they were sent, not as they arrived)
@@ -182,6 +185,7 @@ export function netHostReadInputs() {
     const ti = NET.seats[p.peer]; if (ti === undefined) continue;
     const pr = p.presence || {}; if (pr.seed !== G.seed || pr.ph !== 'play') continue;
     if (typeof pr.pg === 'number') (NET.pg || (NET.pg = {}))[ti] = pr.pg; // (NET1: each phone's ping to the host, for picking the next host)
+    if (typeof pr.hr === 'number') (NET.hr || (NET.hr = {}))[ti] = pr.hr; // (NET2: its round trip to the Hub)
     const s = G.teams[ti], L = s.leader;
     { // idle for 30 s: the computer plays their army until they touch the controls again
       const idle = NET.idle || (NET.idle = {}), sig = [Array.isArray(pr.cap) ? Math.round(pr.cap[1] * 2) + ',' + Math.round(pr.cap[2] * 2) : '', pr.atk, pr.par, pr.ahN, pr.ride, pr.chg, pr.vly, pr.ord, pr.evN, pr.blk, pr.ah].join('|');
@@ -469,8 +473,8 @@ export function clientTick(dt) {
   const NET = session.NET;
   const hostP = NET.room.peers().find(p => p.peer === NET.hostPeer);
   if (NET.handing) { /* (the battle is changing hands: hold still a moment) */ }
-  else if (!hostP) {
-    if (!NET.hostGoneAt) NET.hostGoneAt = performance.now();
+  else if (!hostP || NET.sd) { // (NET2: a host that steps down hands over at once)
+    if (!NET.hostGoneAt) NET.hostGoneAt = performance.now() - (NET.sd ? 1e7 : 0);
     const linkUp = NET.room.hostOpen ? NET.room.hostOpen() : false; // (F24: a silent host whose link is still open is probably frozen for a moment: give it longer)
     if (performance.now() - NET.hostGoneAt > (linkUp ? HANDOVER.silentMs : HANDOVER.closedMs)) {
       if (G.state === 'play' && NET.lastSeats) { NET.handing = true; handover().then(ok => { if (!ok) hooks.onAbort('The host left the battle.'); }); }
@@ -481,6 +485,7 @@ export function clientTick(dt) {
     if (G.c2 && G.state === 'play') holdingTick(dt); // (HEAL1: the castle heal's "+20"s; the host does the healing)
     const hp = hostP.presence || {};
     if (hp.seats && typeof hp.seats === 'object') { NET.lastSeats = hp.seats; seatHumans(hp.seats); }
+    if (hp.sd && !NET.sd) { NET.sd = true; bus.emit('msg', { k: 'switchHost', a: [] }); } // (NET2)
     C.pg = typeof hp.pg === 'string' ? Object.fromEntries(hp.pg.split(',').filter(Boolean).map(x => x.split(':').map(Number))) : {}; // (NET1)
     C.gone = typeof hp.gn === 'string' && hp.gn ? hp.gn.split(',').map(Number) : []; // (REJOIN1)
     if (hp.ph === 'gone') { hooks.onAbort('The host ended the battle.'); return false; } // (the host chose to leave)
@@ -580,7 +585,7 @@ export function clientTick(dt) {
   // send my captain and my buttons
   if ((performance.now() - C.sendAt > 66 || C.sendNow) && G.state === 'play') {
     C.sendAt = performance.now(); C.sendNow = false;
-    const pres = { role: 'player', pg: pingMedian(NET) ?? undefined, ac: aimChampPref() ? 1 : 0, gs: (G.player && G.player.stickSide) | 0, sh: C.inp.sh || 0, shK: C.inp.shK || 0, shX: C.inp.shX, shZ: C.inp.shZ, want: G.myTi, nick: session.myNick || 'Captain', ph: 'play', seed: G.seed, evN: C.inp.evN, evK: C.inp.evK, rly: C.inp.rly, rb: C.inp.rb, bsh: C.inp.bsh, dl: C.inp.dl, dlId: C.inp.dlId, foc: C.inp.foc, par: C.inp.par, ahN: C.inp.ahN, ahD: C.inp.ahD, ah: C.inp.ah, atk: C.inp.atk, ride: C.inp.ride, vly: C.inp.vly, vat: C.inp.vat, chg: C.inp.chg, ab: C.inp.ab, abAt: C.inp.abAt, pc: C.inp.pc, rec: C.inp.rec, up: C.inp.up, ord: C.inp.ord, hold: C.inp.hold, face: C.inp.face, blk: inp.blockHeld ? 1 : 0 };
+    const pres = { role: 'player', pg: pingMedian(NET) ?? undefined, hr: myHubRtt() || undefined, ac: aimChampPref() ? 1 : 0, gs: (G.player && G.player.stickSide) | 0, sh: C.inp.sh || 0, shK: C.inp.shK || 0, shX: C.inp.shX, shZ: C.inp.shZ, want: G.myTi, nick: session.myNick || 'Captain', ph: 'play', seed: G.seed, evN: C.inp.evN, evK: C.inp.evK, rly: C.inp.rly, rb: C.inp.rb, bsh: C.inp.bsh, dl: C.inp.dl, dlId: C.inp.dlId, foc: C.inp.foc, par: C.inp.par, ahN: C.inp.ahN, ahD: C.inp.ahD, ah: C.inp.ah, atk: C.inp.atk, ride: C.inp.ride, vly: C.inp.vly, vat: C.inp.vat, chg: C.inp.chg, ab: C.inp.ab, abAt: C.inp.abAt, pc: C.inp.pc, rec: C.inp.rec, up: C.inp.up, ord: C.inp.ord, hold: C.inp.hold, face: C.inp.face, blk: inp.blockHeld ? 1 : 0 };
     if (me && !me.dead) pres.cap = [me.id, r2(me.x), r2(me.z), r2(me.face), r1(me.vx), r1(me.vz), r2(me.jy || 0), Math.max(0, WEAPONS.indexOf(me.weapon || 'sword'))];
     NET.room.presence(pres).catch(() => {});
   }
@@ -617,6 +622,11 @@ async function seekMovedBattle(NET) {
 // becomes the host (from its last snapshot) and opens the battle again under a new code that every
 // phone can work out; everyone else links up to it and is given their own army back. Nobody is sent
 // home because one phone dropped.
+// (NET2) the host's own link has collapsed: tell everyone (sd in the snapshot), leave, and come back in as a player
+function stepDown(NET) {
+  NET.steppedDown = true; bus.emit('msg', { k: 'switchHost', a: [] });
+  setTimeout(() => { if (session.NET !== NET) return; try { NET.room.leave(); } catch (e) {} session.NET = null; G.role = 'solo'; bus.emit('stepdown'); }, STEPDOWN.leaveMs);
+}
 async function handover() {
   const NET = session.NET, oldRoom = NET.room;
   // (NET1, P0.9) the phone with the best link takes over: lowest ping to the old host, then the lowest seat (every phone
@@ -649,7 +659,7 @@ async function handover() {
   }
   if (!room) return false;
   try { await oldRoom.leave(); } catch (e) {}
-  Object.assign(NET, { room, name: code, base, gen, hostPeer: null, hostGoneAt: 0, lastSeats: null });
+  Object.assign(NET, { room, name: code, base, gen, hostPeer: null, hostGoneAt: 0, lastSeats: null, sd: false });
   room.presence({ role: 'player', want: G.myTi, nick: session.myNick || 'Captain', ph: 'play', seed: G.seed }).catch(() => {});
   const t0 = performance.now(); // (who's hosting now: the phone that says so)
   while (!NET.hostPeer && performance.now() - t0 < 10e3) { const h = room.peers().find(p => p.presence && p.presence.role === 'host'); if (h) NET.hostPeer = h.peer; else await new Promise(r => setTimeout(r, 300)); }
