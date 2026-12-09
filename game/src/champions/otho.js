@@ -60,7 +60,7 @@ export default {
   // Giant Ballista (ult, level 7): his prototype for `life` s, `hp` health; a bolt every `every` s: `champ` to
   // champions, `soldier` to soldiers, `bld` to structures; shields don't stop it. Recharge `cd` s.
   ult: { name: 'Giant Ballista', short: 'Ballista', cd: 60, range: 6, life: 20, hp: 480, reachM: 16, every: 3, champ: 70, soldier: 28, bld: 70, max: 1, mounted: true, place: true,
-    ai: (u, foe, fd, B) => (fd < 16 && (foe.leader || B.circle(u, foe.x, foe.z, 5).length >= 4) ? { x: u.x + Math.sin(u.face) * 3, z: u.z + Math.cos(u.face) * 3 } : false),
+    ai: (u, foe, fd, B) => (fd < 16 && (B.allies(u, 15).filter(o => o.leader && o !== u).length >= 2 || B.circle(u, u.x, u.z, 16).length >= 6 || (foe.leader && foe.hp < foe.max * .6)) ? { x: u.x + Math.sin(u.face) * 3, z: u.z + Math.cos(u.face) * 3 } : false), // (OTHO7: to push or hold with 2+ allies, or into a big fight)
     run(u, at, B) { return B.machine(u, at, this, 'gb'); } },
   // Mega Autootho (army ult, from the full horn): `min`-`max` Autootho in the band merge into one giant in `merge` s;
   // a hit `hit` + `per` each at `rate` a second, a `arc` m sweep, soldiers staggered `stagger` s; health their summed

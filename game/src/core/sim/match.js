@@ -148,7 +148,7 @@ export function startMatch(humans, active = activeFrom([0, 0, 0, 0])) {
   G.holds = makeHolds(G.layout);
   G.duels = []; G.duelN = 0; G.chestDone = false;
   G.crown = G.mode === 'crown' ? { said: {}, casing: 0, ot: false } : null;
-  G.wtowers = []; G.wtN = 0; G.deaths = null;
+  G.wtowers = []; G.wtN = 0; G.nets = []; G.othoN = {}; // (OTHO2-5) G.deaths = null;
   G.cgates = {}; for (const cw of (G.layout.cwalls || [])) G.cgates[cw.hid] = freshGates(); applyCastleGates();
   G.plazaWall = G.crown ? { up: false, hp: [0, 1, 2, 3].map(() => CROWN.gateHp), broken: 0 } : null;
   G.c2 = null; if (isC2()) c2Begin(); applyPlazaWall();

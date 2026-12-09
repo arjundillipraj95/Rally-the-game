@@ -5,6 +5,7 @@ import { body } from '../core/body.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { TEAMS, NEUTRAL, ANIM, RAMMERS } from '../config.js';
+import { megaScale } from '../core/sim/mega.js'; // (OTHO5)
 import { G, colorOf } from '../core/state.js';
 import { scene } from './scene.js';
 import { rigCaptain, addArmour } from './rig/captainrig.js';
@@ -85,9 +86,12 @@ export function weaponOf(u) { if (u.kind === 'arch') return 'bow'; if (u.weapon)
 const lookOf = u => (G.looks && G.looks[u.ti]) || null;
 // the colour an army's cloth, shield face and hood are tinted to: its team's, or the neutral grey (M1: the mountain's garrisons and camps)
 export const hexOf = u => u.neutral ? NEUTRAL.hex : TEAMS[colorOf(u.ti)].hex;
-export const keyOf = u => { const L = lookOf(u); return [hexOf(u), u.kind, u.leader || u.kind === 'arch' || u.kind === 'sword' || u.kind === 'cav' ? champOf(u.ti).id : '', u.tier | 0, L ? [L[SLOT_IX.helm], L[SLOT_IX.armour], L[SLOT_IX.shield], L[SLOT_IX.cape]].join('.') : ''].join('|'); };
+export const keyOf = u => { const L = lookOf(u); return [hexOf(u), u.mega | 0, u.kind, u.leader || u.kind === 'arch' || u.kind === 'sword' || u.kind === 'cav' ? champOf(u.ti).id : '', u.tier | 0, L ? [L[SLOT_IX.helm], L[SLOT_IX.armour], L[SLOT_IX.shield], L[SLOT_IX.cape]].join('.') : ''].join('|'); };
 // (AXE1, Arjun 3 Dec) weapons whose file holds the head the wrong way round in the fist: turned on the haft (rad), edge out
 const ROLL = { axe_sigrun: Math.PI, axe_hrolf: Math.PI };
+// (OTHO4) Otho's men, stand-ins: the soldier's body tinted toward oak (k of the way), the team's colour kept
+const WOOD = new THREE.Color(0x9a6b3c);
+function woodTint(root, k) { root.traverse(o => { if (!o.isMesh || !o.material || /team/i.test(o.material.name || '')) return; o.material = o.material.clone(); if (o.material.color) o.material.color.lerp(WOOD, k); }); }
 export function make(u) {
   const weapon = weaponOf(u), team = hexOf(u), soldier = u.kind !== 'captain', L = lookOf(u);
   const shieldName = L ? pick('shield', L[SLOT_IX.shield]) : '', shield = SRC.shields[shieldFile(shieldName)];
@@ -115,7 +119,8 @@ export function make(u) {
     const log = SRC.champShields.ram_hrolf ? SRC.champShields.ram_hrolf.clone(true) : null; if (log) { log.position.set(RAMMERS.gap / 2, RAMMERS.y, 0); log.scale.setScalar(RAMMERS.s); R.root.add(log); R.ramLog = log; }
   }
   R.root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
-  const sc = soldier ? SCALE * SOLDIER_SCALE : SCALE;
+  if (u.auto || u.fabri) woodTint(R.root, u.auto ? .7 : .25); // (OTHO4: the Autootho oak and bronze; the fabri's leather aprons) (stand-ins until Arjun's GLBs)
+  const sc = (soldier ? SCALE * SOLDIER_SCALE : SCALE) * (u.mega ? megaScale(u.mega) : 1); // (OTHO5: the Mega grows with its count)
   R.root.scale.setScalar(sc);
   const fold = batchOn() ? foldGear(R, [R.shield, R.cape, R.slide]) : null; // (F17c: the spear's slide joint moves too: aimed and slid in his grip) // (F1b: his gear in one or two draws; ?f1=0 the old pieces)
   const h = { R, R2, cg, bowman, cl: own ? cl : null, fold, weapon, team, key: keyOf(u), run: 0, moveName: null, moveT: 0, hp: u.hp, blockHitT: -1, sc, mounted: !!u.mounted, U: null, legs: null };

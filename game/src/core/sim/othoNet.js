@@ -10,6 +10,8 @@ import { hit } from './melee.js';
 import { push } from './army.js';
 import { fx, sound } from './util.js';
 
+// (tests) how often each of Otho's moves happened this match
+export const tally = k => { const t = G.othoN || (G.othoN = {}); t[k] = (t[k] | 0) + 1; };
 const FLY = .35; // (s in the air before it lands)
 export const netsOf = ti => (G.nets || []).filter(n => n.ti === ti);
 // thrown at `at` (clamped to its range): a third replaces his oldest
@@ -19,7 +21,7 @@ export function startNet(u, at, d) {
   if (L > d.range) { dx *= d.range / L; dz *= d.range / L; }
   const mine = netsOf(u.ti); while (mine.length >= d.charges) { const old = mine.shift(); G.nets = G.nets.filter(n => n !== old); }
   const n = { id: ++G.netN, ti: u.ti, x: u.x + dx, z: u.z + dz, x0: u.x, z0: u.z, r: d.r, d, t0: G.T, armAt: G.T + FLY + d.arm, state: 'set', snapT: 0, caught: [] };
-  G.nets.push(n); u.atkT = G.T; u.swing = .38; u.swingKind = 9; u.lastSwingT = G.T;
+  G.nets.push(n); u.atkT = G.T; tally('net'); u.swing = .38; u.swingKind = 9; u.lastSwingT = G.T;
   sound('bow', u.x, u.z); fx('fxmsg', { k: 'fxnet', u, q: `${n.x.toFixed(1)},${n.z.toFixed(1)}` });
   return true;
 }
@@ -43,7 +45,7 @@ export function netsTick() {
   G.nets = G.nets.filter(n => n.state !== 'snap' || G.T - n.snapT < n.d.hold + .6);
 }
 function snap(n, got) {
-  n.state = 'snap'; n.snapT = G.T; n.caught = got.map(o => o.id);
+  n.state = 'snap'; n.snapT = G.T; n.caught = got.map(o => o.id); tally('snap');
   const owner = G.teams[n.ti] && G.teams[n.ti].leader, by = owner ? Object.assign(Object.create(owner), { x: n.x, z: n.z, y: owner.y, mounted: false, duelId: 0 }) : null;
   for (const o of got) {
     if (by) hit(by, o, 1, { fixed: n.d.dmg, sure: true, unblockable: true, unparryable: true, kb: .001 }); // (the lash first, then the +50%)

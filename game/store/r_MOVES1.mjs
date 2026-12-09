@@ -32,7 +32,7 @@ ok(opened, 'a tap opens Shield of Cassius: mounted and Riposte');
 await page.screenshot({ path: '/tmp/menu/r_MOVES1_open.png' });
 await page.click('[data-info="army"]');
 ok(!/Testudo march/.test(await page.evaluate(() => document.querySelector('.csbody').textContent)), 'army ult no longer on the Army tab');
-for (const id of ['devi', 'sigrun', 'hrolf']) {
+for (const id of ['devi', 'sigrun', 'hrolf', 'otho']) {
   await page.click(`.ptile[data-id="${id}"]`); await page.waitForTimeout(400); await page.click('[data-info="moves"]'); await page.waitForTimeout(150);
   const n = await page.evaluate(() => document.querySelectorAll('.mvrow').length); ok(n === 6, `${id}: ${n} rows`);
   await page.screenshot({ path: `/tmp/menu/r_MOVES1_${id}.png` });

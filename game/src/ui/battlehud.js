@@ -27,7 +27,11 @@ export const ICON = { Ram: '<rect x="3" y="6" width="7" height="12" rx="2"/><pat
   Last: '<path d="M5 8c0 6 4 10 12 11l1-3c-6-1-9-4-9-8z"/><path d="M5 8h4"/><path d="M15 2c1 2 3 3 3 5-1-1-2-1-3 0 0-2-1-3 0-5z" fill="#fff"/>', // (HROLF1: the horn, burning)
   Skjald: '<circle cx="5" cy="12" r="3.6"/><circle cx="12" cy="12" r="3.6"/><circle cx="19" cy="12" r="3.6"/><path d="M5 12h.01M12 12h.01M19 12h.01"/>', // (HROLF1: round shields locked in a line)
   Storm: '<path d="M5 3l3 8M11 2l2 8M17 3l-2 8"/><ellipse cx="12" cy="18" rx="8" ry="3"/>', // (AIM2: arrows falling on a circle)
-  Hunt: '<path d="M4 4l4 5h8l4-5-1 9-3 4-4 3-4-3-3-4z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/>' }; // (a wolf's head)
+  Hunt: '<path d="M4 4l4 5h8l4-5-1 9-3 4-4 3-4-3-3-4z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/>', // (a wolf's head)
+  Net: '<circle cx="12" cy="13" r="8"/><path d="M6 8l12 10M4 13l10 8M9 5l11 9M18 8L6 18M20 13l-10 8M15 5L4 14"/><path d="M12 5V2"/>', // (OTHO2: a rope net, thrown)
+  Scorp: '<path d="M4 14h16"/><path d="M5 9c3 3 11 3 14 0"/><path d="M12 14v6M8 21l4-1 4 1"/><path d="M18 14l3 0M20 12l2 2-2 2"/>', // (OTHO3: a scorpion on its stand)
+  Ballista: '<path d="M2 13h17"/><path d="M3 6c5 5 11 5 16 0"/><path d="M11 13v7M6 21l5-1 5 1"/><path d="M19 13h3M20 10.5l2.5 2.5-2.5 2.5"/><path d="M5 9l-2-2M17 9l2-2"/>', // (OTHO3: the giant ballista)
+  Mega: '<rect x="8" y="2" width="8" height="6" rx="1"/><rect x="6" y="9" width="12" height="7" rx="1"/><path d="M8 16v6M16 16v6M6 11H3v5M18 11h3v5"/><circle cx="12" cy="12.5" r="1.4" fill="#fff"/>' }; // (OTHO5: the oak giant, its shard glowing)
 function icons(duel) {
   const key = G.myTi + ':' + duel; if (iconFor === key) return; iconFor = key;
   for (let k = 1; k <= 3; k++) { const b = $('ab' + k), d = slotDef(G.myTi, ['sp1', 'sp2', 'ult'][k - 1]); if (!b || !d) continue;

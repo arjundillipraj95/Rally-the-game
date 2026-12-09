@@ -7,6 +7,7 @@
 // time. Fabri repair it out of combat (fabri.js). Numbers on his page (armyUlt). Host and solo.
 import { G, isEnemy } from '../state.js';
 import { fx, sound } from './util.js';
+import { tally } from './othoNet.js';
 
 export const megaOf = ti => G.units.find(u => !u.dead && u.mega && u.ti === ti) || null;
 export const autosNear = (u, r, x = u.x, z = u.z) => G.units.filter(o => !o.dead && o.auto && !o.mega && !o.merging && o.ti === u.ti && Math.hypot(o.x - x, o.z - z) < r);
@@ -34,7 +35,7 @@ export function megaTick(dt) {
     for (const o of live) if (o !== c) { o.merging = null; o.dead = true; o.deadT = 99; o.mergedInto = c.id; } // (into the giant: not a death)
     G.units = G.units.filter(o => !o.mergedInto);
     Object.assign(c, { mega: n, places: n, merging: null, megaPlan: null, max: hp, hp, dmg: d.hit + d.per * n, gap: 1 / d.rate, spd: d.spd, r: .55 * megaScale(n), reach: d.arc - .55 * megaScale(n) * .5, block: 0, megaD: d });
-    fx('fxmsg', { k: 'fxmegaon', u: c, q: String(n) }); sound('heavy', c.x, c.z); fx('netFlush');
+    tally('mega'); fx('fxmsg', { k: 'fxmegaon', u: c, q: String(n) }); sound('heavy', c.x, c.z); fx('netFlush');
   }
 }
 export const megaScale = n => 1.6 + n * .14; // (3: about 2x a man; 10: about 3x)

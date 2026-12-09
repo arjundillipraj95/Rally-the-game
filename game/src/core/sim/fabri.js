@@ -12,6 +12,7 @@ import { fx, spark } from './util.js';
 import { champOf } from '../../champions/index.js';
 import { horseMax } from './army.js';
 import { groundY } from '../world.js';
+import { tally } from './othoNet.js';
 
 export const REPAIR = { near: 8, perTarget: 3, hitStop: 2, calm: 3, at: 1.9, idle: 10 };
 const side = ti => G.ALLY[colorOf(ti)];
@@ -67,6 +68,6 @@ export function fabriWork(u, dt) {
   faceTo(u, t.x, t.z, dt, 8); u.aim = false; u.vx = u.vz = 0;
   const n = (u.repair || 10) * dt; t.add(n); u.repN = (u.repN || 0) + n; u.repairing = G.T;
   if (u.swing <= 0 && (u.tapT || 0) < G.T) { u.swing = .3; u.swingKind = 0; u.tapT = G.T + .5; spark(t.x, groundY(t.x, t.z) + 1.1, t.z, '#ffd27a', 3); }
-  if (u.repN >= (u.repair || 10)) { fx('fxmsg', { k: 'fxrepair', u, q: `${Math.round(u.repN)},${t.x.toFixed(1)},${t.z.toFixed(1)}` }); u.repN = 0; }
+  if (u.repN >= (u.repair || 10)) { tally('repair'); fx('fxmsg', { k: 'fxrepair', u, q: `${Math.round(u.repN)},${t.x.toFixed(1)},${t.z.toFixed(1)}` }); u.repN = 0; }
   return true;
 }

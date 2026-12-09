@@ -8,6 +8,7 @@ import { shockwave } from './effects.js';
 import { G, colorOf } from '../core/state.js';
 import { terrainMeshY } from '../core/world.js';
 import { buildCastleFort, updateCastleFort } from './castlefort.js';
+import { makeMachine, poseMachine } from './othofx.js'; // (OTHO3)
 
 let objs = [], hb = null; // (hb, F1a: every hold's banner cloth in one draw and every ring in another)
 const POLE = new THREE.MeshLambertMaterial({ color: 0x6a4e34 }); // (one for all: the poles stand still, so they join the map's batches)
@@ -163,7 +164,9 @@ function updateTowers() {
   const seen = new Set();
   for (const w of G.wtowers || []) {
     seen.add(w.id); let o = towerObjs.get(w.id);
-    if (!o) { o = makeTower(); towerWorld.add(o.g); towerObjs.set(w.id, o); o.flag.material.color.set(sideCss(w.a)); }
+    if (o && w.mk && !poseMachine(o, w)) { towerWorld.remove(o.g); towerObjs.delete(w.id); o = null; } // (OTHO6: his model came in)
+    if (!o) { o = w.mk ? makeMachine(w.mk, sideCss(w.a)) : makeTower(); towerWorld.add(o.g); towerObjs.set(w.id, o); o.flag.material.color.set(sideCss(w.a)); } // (OTHO3: Otho's machines)
+    if (w.mk) { o.g.position.set(w.x, terrainMeshY(w.x, w.z), w.z); poseMachine(o, w); continue; }
     o.g.position.set(w.x, terrainMeshY(w.x, w.z), w.z); o.g.scale.set(1, Math.max(.05, w.build), 1);
     o.flag.rotation.y = Math.sin(G.T * 3 + w.id) * .3;
   }

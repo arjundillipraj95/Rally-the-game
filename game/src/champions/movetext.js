@@ -27,6 +27,14 @@ export const MOVETEXT = {
     ult: { what: 'A finisher: only on a champion under 20% health. It kills him.', ride: 'The wolf reaches twice as far.', aim: 'lock', tag: 'Kills' },
     armyUlt: { what: 'Your riders form the boar\'s snout and charge; anyone they hit is thrown out of formation. Your swordsmen sprint in behind.', aim: 'drag', tag: 'Your army' },
   },
+  otho: { // (OTHO7)
+    basic: { what: 'Bolt, bolt, heavy bolt from his hand ballista. The third hits 1.5×. Hold Attack: he keeps shooting at the one he started on.', hit: 1, third: 1.5 },
+    ride: { what: 'From the Wind-up Cart, tap: a quick shot. Hold Attack, let go when it turns gold: a perfect shot. His aim never tires, however fast the cart rolls.', note: 'The cart never heals itself: stand still out of a fight and he repairs it.', aim: 'hold', hit: 1 },
+    sp1: { what: 'Throw a rope net. It arms and snaps on the first enemies inside (up to 5 places): they take damage, can\'t move or attack for 1.5 s and take 50% more from everyone.', note: 'Two nets at a time; a third replaces the oldest.', aim: 'circle', hit: [1.3, 1.3] },
+    sp2: { what: 'Plant a scorpion. It shoots the closest enemy every second, switching to a champion who hits a champion. Two at a time; they stay until broken or replaced.', note: '240 health. Fabri repair it.', aim: 'drag', tag: '20 a second' },
+    ult: { what: 'Place the Giant Ballista for 20 s: a bolt every 3 s, 70 to champions, 28 to soldiers, through shields. It breaks gates too.', aim: 'drag', tag: '20 s' },
+    armyUlt: { what: 'Your Autootho in the band merge into one giant (3 to 10): it sweeps everyone in front, can\'t be shoved, and lasts until it is destroyed.', aim: 'drag', tag: 'Your army' },
+  },
   hrolf: {
     basic: { what: 'Sweep, sweep, belly shove. The sweeps hit everyone in front; the shove hits 1.5× and staggers.', note: 'Hold Attack: a heavy blow that knocks men flat.', hit: 1, third: 1.5 },
     ride: { what: 'Tap: an axe swing from the saddle. Hold Attack riding at a target, let go when the ring turns gold: Gristle rams him in passing.', aim: 'hold', hit: 1 },

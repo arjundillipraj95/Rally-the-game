@@ -13,6 +13,7 @@ import { allianceOf } from './holds.js';
 import { bushHid } from './bush.js';
 import { fx, sound } from './util.js';
 import { structureInRange } from './ranged.js';
+import { tally } from './othoNet.js';
 import { bus } from '../state.js';
 
 const SPEED = 45, AGGRO = 3; // (a bolt's m/s; s a champion's blow on one of the owner's side keeps him the mark)
@@ -30,7 +31,7 @@ export function placeMachine(u, at, d, mk) {
   G.wtowers = G.wtowers || []; G.wtN = G.wtN || 0;
   const mine = machinesOf(u.ti, mk); while (mine.length >= (d.max || 1)) { const old = mine.shift(); old.hp = 0; old.gone = true; }
   const w = { id: ++G.wtN, x: p.x, z: p.z, a: G.ALLY[colorOf(u.ti)], ti: u.ti, hp: d.hp, max: d.hp, build: 1, mk, face: u.face, d, until: d.life ? G.T + d.life : 0, shootCd: mk === 'gb' ? .6 : .4, tg: null };
-  G.wtowers.push(w); u.atkT = G.T;
+  G.wtowers.push(w); u.atkT = G.T; tally(mk);
   sound('wall', w.x, w.z); fx('fxmsg', { k: mk === 'gb' ? 'fxgb' : 'fxscorp', u, q: `${w.x.toFixed(1)},${w.z.toFixed(1)}` }); fx('netFlush');
   return true;
 }
