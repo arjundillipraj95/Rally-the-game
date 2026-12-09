@@ -1,4 +1,4 @@
-<!-- Mirror of the "Otho" tab of https://claude.ai/artifact/SUEvN88JzLE4qJwtmYHdRP#6f8437fe-975a (tab rev 7, synced 2026-12-09). Read only: the Claude Doc decides. -->
+<!-- Mirror of the "Otho" tab of https://claude.ai/artifact/SUEvN88JzLE4qJwtmYHdRP#6f8437fe-975a (tab rev 8, synced 2026-12-09). Read only: the Claude Doc decides. -->
 
 # Otho, The Architect
 
@@ -75,7 +75,40 @@ Agreed 9 Dec. Otho trusts machines more than men, so his main soldiers are Autoo
 
 A base champion deals 42 a second with 400 health, so even the smallest Mega beats one champion; a full one is about two.
 
-**Army voice.** Autootho only click and creak. Fabri speak, as grumbling, overworked apprentices (about 50 lines, to write): "He calls this a day off." · "Fixed it. Again." · "The oak one stepped on my foot."
+**Army voice.** Autootho only click and creak. Fabri speak, as grumbling, overworked apprentices (agreed 9 Dec, below).
+
+**Otho's lines** (agreed 9 Dec; 3 per moment):
+
+| Moment | Lines |
+| --- | --- |
+| Back | Right. Where was I. Ah yes, winning. · Death is just a design flaw. Noted. · Someone wind the cart. |
+| Kills a champion | I did the maths. You lose. · I set that up yesterday. · Forty-two paces. As calculated. |
+| Ult, Giant Ballista | The original. Accept no copies. · I built the entire defence system in this realm. This was the first draft. · Big problems, bigger bolts. |
+| Army ult, Mega Autootho | Powered by the Crown. Some assembly required. · I named them after the best engineer I know. · Imagine what the whole hat could do. |
+| Castle taken | My walls. Returned to their owner. · I know where it cracks. I put the crack there. · Lovely. Now nobody touch anything. |
+| Low health (under 25%) | This was not in the plan. · Retreating is a calculation too. · Fabri. Repair me. Oh. You can't. |
+| Crown or Sceptre | Climbing a mountain. For a hat. · One sliver moves a soldier. The Crown moves an army. · Fine. I'll walk. Briefly. |
+| Taunts | Walk left. No, your other left. Thank you. · Splinters, not blood. Much tidier. · Can we skip the middle and get to where you die? |
+
+**Fabri lines** (agreed 9 Dec; Autootho only click and creak):
+
+| Moment | Lines |
+| --- | --- |
+| Follow and march (5) | Walking. He's riding. Of course. · Tools up, keep up! · Mind the oak ones, they don't stop. · Right behind you. Carrying everything. · Is it far? It's always far. |
+| Charge (4) | Bolts first, then hide! · Go on, oak ones, we're right behind you. Way behind. · For Otho! He'd want us to. Probably. · Aim for the machines! |
+| Hold (4) | We hold. We were tired anyway. · Plant the bolts! · Nobody touches the scorpion! · Stay close to the wood. |
+| Repair (6) | Fixed it. Again. · Who broke this? Don't answer. · Hold still, you big plank. · Hammer, nail, done. · He designs, we repair. Fair. · Good as new. Newer, actually. |
+| Mega Autootho (5) | Stand back, it's merging! · Ten planks walk into a battle... · That's the biggest one yet! · Don't ask how it works. We don't. · Big one's up! Everyone behind it! |
+| Machines at work (4) | Net's down, don't step there! · Scorpion's awake! · The big ballista! Cover it! · The cart's back. Nobody wind it but him. |
+| Otho kills a champion (4) | Told you. Maths. · Otho! Otho! Otho! · He didn't even stand up. · That was planned. Yesterday. |
+| Otho falls (3) | The boss is down! · Protect the machines! · He'll be back. He left notes. |
+| Otho returns (3) | He's back. Look busy! · The Architect returns! · Did you fix anything while I was gone? No. |
+| Castle taken (4) | Our castle now. He built it anyway. · Check the gates, he'll ask. · Nice walls. Familiar walls. · Raise the eagle! Then oil the hinges. |
+| Castle under attack (4) | They're at the gate! Tools out! · Patch it, patch it! · Not the gate, I just fixed it! · To the walls! Bring nails! |
+| Upgraded (3) | New tools! Finally! · Heavier bolts! Heavier bags. · Promoted. Same apron. |
+| Low morale or rout (2) | Leave the wood, save yourselves! · Strategic retreat! To the workshop! |
+| Sceptre and Crown (2) | The Sceptre! Grab it, he'll want to measure it. · The Crown! Up the mountain! He'll ride. |
+
 
 ## 5–8. Checks, assets, computer play, build order
 
