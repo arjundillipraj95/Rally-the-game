@@ -1,8 +1,8 @@
-<!-- Mirror of the "Otho" tab of https://claude.ai/artifact/SUEvN88JzLE4qJwtmYHdRP#6f8437fe-975a (tab rev 8, synced 2026-12-09). Read only: the Claude Doc decides. -->
+<!-- Mirror of the "Otho" tab of https://claude.ai/artifact/SUEvN88JzLE4qJwtmYHdRP#6f8437fe-975a (tab rev 9, synced 2026-12-09). Read only: the Claude Doc decides. -->
 
 # Otho, The Architect
 
-Roman Striker and the fifth champion, filling the free Roman Striker launch slot. Sections 1–4 agreed with Arjun on 9 Dec 2026; the build sections come next. Nothing to build yet.
+Roman Striker and the fifth champion, filling the free Roman Striker launch slot. All sections agreed with Arjun on 9 Dec 2026. Waiting on art (concept sheets, splash) and Arjun's go to build. Nothing to build yet.
 
 ## 1. Who they are
 
@@ -112,4 +112,28 @@ A base champion deals 42 a second with 400 health, so even the smallest Mega bea
 
 ## 5–8. Checks, assets, computer play, build order
 
-Next.
+Agreed 9 Dec.
+
+### 5. Checks
+
+- **Controls:** Net drags to aim (2.5 m circle, up to 8 m); a tap throws it at the nearest enemy. Scorpion drags a placement marker (up to 6 m) with its 12 m range ring; a tap drops it in front of him. Giant Ballista drags to place with its range ring. Mega Autootho uses the army band. Own icons: net, scorpion, giant ballista, Mega, hammer (duel).
+- **Feel:** the net snaps shut with a rope lash; scorpion bolts thunk; the giant ballista kicks hard. The Mega takes about 1 s to merge (planks snapping together) and can be hit while merging.
+- **Fairness:** the one exception is the agreed 1.5 s net hold. Worst matchup Sigrun: pre-placed nets catch her Pounce, a 1.5 s hold at +50% while he and his scorpions shoot, about 190 of her 320.
+- **Kill credit:** a kill by his scorpions or Giant Ballista counts as Otho's own kill (gold, XP, score and kill lines).
+- **Edge cases (owner):** a net holds a mounted champion, mount and rider together; a net stops Titus's Ram, and Eagle's fall can land in one; the Mega counts as 5 places for a net, can't be shoved or pulled, and hits gates normally; machines can't be placed on walls or in water; Autootho heal in castles like soldiers.
+
+### 6. Assets
+
+- Arjun: concept sheets for Otho, Autootho and fabri, and Otho's splash art (Claude writes the prompts).
+- Claude, in Blender: the Wind-up Cart, the scorpion, the giant ballista, a flat rope-net mesh, the Mega (a scaled Autootho with extra planks), and props (hand ballista, hammer, pry-bar).
+- Animations: about 5 new clips: crossbow-style shooting (free Mixamo packs), placing, the net throw, a hand-posed seated cart pose, duel clips from the sword pack.
+
+### 7. Computer play
+
+- Takes the left lane as a Striker.
+- Nets at chokes, or under an enemy champion charging him. Scorpions at gates under attack, at the Crown, or beside himself in fights.
+- Ult to defend a castle or push a gate with 2+ allies. Mega at 6+ Autootho when a fight starts.
+
+### 8. Build order
+
+Seven cards: 1 Otho core (stats, bolts, cart, Focused mode); 2 Net; 3 Scorpion and Giant Ballista (sharing the castle ballista code); 4 army (Autootho, fabri, repair, drag-to-repair); 5 Mega Autootho; 6 art (models, clips, icons, effects); 7 computer play, lines and the Moves tab. Cards 3–5 are new systems (owned turrets, repair, merging), built on Opus. The biggest champion build so far, about Hrolf's two builds together.

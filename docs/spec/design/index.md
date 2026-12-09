@@ -21,4 +21,4 @@
 | 14-open-questions.md | Open questions | 93 |
 | 15-changes-for-the-owner.md | Changes for the owner | 6347 |
 | 16-champion-build-template.md | Champion build template (own tab) | 560 |
-| 17-otho.md | Otho, Roman Striker (own tab; sections 1–4 agreed 9 Dec) | 2000 |
+| 17-otho.md | Otho, Roman Striker (own tab; agreed 9 Dec) | 2700 |
