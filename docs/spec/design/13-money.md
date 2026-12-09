@@ -1,4 +1,4 @@
-<!-- Mirror of https://claude.ai/artifact/SUEvN88JzLE4qJwtmYHdRP (rev 162, synced 2026-11-28). Read only: the Claude Doc decides. -->
+<!-- Mirror of https://claude.ai/artifact/SUEvN88JzLE4qJwtmYHdRP (rev 170, synced 2026-12-09). Read only: the Claude Doc decides. -->
 
 ## Money
 

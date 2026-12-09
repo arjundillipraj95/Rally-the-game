@@ -1,8 +1,33 @@
-<!-- Mirror of https://claude.ai/artifact/SUEvN88JzLE4qJwtmYHdRP (rev 162, synced 2026-11-28). Read only: the Claude Doc decides. -->
+<!-- Mirror of https://claude.ai/artifact/SUEvN88JzLE4qJwtmYHdRP (rev 170, synced 2026-12-09). Read only: the Claude Doc decides. -->
 
 ## Changes for the owner
 
 Newest first. Each line is agreed and ready for tickets.
+
+- 3 Dec: **Move bodies and Skjaldborg (POSE1, SKJ2), Arjun agreed after the clip review.**
+  - **Titus:** Eagle's fall: sword raised overhead in the wind-up and held through the leap, driven point-down into the floor on landing. Ram: bent lower, shield pushed out. Testudo: the men walk, not skate.
+  - **Devi:** her bow was held back to front (fixed everywhere). Tiger's volley: drawn and braced, feet wide.
+  - **Sigrun:** on the wolf she swings her axe as it strikes. Berserkergang: she roars, arms flung wide. The Hunt: crouch, pounce, chop, roar after the kill.
+  - **Hrolf:** Last Round's wind-up is 0.75 s (was 0.5): he chugs a big horn of ale (hand-posed), then belches. Thunder Drop: bends and strikes like Eagle's fall. A Round for the Table: raises the horn.
+  - **Skjaldborg, Hold then Break:** hold 2.5 s (his side behind the front take half from the front; a blow on the front staggers its striker 0.4 s), then the wall breaks 4 m forward in 0.5 s: each enemy in front hit once (50 champion / 35 soldier) and knocked down; his men +20% damage for 4 s. Look: shields slam, Hrolf bellows SKJALDBORG!, BREAK! with dust and a crash.
+
+- 3 Dec: **Riders and the pull-down (RIDER1), Arjun agreed.** Realistic: a rider is hard to bring down, and can't pin a champion either.
+  - **Mount bumping:** a mount running into a champion does not push him; it stops or slides round him. Soldiers can still be bowled over by a real charge (F9 rules unchanged).
+  - **Only moves push:** after a ride-by blow lands, the champion is steady ~1.5 s (more hits still damage, no push). Hrolf's boar ram is his ride-by, same rule. Ram, Pounce and the cavalry charge still push.
+  - **Side grab (on foot; replaces PULL1's any-angle ring):** only from the rider's side (about where his leg is), never front or behind. It rides the Attack hold: while holding (charging the boosted blow), a rider passing your side shows a ring on the Attack button that closes as he nears. Release on gold = grab; release off gold = the boosted blow lands as usual; no rider at your side = hold works as today. Same rule on Devi's hold lock-on. Slow rider (trotting, turning, fighting): a fair window; full gallop: perfect only; Raiders: perfect only at any speed.
+  - **Tackle (mounted):** ride alongside an enemy rider, close and at about the same speed, hold and release: you leap from your mount onto him; both go down, the tackler up 0.3 s sooner; both mounts run off and return as usual. A miss lands you on foot with no mount near.
+  - **How the grab feels:** grabber gets a gold flash, ~100 ms freeze, short close camera; the rider's screen tilts as he's dragged, camera drops low, hard landing (thud, dust, shake); the mount rears and runs (neigh, wolf yelp, Gristle squeal); cloth tear and grunt; the grabber's soldiers cheer, the rider's groan.
+  - **How the tackle feels:** ~120 ms freeze on contact; both cameras follow the ~0.5 s tumble, dust, heavy double thud; the tackler's screen clears 0.3 s sooner.
+  - **Not added:** gore, or anyone thrown far.
+
+- 3 Dec: **Effects pass (FX1), Arjun agreed.** Looks, sound and camera only; no damage, cooldown, range or growth changes (stat growth stays fixed per level, from level 1). The Hunt stays below 20% of max health, 30% if Hunted. Order: ults first, then specials, skill moments, big moments.
+  - **Every ult and army ult:** splash-art banner on the caster's screen (a smaller one for enemies who see them); the caster's camera only pushes in ~0.3 s then pulls wide (no freeze or slow-mo for anyone); ~0.5 s wind-up, nothing stops the caster; anyone hit gets ~80 ms hit-stop, screen shake and a heavy sound.
+  - **Eagle's fall:** camera follows the arc; landing circle gold for his side, red for enemies; slam with hit-stop, shake, dust ring. **Tiger's volley:** tiger roar, over-the-shoulder camera, faint red line for enemies, small shake per arrow landed. **The Hunt:** lock-on line red on the target's screen; kill gets a 150 ms freeze and a close camera for Sigrun, no gore. **Last Round:** gulp, a belch shockwave (looks only, no push), amber glow, his side cheers.
+  - **Army ults (all):** war horn, soldiers shout, caster's camera wide ~1 s. Testudo: shield-lock clack, a shake on each drum beat. Arrow storm: sky darkens over the area during its 2 s warning. Svinfylking: rumble and dust on form-up, charging trail. Skjaldborg: shield-slam, dust wave in front.
+  - **Specials (lighter; no banner or camera):** Thunder Drop hit-stop, heavy shake, ground cracks, dust ring; Ram impact burst and short hit-stop; Riposte shield glows as it stores, flash and hit-stop on the slam; Pounce/Hunted red mark over the target and faint red screen edges for the hunted; Piercing shot light streak and punch-through sound per body; A Round for the Table amber pulse and a + over every ally healed.
+  - **Skill moments:** perfect ride-by gold flash, short hit-stop, sharp sound; pull-down gold flash and thud; perfect parry clang, sparks and a brief slow-down for the two duellists only.
+  - **Big moments:** castle captured (flag drops, your faction's rises, horn); gate broken (splinters, dust, crash heard nearby); champion kill (slain sound, gold edge flash for the killer).
+  - **Not added:** effects on basic hits or plain soldier fights (keeps big fights readable).
 
 - 28 Nov: new Controls subsection **Aiming specials**: every special, ult and army ult is a drag-to-aim joystick (tap aims at the nearest enemy champion, ✕ cancel, guide shapes plus the army band); the army ult gets its own right-side button. Mock-up agreed in chat. New tab **Champion build template**: the checklist every new champion goes through.
 
@@ -154,3 +179,8 @@ Replaces the current mountain layout. Playtest feedback behind it: the chest and
 **Respawn.** Default at base; a captain may pick any castle his team holds, except one under attack (enemies near or hit in the last few seconds). If that castle falls, back to base.
 
 **Watch in playtests.** Base-to-Crown walk about 20-25 s; snowballing (fortify costs, chest and Crown swings as comebacks); a Level 3 castle becoming untakeable; jungle back doors (the nexus is reachable only through the middle castle).
+
+- 28 Nov: Hrolf (Viking Vanguard) section 1 approved: title The Bottomless, Birka, lore, 10 lines, looks, Dane axe, war boar Gristle (hold-and-release Rush). Card: . Nothing to build yet.
+- 28 Nov: Hrolf stats approved: 500 health, 40 a hit at 1.0/s, 5.3 m/s on foot, Gristle 10.0 m/s with 250 health, reach 1.7 m; trait damage. CHAMP_LIMITS foot floor 5.6 → 5.3.
+- 28 Nov: Hrolf kit approved so far: sweep, sweep, belly shove; Gristle's ride-by ram; Thunder Drop (2× blow area slam); A Round for the Table (25% heal to all his side within 6 m, 14 s); Last Round (ult: +20% every stat 8 s, 40 s). Army: axemen (swordsman with Shield-bash tier) + rammers (new unit: 2 men, 2 places, 200 base health, 3× on structures). Card: Hrolf tab.
+- 9 Dec: Otho, The Architect (Roman Striker, the free Roman Striker slot) sections 1–3 agreed: lazy-genius trap engineer from Carnuntum who built the realm's defences; hand ballista only (pila go to his army); the Wind-up Cart mount (no animal). Stats 340 health, 20 a hit at 1.7/s, 12 m, 5.8 m/s. Kit: Net (2 nets, 2.5 m, 1.5 s hold, +50% damage taken, re-catch allowed: a stun-limit exception), Scorpion (2 charges, 240 health, 20 at 1/s, closest first), Giant Ballista ult (480 health, 20 s), Pila Volley army ult, Focused mode in duels (hammer and pry-bar). Castles keep their targeting. Card: . Nothing to build yet.

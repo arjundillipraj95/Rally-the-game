@@ -1,4 +1,4 @@
-<!-- Mirror of https://claude.ai/artifact/SUEvN88JzLE4qJwtmYHdRP (rev 162, synced 2026-11-28). Read only: the Claude Doc decides. -->
+<!-- Mirror of https://claude.ai/artifact/SUEvN88JzLE4qJwtmYHdRP (rev 170, synced 2026-12-09). Read only: the Claude Doc decides. -->
 
 ## Champions
 
@@ -293,7 +293,7 @@ A mounted raider who strikes fast, plunders and hunts lone champions.
 | Titus (agreed) | Roman | Vanguard | Spearmen and archers; testudo | Free |
 | Hrolf | Viking | Vanguard | Shield huscarls | Free |
 | Devi (agreed) | Chola | Striker | Archers and stone throwers | Free |
-| Roman Striker (name to come) | Roman | Striker | Pilum javelins and a hand ballista | Free |
+| Otho, Roman Striker | Roman | Striker | Pilum javelins and a hand ballista | Free |
 | Sigrun (agreed) | Viking | Raider | Swordsmen and cavalry | Free |
 | Varma | Chola | Raider | Urumi; light horse | Free |
 | Chola temple guard (name to come) | Chola | Vanguard | To design | Earn or buy |
