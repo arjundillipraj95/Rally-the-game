@@ -38,8 +38,21 @@ export function moveToward(u, gx, gz, spd, dt, stopAt = .3) {
   return d;
 }
 export const faceTo = (u, x, z, dt, rate = 9) => { u.face = turn(u.face, Math.atan2(x - u.x, z - u.z), dt * rate); };
+// (OTHO2) a step round an armed enemy net within 6 m that lies on the way to (nx, nz): its edge on the nearer side
+function sideStep(u, nx, nz) {
+  for (const n of G.nets) {
+    if (n.state !== 'set' || !isEnemyTi(n.ti, u.ti) || Math.hypot(n.x - u.x, n.z - u.z) > 6 + n.r) continue;
+    const dx = nx - u.x, dz = nz - u.z, L = Math.hypot(dx, dz) || 1, t = Math.max(0, Math.min(L, ((n.x - u.x) * dx + (n.z - u.z) * dz) / L));
+    const px = u.x + dx / L * t, pz = u.z + dz / L * t, R = n.r + (u.r || .5) + .6; if (Math.hypot(px - n.x, pz - n.z) > R) continue;
+    if (Math.hypot(nx - n.x, nz - n.z) < n.r) return null; // (what he wants is inside it: let him be)
+    const side = (n.x - u.x) * dz - (n.z - u.z) * dx > 0 ? -1 : 1, ox = -dz / L * side, oz = dx / L * side;
+    return [n.x + ox * R, n.z + oz * R];
+  }
+  return null;
+}
 export function go(u, gx, gz, spd, dt, stopAt = .3) {
-  const [nx, nz] = nav(u, gx, gz), direct = nx === gx && nz === gz;
+  let [nx, nz] = nav(u, gx, gz), direct = nx === gx && nz === gz;
+  if (G.nets && G.nets.length && !u.human) { const k = sideStep(u, nx, nz); if (k) { [nx, nz] = k; direct = false; } } // (OTHO2: computers walk round an enemy net they can see)
   moveToward(u, nx, nz, spd, dt, direct ? stopAt : .2);
   if (Math.hypot(nx - u.x, nz - u.z) > .6) faceTo(u, nx, nz, dt, u.mounted ? 4 : 8);
   return Math.hypot(gx - u.x, gz - u.z);

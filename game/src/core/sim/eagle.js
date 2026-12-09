@@ -65,5 +65,6 @@ export function takenX(b) {
   let k = 1; const E = b.eagle;
   if (E && !E.own && E.t > E.d.crouch && E.t < E.d.crouch + E.d.air) k *= E.d.airTaken;
   if (b.fxT && b.fxT.eagleGuard > G.T) k *= 1 - (b.eagleGuardK || 0);
+  if (b.netUntil > G.T) k *= 1 + (b.netX || 0); // (OTHO2: held in Otho's net: +50% from everyone)
   return k;
 }

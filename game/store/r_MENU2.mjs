@@ -27,7 +27,7 @@ ok(/splash\/titus/.test(art0), `Titus's story art in the centre (${art0})`);
 await page.screenshot({ path: '/tmp/menu/r_MENU2_titus.png' });
 // tabs
 await page.click('#champScreen [data-tab="striker"]'); T = await tiles();
-ok(T.length === 3 && T.every(t => ['devi', 'romstriker', 'vikstriker'].includes(t.id)), `Striker tab: ${T.map(t => t.id)}`);
+ok(T.length === 3 && T.every(t => ['devi', 'otho', 'vikstriker'].includes(t.id)), `Striker tab: ${T.map(t => t.id)}`);
 await page.click('#champScreen [data-tab="all"]');
 // one still to come: his art in the window
 await page.click('.ptile[data-id="sigrun"]'); await frames(page, 4);

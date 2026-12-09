@@ -32,7 +32,8 @@ import { shouldStepDown, myHubRtt } from './stepdown.js'; // (NET2)
 import { setLag } from '../core/sim/rewind.js'; // (NET3)
 import { freshGates } from '../core/sim/forts.js';
 import { applyChamp, champHp, champReach, paceOf } from '../champions/stats.js';
-import { unitRow } from '../champions/army.js';
+import { unitRow, tagMen } from '../champions/army.js';
+import { orderRepair, repairSpot } from '../core/sim/fabri.js'; // (OTHO4)
 import { SLOTS, useAbility } from '../core/sim/abilities.js';
 import { eagleStep, flyEagle, leapOf } from '../core/sim/eagle.js';
 import { endRam, flyRam, ramStep } from '../core/sim/ram.js';
@@ -68,7 +69,7 @@ bus.on('fxmsg', d => {
 if (import.meta.env.DEV) window.__encodeSnap = () => encodeSnap(); // (dev: F4's test weighs a snapshot)
 function encodeSnap() {
   const upPack = s => UPGRADES.reduce((n, u, k) => n + (s.up[u.id] | 0) * 4 ** k, 0);
-  const teams = G.teams.map(s => [Math.round(s.points * 10), s.tickets, s.caps, Math.floor(s.gold), s.alive ? 1 : 0, Math.max(0, Math.ceil(s.leaderDeadT)), upPack(s), Math.round(s.morale || 0), Math.floor(s.rally || 0), s.routT > 0 ? 1 : 0, s.buff && s.buff.until > G.T ? (s.buff.kind === 'drum' ? 1000 : 2000) + Math.ceil(s.buff.until - G.T) : 0, s.lvl || 1, Math.floor(s.xp || 0), ...['sp1', 'sp2', 'ult'].map(k => Math.ceil(Math.max(0, (s.cds && s.cds[k]) || 0)))].join(',')).join(';'); // (CAMP1: the side's buff and its seconds left)
+  const teams = G.teams.map(s => [Math.round(s.points * 10), s.tickets, s.caps, Math.floor(s.gold), s.alive ? 1 : 0, Math.max(0, Math.ceil(s.leaderDeadT)), upPack(s), Math.round(s.morale || 0), Math.floor(s.rally || 0), s.routT > 0 ? 1 : 0, s.buff && s.buff.until > G.T ? (s.buff.kind === 'drum' ? 1000 : 2000) + Math.ceil(s.buff.until - G.T) : 0, s.lvl || 1, Math.floor(s.xp || 0), ...['sp1', 'sp2', 'ult'].map(k => Math.ceil(Math.max(0, (s.cds && s.cds[k]) || 0))), ...['sp1', 'sp2'].map(k => (s.chg && s.chg[k] ? s.chg[k].n : ''))].join(',')).join(';'); // (CAMP1: the side's buff and its seconds left)
   const us = [];
   for (const u of G.units) {
     if (u.dead) continue;
@@ -94,7 +95,7 @@ function encodeSnap() {
   const cp = (G.ctrlPoints || []).map(p => [p.owner, Math.round(p.prog * 100), p.capturer ?? -1].join(',')).join(';');
   const fo = (G.forts || []).map(f => f.broken).join(',') + (G.plazaWall ? ',' + (G.plazaWall.up ? 16 : 0) + G.plazaWall.broken : ''); // (Fortify: each castle's broken palisade sections)
   const du = (G.duels || []).map(d => [d.id, b36(d.a.id), b36(d.b.id), d.state === 'on' ? 1 : 0, encX(d.x), encX(d.z), Math.max(0, Math.ceil(d.t))].join(',')).join(';'); // (duels: called out, or on)
-  const wt = (G.wtowers || []).map(w => [w.id, encX(w.x), encX(w.z), w.a, Math.max(0, Math.round(w.hp)), Math.round(w.build * 99), w.ti].join(',')).join(';'); // (the Crown's watchtowers)
+  const wt = (G.wtowers || []).map(w => [w.id, encX(w.x), encX(w.z), w.a, Math.max(0, Math.round(w.hp)), Math.round(w.build * 99), w.ti, w.mk || '', w.mk ? encF(w.face || 0) : '', w.mk ? Math.round(w.max) : '', w.until ? Math.max(0, Math.ceil(w.until - G.T)) : ''].join(',')).join(';'); // (OTHO3: and Otho's machines: kind, aim, health, time left) // (the Crown's watchtowers)
   // captains: stamina, and in a duel the side his blow is coming from (sideN counts the blows)
   const cx = G.units.filter(u => u.leader && !u.dead).map(u => [b36(u.id), Math.round(u.st ?? 100), (u.swingSide | 0) + 1, u.sideN | 0].join(',')).join(';');
   // the mountain: the arena's phase, the war chest, the points that aren't places, and what's left of every guard, camp and the glacier
@@ -106,7 +107,9 @@ function encodeSnap() {
     ...(G.storms || []).map(w => ['w', b36(w.id), encX(w.x), encX(w.z), b36(w.r * 10), b36(Math.max(0, G.T - w.T0) * 10), b36(w.warn * 10), b36(w.dur * 10), w.ti].join(','))].join(';'); // (C4: arrow storms, marked for everyone)
   // (BAR1) every champion's mount and armour, for the bars over their heads
   const lm = G.teams.map(t => t.leader && !t.leader.dead ? Math.round(t.leader.horseHp || 0) + ',' + Math.round(t.leader.armour || 0) : '').join(';');
-  return [Math.round(G.T * 10), teams, us.join(';'), ars.join(';'), hs.join(';'), fl, pl, G.bounty, hd, cp, fo, du, wt, cx, c2, sf, lm].join('|');
+  const ot = (G.nets || []).map(n => ['n', n.id, encX(n.x), encX(n.z), n.ti, n.state === 'snap' ? 1 : 0, Math.max(0, Math.round((n.armAt - G.T) * 10)), n.caught.map(b36).join('.')].join(','))
+    .concat(G.units.filter(u => u.mega && !u.dead).map(u => ['m', b36(u.id), u.mega].join(',')), G.units.filter(u => u.merging && !u.dead).map(u => ['g', b36(u.id)].join(','))).join(';'); // (OTHO2/5: nets, the Mega, men merging)
+  return [Math.round(G.T * 10), teams, us.join(';'), ars.join(';'), hs.join(';'), fl, pl, G.bounty, hd, cp, fo, du, wt, cx, c2, sf, lm, ot].join('|');
 }
 // a remote player's blow landing (or landing on them) goes out at once rather than waiting for the
 // next regular snapshot, so their hits register as quickly as the network allows
@@ -209,6 +212,7 @@ export function netHostReadInputs() {
     if (typeof pr.chg === 'number' && pr.chg > last.chg) { if (L && !L.dead) captainCharge(L); last.chg = pr.chg; }
     if (typeof pr.evN === 'number' && pr.evN > (last.evN || 0)) { if (L && !L.dead && ['pounce', 'left', 'right', 'back'].includes(pr.evK)) captainEvade(L, pr.evK, true); last.evN = pr.evN; } // (a joiner's evade: their phone moved them; here, the untouchable moment and the follow-up)
     if (typeof pr.dl === 'number' && pr.dl > (last.dl || 0)) { if (L && !L.dead) duelAct(L, pr.dlId == null ? null : pr.dlId | 0); last.dl = pr.dl; } // (⚔: a challenge, or taking one up)
+    if (typeof pr.repN === 'number' && pr.repN > (last.repN || 0)) { if (Array.isArray(pr.rep)) orderRepair(ti, +pr.rep[0], +pr.rep[1]); last.repN = pr.repN; } // (OTHO4: a joiner's drag-to-repair)
     if (typeof pr.vly === 'number' && pr.vly > last.vly) { orderVolley(ti, Array.isArray(pr.vat) ? { x: +pr.vat[0], z: +pr.vat[1] } : null); last.vly = pr.vly; }
     if (Array.isArray(pr.up)) for (let k = 0; k < UPGRADES.length; k++) while ((pr.up[k] | 0) > last.up[k]) { last.up[k]++; buyUpgrade(ti, UPGRADES[k].id); }
     const holdKey = pr.ord === 'hold' && Array.isArray(pr.hold) ? pr.hold.join(',') : pr.ord === 'focus' && Array.isArray(pr.foc) ? 'f' + pr.foc.join(',') : '';
@@ -278,7 +282,7 @@ function clientUnit(id, kind, ti, x, z) {
     spd: kind === 'captain' ? champOf(ti).stats.spd : STATS[kind].spd, // (C1f: his page's pace)
     horseHp: horseMax(ti), horseCd: 0, summon: false, shieldwall: false, blocking: false, lastHit: -9,
     jy: 0, jyT: 0, jvy: 0, jumpCd: 0, weapon: human && ti === G.myTi ? (G.teams[ti].weapon || 'sword') : undefined, javAmmo: CAPTAIN_COMBAT.jav.ammo, javRegen: 0, combo: 0, lastSwingT: -9 };
-  if (kind === 'foot' || kind === 'arch') { const r = unitRow(ti, kind); if (r && r.hp !== u.max) u.hp = u.max = r.hp; } // (C3a: his champion's soldiers)
+  if (kind === 'foot' || kind === 'arch') { const r = unitRow(ti, kind); if (r && r.hp !== u.max) u.hp = u.max = r.hp; } // (C3a: his champion's soldiers) if (kind === 'foot' || kind === 'arch') tagMen(u); // (OTHO4)
   G.units.push(u); if (C.byId) C.byId.set(id, u); return u;
 }
 function clientKill(u) {
@@ -329,7 +333,8 @@ function clientApply(hp) {
     if (v.length > 9) { s.morale = v[7]; s.rally = v[8]; s.routT = v[9] ? 1 : 0; }
     if (v.length > 10) s.buff = v[10] ? { kind: v[10] >= 2000 ? 'swift' : 'drum', until: G.T + v[10] % 1000 } : null;
     if (v.length > 12) { s.lvl = v[11]; s.xp = v[12]; }
-    if (v.length > 15) s.cds = { sp1: v[13], sp2: v[14], ult: v[15], armyUlt: 0 }; // (C1c: the slots' seconds left) // (C1b: level and XP)
+    if (v.length > 15) s.cds = { sp1: v[13], sp2: v[14], ult: v[15], armyUlt: 0 };
+    if (v.length > 17) { const r = row.split(','); s.chg = { sp1: r[16] !== '' ? { n: +r[16], t: 0 } : null, sp2: r[17] !== '' ? { n: +r[17], t: 0 } : null }; } // (OTHO2/3: charges left) // (C1c: the slots' seconds left) // (C1b: level and XP)
   });
   G.bounty = +secs[7];
   if (secs[8] && G.holds) secs[8].split(';').forEach((r, i) => { const h = G.holds[i], v = r.split(',').map(Number); if (h) { h.owner = v[0]; h.prog = v[1] / 100; h.cap = v[2]; h.contested = !!v[3]; h.chest = v[4] | 0; if (v.length > 7) { h.by = v[7] < 0 ? undefined : v[7]; h.fort = v[8] | 0; } if (G.cgates) { if (!G.cgates[i] && G.layout.cwalls && G.layout.cwalls.some(c => c.hid === i)) G.cgates[i] = freshGates(0); if (G.cgates[i]) { const st = G.cgates[i]; st.broken = v[5] | 0; st.lv = v[6] | 0; const pc = r.split(',')[9]; if (pc) { const p = pc.split('.').map(x => x.split('_').map(Number)); if (p.some((x, k) => x[0] < (st.hp[k] ?? 0) - .5)) st.hitT = G.T; st.hp = p.map(x => x[0]); st.max = p.map(x => x[1] || 0); } } h.shieldT = v[10] > 0 ? G.T + v[10] : 0; if (G.cgates[i]) { G.cgates[i].tg = v[11] >= 0 ? v[11] : null; G.cgates[i].tgT = G.T; } if (v.length > 12) h.shardBy = v[12] >= 0 ? v[12] : null; } } }); if (G.crown) applyCastleGates();
@@ -389,7 +394,14 @@ function clientApply(hp) {
     } else if (!C.meInit || C.meId !== id || u.execA || u.execV || u.chasmAt) { u.x = x; u.z = z; u.face = face; } // (in an execution, or going over the chasm's edge, the host places you)
   }
   for (const u of [...C.byId.values()]) if (!seen.has(u.id) && !u.neutral) clientKill(u); // (F4: the neutral men live or die by the mountain section)
-  if (secs[12] != null && G.mode === 'crown') G.wtowers = secs[12] ? secs[12].split(';').map(r => { const f = r.split(','); return { id: +f[0], x: decX(f[1]), z: decX(f[2]), a: +f[3], hp: +f[4], build: +f[5] / 99, ti: +f[6] }; }) : [];
+  if (secs[12] != null && G.mode === 'crown') G.wtowers = secs[12] ? secs[12].split(';').map(r => { const f = r.split(','); return { id: +f[0], x: decX(f[1]), z: decX(f[2]), a: +f[3], hp: +f[4], build: +f[5] / 99, ti: +f[6], mk: f[7] || undefined, face: f[8] ? decF(f[8]) : 0, max: f[9] ? +f[9] : 0, until: f[10] ? G.T + +f[10] : 0 }; }) : [];
+  if (secs[17] != null) { // (OTHO2/5) nets, the Mega, men merging
+    const nets = [], megas = new Map(), mg = new Set();
+    for (const r of secs[17] ? secs[17].split(';') : []) { const f = r.split(',');
+      if (f[0] === 'n') { const old = (G.nets || []).find(n => n.id === +f[1]); nets.push({ id: +f[1], x: decX(f[2]), z: decX(f[3]), ti: +f[4], state: f[5] === '1' ? 'snap' : 'set', armAt: G.T + +f[6] / 10, r: 2.5, caught: f[7] ? f[7].split('.').map(p36) : [], snapT: old && old.state === 'snap' ? old.snapT : f[5] === '1' ? G.T : 0, t0: old ? old.t0 : G.T }); }
+      else if (f[0] === 'm') megas.set(p36(f[1]), +f[2]); else if (f[0] === 'g') mg.add(p36(f[1])); }
+    G.nets = nets; for (const u of G.units) { u.mega = megas.get(u.id) || 0; u.merging = mg.has(u.id) ? {} : null; }
+  }
   if (secs[14] && G.c2) { // the mountain
     const K = G.c2, f = secs[14].split(','), pts = (a, v) => { const o = {}; if (+a >= 0) o[+a] = v; return o; };
     K.phase = ['shut', 'open', 'night'][+f[0]] || 'shut'; K.chest = +f[1] | 0;
@@ -823,6 +835,12 @@ export const actions = {
   // 'focus' (with pt {x, z, id}): attack that enemy group
   order(want, pt) {
     const p = G.player; if (G.state !== 'play' || !p || p.dead) return;
+    if (want === 'repair') { // (OTHO4) the order dragged onto a friendly machine, gate or unit: his fabri repair it
+      if (!pt) return false;
+      if (isClient()) { C.inp.rep = [r1(pt.x), r1(pt.z)]; C.inp.repN = (C.inp.repN | 0) + 1; C.sendNow = true; }
+      else if (!orderRepair(G.myTi, pt.x, pt.z)) return false;
+      sfx.order(); bus.emit('shout', { u: p, kind: 'repair' }); return true;
+    }
     if (want === 'focus') {
       if (!pt) return;
       if (isClient()) { setOrder(G.myTi, 'focus', pt); C.inp.ord = 'focus'; C.inp.foc = [r1(pt.x), r1(pt.z), pt.id | 0]; C.sendNow = true; }

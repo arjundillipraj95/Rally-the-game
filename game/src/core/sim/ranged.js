@@ -63,7 +63,7 @@ export function structureInRange(u, R) {
 export function loose(u, tg, mult, tag) {
   const tx = tg.x, tz = tg.z, d = Math.hypot(tx - u.x, tz - u.z), y0 = (u.y || 0) + (u.mounted ? 2.4 : 1.6);
   const a = makeArrow({ id: ++G.arrowN, x0: u.x, y0, z0: u.z, x1: tx, z1: tz, y1: groundY(tx, tz) + (tg.bld ? 1.4 : 1.1), dur: Math.max(.06, d / RANGED.speed),
-    peak: Math.min(1.2, d * .04), ti: u.ti, t: 0, shooter: u, champ: true, jd: u.dmg * mult });
+    peak: Math.min(1.2, d * .04), ti: u.ti, t: 0, shooter: u, champ: true, jd: u.dmg * mult, obolt: !!(rangedOf(u) || {}).bolt });
   if (tag) Object.assign(a, tag); // (FEEL5: third, boost)
   if (tg.bld) a.bld = tg.bld; else a.tg = tg;
   G.arrows.push(a); u.atkT = G.T; sound('bow', u.x, u.z);
@@ -79,7 +79,7 @@ export function rangedShot(u) {
   const boost = !!u.boostShot; u.boostShot = false; // (FEEL5: her first arrow after an Evade: double, a streak in her colour)
   loose(u, tg, (third ? P.third / champBlow(u) : 1) * (boost ? 2 : 1), { third, boost });
   if (boost) fx('fxmsg', { k: 'fxboost', u, a: tg.leader || !tg.bld ? tg : null });
-  if (third) u.rSecond = { T: G.T + RANGED.thirdGap, tg };
+  if (third && !P.heavy) u.rSecond = { T: G.T + RANGED.thirdGap, tg }; // (OTHO1: his third is one heavy bolt)
   u.cd = blowGap(u.ti); u.swing = .38; u.swingKind = third ? 7 : 8; u.lastSwingT = G.T; // (7: the double shot, 8: a shot; the clip rig picks the bow clips)
   u.firingT = G.T + u.cd + RANGED.hold;
   return true;
@@ -113,7 +113,7 @@ export function rangedPaceLocal(p, held) {
   if (p.stun > 0 || G.T - (p.lShotT ?? -9) < blowGap(p.ti)) return;
   p.lShotT = G.T; p.lrN = ((p.lrN | 0) + 1) % 3; const third = p.lrN === 0;
   p.face = Math.atan2(tg.x - p.x, tg.z - p.z); p.swing = .38; p.swingKind = third ? 7 : 8; p.lastSwingT = G.T;
-  localArrow(p, tg, third); if (third) p.lSecond = { T: G.T + RANGED.thirdGap, tg };
+  localArrow(p, tg, third); if (third && !rangedOf(p).heavy) p.lSecond = { T: G.T + RANGED.thirdGap, tg };
 }
 function localArrow(u, tg, third) {
   const d = Math.hypot(tg.x - u.x, tg.z - u.z), y0 = (u.y || 0) + 1.6;

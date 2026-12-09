@@ -1,5 +1,7 @@
 // Touch joystick, camera drag, hold/tap buttons and keyboard.
 // Produces a move vector already turned by the camera; buttons call the actions main.js hands in.
+import { repairSpot } from '../core/sim/fabri.js'; // (OTHO4)
+import { champOf } from '../champions/index.js';
 import { G } from '../core/state.js';
 import { clamp } from '../core/world.js';
 import { view } from '../render/scene.js';
@@ -200,6 +202,7 @@ export function bindInput(actions) {
     if (rallied) return;
     if (e.type !== 'pointerup') { holdCancel(); return; }
     const pt = holdEnd();
+    if (pt && !pt.focus && champOf(G.myTi).fabri && repairSpot(G.myTi, pt.x, pt.z) && A.order('repair', pt)) return; // (OTHO4: onto something of his side's: repair it)
     if (pt && pt.focus) A.order('focus', pt);
     else if (pt) A.order('hold', pt); else tapOrder();
   };

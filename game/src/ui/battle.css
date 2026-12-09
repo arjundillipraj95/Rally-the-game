@@ -18,6 +18,8 @@ body.bs #atk.held{background:rgba(190,50,30,.7);}
 body.bs .pad .ab{width:var(--S);height:var(--S);background:rgba(28,44,86,.28);}
 body.bs .pad .ab .abI{width:44%;height:44%;color:#fff;}
 body.bs .pad .ab .abC{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,5vh,19px);}
+body.bs .pad .ab .abN{position:absolute;right:2px;top:2px;min-width:15px;height:15px;border-radius:8px;background:#ffd65a;color:#241a08;font:800 11px/15px var(--body);font-style:normal;text-align:center;pointer-events:none;}
+body.bs .pad .ab .abN:empty{display:none;}
 body.bs .pad .ab.wait .abI{opacity:.35;}
 body.bs #ab3 .abI{color:#ffe7a3;width:48%;height:48%;}
 body.bs #ab1{right:calc(var(--A) + var(--g));bottom:calc(var(--g) * .3);}

@@ -64,7 +64,7 @@ export function arrowHit(a, b) {
     dmg = (shooter && shooter.arrow != null ? shooter.arrow : STATS.arch.arrow) * rnd(.8, 1.2) * aiDmg(a.ti) * drumDmg(a.ti);
     // Skill/tier-based headshots: tighter aim (lower jitter, from the Marksman upgrade) means
     // more of them land on the head for extra damage, or the legs for less.
-    const j = shooter && shooter.jitter != null ? shooter.jitter : .8, headChance = .08 + (1 - j) * .22, roll = Math.random();
+    const j = shooter && shooter.jitter != null ? shooter.jitter : .8, headChance = shooter && shooter.fabri ? 0 : .08 + (1 - j) * .22, roll = shooter && shooter.fabri ? .5 : Math.random(); // (OTHO4: a fabri's bolt is flat)
     if (roll < headChance) { dmg *= 1.8; loc = 'head'; }
     else if (roll > .82) { dmg *= .6; loc = 'legs'; }
   }
@@ -80,7 +80,8 @@ export function arrowHit(a, b) {
   dmg *= coverX(b, a.x0 ?? b.x - (a.vx || 0), a.z0 ?? b.z - (a.vz || 0)); // (SKJ2: behind a Skjaldborg's front)
   if (shields.length) { const S = coverOf(b, a.x0 ?? b.x - (a.vx || 0), a.z0 ?? b.z - (a.vz || 0)); if (S) { blockedBy(S, b, a.shooter, dmg); return; } } // (C3c: the Shield of Cassius stops it, castle shots too)
   if (shooter && shooter.fireArrows && b.kind === 'thrower') dmg *= 3; // (C4: Agni Villalar's fire arrows on siege engines)
-  if (!a.javelin && !a.turret && !a.champ && b.kind === 'foot') dmg *= COUNTER.mult; // (C1d the counter rule: soldiers' arrows on infantry; RANGE1: not a champion's)
+  if (shooter && shooter.fabri && (b.kind === 'thrower' || b.kind === 'ram')) dmg *= shooter.structX; // (OTHO4: fabri bolts on siege engines)
+  if (!a.javelin && !a.turret && !a.champ && b.kind === 'foot' && !(shooter && shooter.fabri)) dmg *= COUNTER.mult; // (C1d the counter rule: soldiers' arrows on infantry; RANGE1: not a champion's)
   if (b.mounted) { horseDamage(b, dmg, a.shooter || a); return; } // (C1d: a mounted champion's horse takes every arrow)
   let blocked = false;
   if (frontal && !b.mounted && !b.carrying && loc !== 'head' && !a.bolt && !a.turret && !a.champ) { // (RANGE1: a plain shield doesn't turn a champion's arrow) // (CASTLE2: a ballista bolt goes through a shield)

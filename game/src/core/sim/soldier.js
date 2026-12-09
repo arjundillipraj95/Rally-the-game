@@ -5,7 +5,7 @@ import { CROWN2, TEAMS, CASTLE_REACH, JAVELIN, HEAVY } from '../../config.js';
 import { G, isEnemy, isEnemyTi, colorOf, activeArmies, gateOff, capOf } from '../state.js';
 import { gatePos, rnd, angDiff, turn } from '../world.js';
 import { homeAt, squadOf, armyPlaces, placeOf } from './match.js';
-import { bowRange, orderOf, speedOf } from './army.js';
+import { bowRange, orderOf, speedOf, fabriOk } from './army.js';
 import { nearestEnemyCastle, nearestFoe, startSwing } from './melee.js';
 import { guardRing } from './duel.js';
 import { startHeavy } from './guard.js';
@@ -18,6 +18,7 @@ import { meleeFocus } from './buildfocus.js'; // (C5: a melee soldier ordered at
 import { c2GateA } from './crown2.js';
 import { faceTo, go, moveToward } from './move.js';
 import { champOf } from '../../champions/index.js';
+import { fabriWork } from './fabri.js'; // (OTHO4)
 
 function slotPos(anchor, front, idx, isArch, meleeN) {
   const W = 5, row = Math.floor(idx / W), lat = (idx % W - 2) * 1.45;
@@ -80,7 +81,8 @@ function holdPlace(u, H, dt, range) {
   u.holding = u.kind === 'foot' && d < 1.6;
 }
 export function thinkSoldier(u, dt) {
-  if (u.testudo || u.svin) return; // (C3e: locked in the testudo, the block moves him; C5f: in her wedge, the same)
+  if (u.testudo || u.svin || u.merging) return; // (OTHO5: walking into the Mega)
+  if (u.fabri && u.repTg && fabriWork(u, dt)) return; // (OTHO4: a fabri at a repair) // (C3e: locked in the testudo, the block moves him; C5f: in her wedge, the same)
   if (u.svinRun) { const [x, z] = svinBehind(u.svinRun); go(u, x, z, speedOf(u), dt, 1.5); if (u.foe && u.fd < u.r + u.foe.r + u.reach && u.cd <= 0) startSwing(u, u.foe); return; } // (C5f: her swordsmen sprint in behind the wedge)
   if (u.windup > 0) { moveToward(u, u.x, u.z, 0, dt); return; }
   const s = G.teams[u.ti], L = s.leader, leaderUp = L && !L.dead;
@@ -117,7 +119,7 @@ export function thinkSoldier(u, dt) {
   }
   const range = u.kind === 'arch' ? bowRange(u, u.foe) : 0; // archers on high ground shoot farther
   u.aim = false; u.holding = false;
-  if (u.kind === 'foot' && u.tier >= 1 && myOrder !== 'charge') {
+  if (u.kind === 'foot' && u.tier >= 1 && !u.auto && myOrder !== 'charge') {
     const [rider, rd] = nearestFoe(u, 9, o => o.mounted);
     if (rider) { moveToward(u, u.x, u.z, 0, dt); faceTo(u, rider.x, rider.z, dt, 10); if (rd < u.r + rider.r + u.reach) startSwing(u, rider); u.holding = myOrder === 'hold'; return; }
   }
@@ -182,6 +184,7 @@ export function aiPick(ti) { // (C1e: his champion's soldiers)
   const ok = champOf(ti).recruits;
   if (ok.includes('thrower') && aiThrower(ti)) return 'thrower'; // (C2: a stone thrower now and then, when he has the places)
   if (ok.includes('cav')) { const sw = squadOf(ti).filter(u => u.kind === 'sword').length, cv = squadOf(ti).filter(u => u.kind === 'cav').length; if (sw >= 2 && cv < sw && armyPlaces(ti) < capOf(ti) && Math.random() < .7) return 'cav'; } // (C2b: mount a swordsman now and then)
+  if (champOf(ti).fabri) return fabriOk(ti) && Math.random() < .3 ? 'arch' : 'foot'; // (OTHO4: Autootho, and fabri once he may)
   if (ok.includes('ram') && armyPlaces(ti) + placeOf('ram') <= capOf(ti) && squadOf(ti).filter(u => u.kind === 'ram').length < 1 + Math.floor(capOf(ti) / 10) && Math.random() < .35) return 'ram'; // (HROLF1: a ram or two)
   const k = aiPick0(ti), rest = ok.filter(x => x !== 'thrower' && x !== 'cav' && x !== 'ram');
   return rest.includes(k) ? k : rest[Math.floor(Math.random() * rest.length)] || ok[0];

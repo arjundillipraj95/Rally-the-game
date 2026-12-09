@@ -13,7 +13,7 @@ export const ROSTER = [
   { id: 'titus', name: 'Titus', culture: 'Roman', cls: 'vanguard', launch: 'free' },
   { id: 'hrolf', name: 'Hrolf', culture: 'Viking', cls: 'vanguard', launch: 'free' },
   { id: 'devi', name: 'Devi', culture: 'Chola', cls: 'striker', launch: 'free' },
-  { id: 'romstriker', name: null, culture: 'Roman', cls: 'striker', launch: 'free' },
+  { id: 'otho', name: 'Otho', culture: 'Roman', cls: 'striker', launch: 'free' }, // (OTHO1: was romstriker)
   { id: 'sigrun', name: 'Sigrun', culture: 'Viking', cls: 'raider', launch: 'free' },
   { id: 'varma', name: 'Varma', culture: 'Chola', cls: 'raider', launch: 'free' },
   { id: 'cholavan', name: null, culture: 'Chola', cls: 'vanguard', launch: 'buy', price: 6000 },

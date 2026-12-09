@@ -45,7 +45,7 @@ export function ramStep(u, dt) {
     const step = Math.min(R.v * dt, R.dist - R.gone), pr = { x: R.x, z: R.z, r: u.r, ti: u.ti, vx: R.dx * step / dt, vz: R.dz * step / dt, jy: 0 };
     integrate(pr, dt, pr.z);
     const got = (pr.x - R.x) * R.dx + (pr.z - R.z) * R.dz; R.x = pr.x; R.z = pr.z; R.gone += Math.max(0, got);
-    let stop = got < step * .5 || R.gone >= R.dist - .01; // (a wall, a gate, a rock; or the end of the path)
+    let stop = !!R.stopNow || got < step * .5 || R.gone >= R.dist - .01; // (OTHO2: stopped dead in a net) // (a wall, a gate, a rock; or the end of the path)
     if (!R.own && got < step * .5) gate(u, R);
     if (!R.own && !stop) stop = contacts(u, R);
     if (stop) { finish(u, R); if (R.after) R.after(); }

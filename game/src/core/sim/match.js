@@ -9,7 +9,7 @@ import { applyCastleGates, applyPlazaWall, archTier, throwerTier, c2Begin, footT
 import { assignChamps, champOf, myChamp } from '../../champions/index.js';
 import { applyChamp } from '../../champions/stats.js';
 import { inflHp } from '../../champions/influence.js';
-import { unitRow } from '../../champions/army.js';
+import { unitRow, tagMen } from '../../champions/army.js';
 // (C1a) a champion's weapon: the one asked for if he carries it, else his first
 export const champWeapon = (ti, w) => { const ws = champOf(ti).weapons; return ws.includes(w) ? w : ws[0]; };
 
@@ -44,6 +44,7 @@ export function mkUnit(ti, x, z, kind, human = false) {
   if (u.leader) applyChamp(u); // (C1d: his page's health and blow)
   else if (kind === 'foot' || kind === 'arch' || kind === 'thrower' || kind === 'ram') { u.max *= inflHp(ti); u.hp = u.max; } // (C1e: his champion's influence)
   if (kind === 'arch') u.fireArrows = !!base.fireArrows; // (C4: her Agni Villalar)
+  if (kind === 'foot' || kind === 'arch') tagMen(u, tier); // (OTHO4: Autootho, fabri)
   if (kind === 'thrower') { u.fire = !!base.fire; u.stones = 0; u.throwT = -9; } // (C2: fire pots; stones thrown; the arm's last swing)
   if (kind === 'sword') setSword(u); // (C2b: his champion's swordsman line)
   if (kind === 'cav') { u.kind = 'sword'; setSword(u); giveHorse(u); } // (C2b: raised straight onto a horse (tests, garrisons))
@@ -74,7 +75,7 @@ export function hl(ti, k, v) {
 export const squadOf = ti => G.units.filter(u => !u.dead && u.ti === ti && !u.leader);
 // (C2) army places: a stone thrower takes PLACES.thrower, every other soldier one
 export const placeOf = kind => PLACES[kind] || 1;
-export const armyPlaces = ti => squadOf(ti).reduce((n, u) => n + placeOf(u.kind), 0);
+export const armyPlaces = ti => squadOf(ti).reduce((n, u) => n + (u.places || placeOf(u.kind)), 0); // (OTHO5: the Mega holds its men's places)
 // Where an army comes home to: its castle's gate; in the Crown, the place its side holds nearest its
 // captain (a castle or a village), or the plaza when it holds nothing (raiders).
 export function homeAt(ti, extra = 0) {

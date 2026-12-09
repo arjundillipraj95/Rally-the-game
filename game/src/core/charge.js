@@ -8,7 +8,7 @@ import { angDiff, inFord } from './world.js';
 import { isC2 } from './state.js';
 
 const speed = u => Math.hypot(u.vx || 0, u.vz || 0);
-export const spearman = o => o.kind === 'foot' && o.tier >= 1;
+export const spearman = o => o.kind === 'foot' && o.tier >= 1 && !o.auto; // (OTHO4: no spears on the Autootho)
 export const facing = (o, r) => Math.abs(angDiff(o.face, Math.atan2(r.x - o.x, r.z - o.z))) < CHARGE.front;
 export const still = o => !o.mounted && !o.routing && !(o.stun > 0) && speed(o) < CHARGE.still && !(isC2() && inFord(o.x, o.z));
 export function stance(o, r, onHold) {

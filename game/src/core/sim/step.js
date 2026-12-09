@@ -34,6 +34,8 @@ import { lungeStep } from './wolflunge.js'; // (LUNGE1)
 import { ramStep } from './ram.js';
 import { testudoStalls, testudoTick } from './testudo.js';
 import { hrolfTick } from './hrolf.js'; // (HROLF1)
+import { othoTick } from './otho.js'; // (OTHO1-5)
+import { cartOf } from './otho.js';
 import { svinTick } from './svin.js'; // (C5f)
 import { scutumTick, scutumPace } from './scutum.js';
 import { botFortify } from './ai26.js'; // (CASTLE9)
@@ -124,6 +126,7 @@ export function update(dt, input) {
   abilityTick(dt); // (C1c: the slots recharge)
   testudoTick(dt); // (C3e: testudo blocks marching)
   hrolfTick(dt); // (HROLF1: his round's heals, his Last Round's end)
+  othoTick(dt); // (OTHO1-5: Focused mode, the cart's repair, nets, machines, fabri, the Mega)
   svinTick(dt); // (C5f: her riders' wedge)
   xpTick(dt, underAttack); // (C1b: the trickle near a fight for a castle, or in the arena)
   // Duo battles can field twice the soldiers of a solo one; searching fewer new paths per frame
@@ -189,7 +192,7 @@ export function update(dt, input) {
   for (const s of G.teams) { const L = s.leader; if (L && L.human && L.streak && G.T - (L.streakT ?? -9) > STREAK.gap) L.streak = 0; }
   for (const s of G.teams) { const L = s.leader; if (L && L.human && !L.dead) { if (L.atkBuf > 0) { L.atkBuf -= dt; if (L.remote && L.cd <= 0 && L.stun <= 0) captainAttack(L); } regenJavs(L, dt); } }
   for (const s of G.teams) { const L = s.leader; if (L && L.human && !L.dead) { const [f] = nearestFoe(L, 12); if (!f && L.hp < L.max) L.hp = Math.min(L.max, L.hp + dt * 6); } }
-  for (const s of G.teams) { const L = s.leader; if (L && !L.dead && !L.mounted && G.role !== 'client') healHorse(L, dt * 6); } // (STAM1: off the horse, the mount heals at his out-of-fight rate)
+  for (const s of G.teams) { const L = s.leader; if (L && !L.dead && !L.mounted && G.role !== 'client' && !cartOf(L)) healHorse(L, dt * 6); } // (OTHO1: the cart doesn't heal itself) // (STAM1: off the horse, the mount heals at his out-of-fight rate)
 
   const zeros = () => new Array(ARMIES).fill(0), slotIdx = zeros(), archIdx = zeros(), meleeN = zeros(), archN = zeros(), tIdx = zeros();
   const ords = G.teams.map((_, i) => orderOf(i)), rng = G.teams.map((_, i) => auraRange(i) ** 2);

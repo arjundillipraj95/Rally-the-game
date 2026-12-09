@@ -10,6 +10,7 @@ let spdT = null; // (SPD1: the speed shown on the Ride button)
 import { tlTick } from './timeline.js';
 import { sfx } from './audio.js';
 import { champOf } from '../champions/index.js';
+import { fabriOk } from '../core/sim/army.js';
 import { LEVELS } from '../config.js';
 import { SLOTS, cdLeft, slotDef, unlocked } from '../core/sim/abilities.js';
 import { battleHud } from './battlehud.js';
@@ -146,7 +147,10 @@ export function updateHud(lastSnapAt) {
   }
   document.querySelectorAll('#tray button').forEach(b => {
     { const hide = !champOf(G.myTi).recruits.includes(b.dataset.kind); if (b.hidden !== hide) b.hidden = hide; } // (C1e: his champion's soldiers only)
-    const noSw = b.dataset.kind === 'cav' && !sq.some(u => u.kind === 'sword'); // (C2b: cavalry needs a swordsman to mount)
+    { const c = champOf(G.myTi), a = c.army && c.army[b.dataset.kind], key = c.id + (a ? a.name : ''); if (b.dataset.who !== key) { b.dataset.who = key; // (OTHO4: his own soldiers' names)
+      if (!b.dataset.n0) { b.dataset.n0 = b.querySelector('b').textContent; b.dataset.r0 = b.querySelector('span').textContent; }
+      b.querySelector('b').textContent = a && c.fabri ? a.name : b.dataset.n0; b.querySelector('span').textContent = a && c.fabri ? a.role : b.dataset.r0; } }
+    const noSw = (b.dataset.kind === 'cav' && !sq.some(u => u.kind === 'sword')) || (b.dataset.kind === 'arch' && !fabriOk(G.myTi)); // (C2b: cavalry needs a swordsman to mount) (OTHO4: fabri after a castle, at most 4)
     b.setAttribute('aria-disabled', (noSw || gold < STATS[b.dataset.kind].cost || used + placeOf(b.dataset.kind) - (b.dataset.kind === 'cav' ? 1 : 0) > cap || !canRecruit(G.myTi)) ? 'true' : 'false');
   });
   document.querySelectorAll('#upTray button').forEach(b => {
@@ -230,7 +234,8 @@ function abilityButtons() {
   for (let k = 0; k < 3; k++) {
     const b = $('ab' + (k + 1)), slot = SLOTS[k], d = slotDef(G.myTi, slot); if (b.hidden !== !d) b.hidden = !d; if (!d) continue;
     if (d.riposte) fillOf(b, G.player && G.player.scutum ? G.player.scutumFill || 0 : 0); // (RIPOSTE1)
-    const lock = !unlocked(G.myTi, slot), cd = cdLeft(G.myTi, slot), sig = (lock ? 'L' : cd > 0 ? Math.ceil(cd) : 'R') + d.short;
+    const lock = !unlocked(G.myTi, slot), cd = cdLeft(G.myTi, slot), ch = d.charges && G.teams[G.myTi].chg && G.teams[G.myTi].chg[slot], sig = (lock ? 'L' : cd > 0 ? Math.ceil(cd) : 'R') + d.short + (ch ? 'x' + ch.n : '');
+    if (d.charges) { let n = b.querySelector('.abN'); if (!n) { n = document.createElement('i'); n.className = 'abN'; b.appendChild(n); } const v = lock || !ch ? '' : String(ch.n); if (n.textContent !== v) n.textContent = v; } // (OTHO2/3: charges left on the button)
     if (b.dataset.sig === sig) continue; b.dataset.sig = sig;
     b.classList.toggle('locked', lock); b.classList.toggle('wait', !lock && cd > 0);
     b.querySelector('.abL').textContent = d.short || d.name; b.querySelector('.abC').textContent = lock ? `Lv ${LEVELS.unlock[slot]}` : cd > 0 ? Math.ceil(cd) : '';

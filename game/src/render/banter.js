@@ -33,7 +33,7 @@ const LINES = {
   held: ['Held!', 'They broke on our walls!', 'Nobody passes.', 'Back to your camp!', 'Not today!'],
 };
 // (C3j) a champion's own army lines, when his page has them, for these moments (the rest stay the shared ones)
-const ARMY = { launch: 'launch', clout: 'clout', stars: 'stars', contact: 'contact', focus: 'charge', follow: 'march', march: 'march', charge: 'charge', hold: 'hold', shieldwall: 'testudo', testudo: 'testudo', storm: 'storm', snout: 'snout', capDown: 'fell', cheer: 'taken', taken: 'taken', breach: 'attacked', flee: 'rout', kill: 'kill', back: 'back', upgraded: 'upgraded', archers: 'archers', crown: 'crown' };
+const ARMY = { mega: 'mega', repair: 'repair', machines: 'machines', launch: 'launch', clout: 'clout', stars: 'stars', contact: 'contact', focus: 'charge', follow: 'march', march: 'march', charge: 'charge', hold: 'hold', shieldwall: 'testudo', testudo: 'testudo', storm: 'storm', snout: 'snout', capDown: 'fell', cheer: 'taken', taken: 'taken', breach: 'attacked', flee: 'rout', kill: 'kill', back: 'back', upgraded: 'upgraded', archers: 'archers', crown: 'crown' };
 // (LINES2, Arjun 28 Nov) a champion's own words by the moment: me_back, me_kill, me_ult, me_army, me_castle, me_low,
 // me_crown, and taunt (a computer champion calling across); a page with one flat list uses it for every moment
 const own = (kind, S) => (Array.isArray(S) ? S : S[kind === 'taunt' ? 'taunt' : kind.slice(3)]);
@@ -54,7 +54,7 @@ export const bubbles = []; // {u, text, t, dur, big}
 let quietT = 2, marchT = 12;
 // Put words in a soldier's mouth. `force` skips the pacing (the player's own orders).
 export function say(u, kind, force = false) {
-  if (!u || !poolOf(kind, u)) return;
+  if (!u || u.auto || !poolOf(kind, u)) return; // (OTHO7: the Autootho only click and creak)
   const crown = G.mode === 'crown' && !force;
   if (!force && (quietT > 0 || bubbles.length >= (crown ? CALM.bubbles : 3))) return;
   if (bubbles.some(b => b.u === u)) return;
@@ -155,6 +155,16 @@ bus.on('fxmsg', d => { // (C3j: an ult called: he has a word; a testudo forming:
   if (d.k === 'fxvolley' && d.u) { const T = camTarget(); if (T && Math.hypot(d.u.x - T.x, d.u.z - T.z) < 30) say(d.u, 'me_ult', true); } // (LINES2: Tiger's volley)
   if (d.k === 'fxrage' && d.u && (champOf(d.u.ti).ult || {}).rage) { const T = camTarget(); if (T && Math.hypot(d.u.x - T.x, d.u.z - T.z) < 26) say(d.u, 'me_ult', true); } // (HROLF1: his Last Round, his ult line)
   if ((d.k === 'fxeagle' || d.k === 'fxtestudo') && d.u) { const T = camTarget(); if (T && Math.hypot(d.u.x - T.x, d.u.z - T.z) < 26) { if (d.k === 'fxeagle') { if ((champOf(d.u.ti).ult || {}).air) say(d.u, 'me_ult', true); } else { say(d.u, 'me_army', true); const m = someone(G.units.filter(o => !o.dead && !o.leader && o.ti === d.u.ti && Math.hypot(o.x - d.u.x, o.z - d.u.z) < 15)); if (m) setTimeout(() => say(m, 'testudo', true), 1200); } } }
+});
+// (OTHO7) Otho's: his ult and army ult lines; his fabri call the machines, the Mega and their repairs
+const nearCam = (u, r) => { const T = camTarget(); return T && u && Math.hypot(u.x - T.x, u.z - T.z) < r; };
+const fabriOf = (u, r) => someone(G.units.filter(o => !o.dead && o.fabri && o.ti === u.ti && Math.hypot(o.x - u.x, o.z - u.z) < r));
+bus.on('fxmsg', d => {
+  const u = d.u; if (!u || !champOf(u.ti || 0).fabri || !nearCam(u, 30)) return;
+  if (d.k === 'fxgb') { say(u, 'me_ult', true); const m = fabriOf(u, 25); if (m) setTimeout(() => say(m, 'machines', true), 1400); }
+  else if (d.k === 'fxmega') { say(u, 'me_army', true); const m = fabriOf(u, 25); if (m) setTimeout(() => say(m, 'mega', true), 1100); }
+  else if ((d.k === 'fxnet' || d.k === 'fxscorp') && Math.random() < .35) { const m = fabriOf(u, 20); if (m) setTimeout(() => say(m, 'machines'), 700); }
+  else if (d.k === 'fxrepair' && u.fabri && Math.random() < .12) say(u, 'repair');
 });
 bus.on('fxmsg', d => {
   if (d.k !== 'fxexec' && d.k !== 'fxridedown' && d.k !== 'fxstreak') return;

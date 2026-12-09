@@ -19,6 +19,14 @@ export const slotDef = (ti, slot) => champOf(ti)[slot] || null;
 const cds = ti => { const s = G.teams[ti]; return s ? (s.cds || (s.cds = { sp1: 0, sp2: 0, ult: 0, armyUlt: 0 })) : null; };
 export const cdLeft = (ti, slot) => { const c = cds(ti); return c ? Math.max(0, c[slot] || 0) : 0; };
 export const unlocked = (ti, slot) => levelOf(ti) >= LEVELS.unlock[slot];
+// (OTHO2/3) a move with charges (its page's `charges`, each refilling `refill` s, `gap` s between uses): the side keeps
+// them (s.chg[slot] = { n, t }); its recharge (cds) shows the gap, or with none left the wait for the next one
+export const chargesOf = (ti, slot) => { const s = G.teams[ti], d = slotDef(ti, slot); if (!s || !d || !d.charges) return null; const c = s.chg || (s.chg = {}); return c[slot] || (c[slot] = { n: d.charges, t: 0 }); };
+function chargeTick(s, ti, dt) {
+  for (const slot of ['sp1', 'sp2']) { const d = slotDef(ti, slot); if (!d || !d.charges) continue; const c = chargesOf(ti, slot);
+    if (c.n < d.charges) { c.t -= dt; if (c.t <= 0) { c.n++; c.t = c.n < d.charges ? d.refill : 0; } }
+    if (c.n <= 0) s.cds[slot] = Math.max(s.cds[slot] || 0, c.t); }
+}
 // why a slot can't fire now ('' when it can): none, level, cd, down, busy
 export function blocked(ti, slot) {
   const d = slotDef(ti, slot), s = G.teams[ti], u = s && s.leader;
@@ -37,8 +45,9 @@ export function useAbility(ti, slot, aim) {
   if (u.mounted && !d.mounted) dismount(u, false);
   const at = aim && Number.isFinite(aim.x) ? aim : B.aimOf(u, d);
   u.face = Math.atan2(at.x - u.x, at.z - u.z);
-  if (slot === 'ult') startWind(u, d, at); else d.run(u, at, B); // (ULTFX1: a champion ult winds up first)
-  if (slot !== 'armyUlt') cds(ti)[slot] = (d.cd || 0) + (d.toggle ? d.up || 0 : 0); // (C3c: a raised shield's recharge counts from when it drops)
+  if (slot === 'ult') startWind(u, d, at); else if (d.run(u, at, B) === false) return false; // (ULTFX1: a champion ult winds up first) (OTHO3: nowhere to put it)
+  if (d.charges) { const c = chargesOf(ti, slot); c.n--; if (c.t <= 0) c.t = d.refill; cds(ti)[slot] = c.n > 0 ? d.gap || 0 : c.t; } // (OTHO2/3)
+  else if (slot !== 'armyUlt') cds(ti)[slot] = (d.cd || 0) + (d.toggle ? d.up || 0 : 0); // (C3c: a raised shield's recharge counts from when it drops)
   u.atkT = G.T; // (MAP5: seen once he strikes)
   say('ability', ti, SLOTS.indexOf(slot)); // (every phone: its sound and name)
   return true;
@@ -47,7 +56,7 @@ export function useAbility(ti, slot, aim) {
 export function useArmyUlt(ti, at) { return !!slotDef(ti, 'armyUlt') && unlocked(ti, 'armyUlt') && useAbility(ti, 'armyUlt', at); }
 export function abilityTick(dt) {
   if (G.role === 'client') return;
-  G.teams.forEach((s, ti) => { if (!s.active || !s.cds) return; for (const k of SLOTS) if (s.cds[k] > 0) s.cds[k] -= dt; windTick(s.leader); });
+  G.teams.forEach((s, ti) => { if (!s.active || !s.cds) return; for (const k of SLOTS) if (s.cds[k] > 0) s.cds[k] -= dt; chargeTick(s, ti, dt); windTick(s.leader); });
 }
 // ---------- (ULTFX1, Arjun 3 Dec) the ult's wind-up ----------
 // He is planted for `wind` s (his page's, else ULTFX.wind): nothing stuns or shoves him, he still takes damage. A

@@ -167,13 +167,14 @@ export function towersTick(dt) {
   for (let i = G.wtowers.length - 1; i >= 0; i--) {
     const w = G.wtowers[i]; if (w.build < 1) w.build = Math.min(1, w.build + dt / CROWN.tower.build);
     // built: a volley at the nearest enemy in bow range (enough to see off a lone soldier, not an army)
+    if (w.mk) { if (w.hp <= 0) { G.wtowers.splice(i, 1); fx('fxmsg', { k: 'fxmachdown', u: { x: w.x, y: groundY(w.x, w.z), z: w.z, id: -1 }, q: `${w.mk},${w.x.toFixed(1)},${w.z.toFixed(1)},${w.gone ? 1 : 0}` }); fx('netFlush'); } continue; } // (OTHO3: Otho's machines shoot in machines.js)
     if (w.build >= 1 && w.hp > 0 && G.role !== 'client') { w.shootCd = (w.shootCd ?? rnd(.5, 2)) - dt;
       if (w.shootCd <= 0) { const T0 = CROWN.tower, [e] = nearestFoe({ x: w.x, z: w.z, ti: w.ti }, T0.range); w.shootCd = e ? T0.every : .5;
         if (e) for (let k = 0; k < T0.volley; k++) { shoot({ x: w.x + rnd(-.3, .3), z: w.z + rnd(-.3, .3), y: groundY(w.x, w.z), vx: 0, vz: 0, ti: w.ti, tower: true, arrow: T0.arrow, jitter: T0.jitter }, e, 5.5); G.arrows[G.arrows.length - 1].plunge = true; } } }
     if (w.hp <= 0) { G.wtowers.splice(i, 1); say('towerDown', w.ti, w.by ?? -1); fx('fxmsg', { k: 'fxgate', u: { x: w.x, y: groundY(w.x, w.z), z: w.z }, ti: -1 }); fx('netFlush'); }
   }
 }
-export function hitTower(u, w) { if (w && w.brk) return c2Hit(u, w); if (!w || w.hp <= 0 || G.ALLY[colorOf(u.ti)] === w.a) return; w.hp -= u.dmg * FORT.wallDmg * 2 * (u.leader ? FORT.capWall : 1); w.by = u.ti; sound('wall', w.x, w.z); spark(w.x, groundY(w.x, w.z) + 2, w.z, '#a3825a', 4); }
+export function hitTower(u, w) { if (w && w.brk) return c2Hit(u, w); if (!w || w.hp <= 0 || G.ALLY[colorOf(u.ti)] === w.a) return; w.hp -= u.dmg * FORT.wallDmg * (w.mk ? 1 : 2) * (u.leader ? FORT.capWall : 1); w.hitT = G.T; /* (OTHO3: Otho's machines take blows as a gate does) */ w.by = u.ti; sound('wall', w.x, w.z); spark(w.x, groundY(w.x, w.z) + 2, w.z, '#a3825a', 4); }
 export const towerInReach = u => (G.wtowers || []).find(w => w.a !== G.ALLY[colorOf(u.ti)] && Math.hypot(w.x - u.x, w.z - u.z) < u.r + u.reach + CROWN.tower.reach * .6) || (G.c2 ? c2BreakInReach(u) : null);
 // (ORD1) is there still a gate (unbroken, of a held castle) or a breakable (the chest, a nexus, the glacier) at this spot?
 export function structureStands(x, z) {

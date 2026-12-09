@@ -1,3 +1,4 @@
+// (OTHO1) a page may carry an agreed exception to the budget, `budgetOk` (Otho: -10.5%, his power is his machines).
 // (C1g) a champion page against the design's hard limits: every stat inside its floor and ceiling, and the budget,
 // every plus paid by a minus (health, damage per second, foot, horse; ranged reach counts CHAMP_LIMITS.ranged).
 // Returns the problems, none when the page is fair. Used by store/r_C1g.mjs; no game logic reads it.
@@ -26,6 +27,6 @@ export function checkChamp(def) {
   want('reach', s.reach, def.ranged ? L.rangedReach : L.reach);
   want('speed', s.spd, L.spd); want('horse', m.spd || B.horse, L.horse);
   const { total } = budgetOf(def);
-  if (Math.abs(total) > L.budget + 1e-9) bad.push(`budget ${(total * 100).toFixed(1)}% (allowed +-${L.budget * 100}%)`);
+  if (Math.abs(total) > (def.budgetOk ?? L.budget) + 1e-9) bad.push(`budget ${(total * 100).toFixed(1)}% (allowed +-${L.budget * 100}%)`);
   return bad;
 }

@@ -2,7 +2,7 @@
 // nexus, the chest), they walk to bow range and shoot it. On their own, they shoot men; with no man in bow range, the
 // nearest enemy building in it. An arrow on a building does ARCH_BLD.k of the arrow, ARCH_BLD.fire once the archers
 // shoot fire arrows (FIX6). The arrow lands on its building (missiles.js, a.bld), as a champion's does.
-import { ARCH_BLD } from '../../config.js';
+import { ARCH_BLD, FORT } from '../../config.js';
 import { G } from '../state.js';
 import { groundY, angDiff } from '../world.js';
 import { sound } from './util.js';
@@ -13,7 +13,7 @@ import { faceTo, go, moveToward } from './move.js';
 
 // a shot's share of the archer's blow (u.dmg, his dagger): his arrow times k (FIX6)
 const per = u => (u && u.arrow && u.dmg ? u.arrow / u.dmg : 1);
-export const bldK = u => per(u) * (u && u.fireArrows ? ARCH_BLD.fire : ARCH_BLD.k);
+export const bldK = u => (u && u.fabri ? per(u) * u.structX / FORT.wallDmg : per(u) * (u && u.fireArrows ? ARCH_BLD.fire : ARCH_BLD.k)); // (OTHO4: a fabri's bolt, x2 flat on what is built)
 export const chestK = u => (u && u.fireArrows ? ARCH_BLD.fireChest : ARCH_BLD.chest);
 // the building at (x, z), as seen by u's side
 const bldAt = (u, x, z) => { const q = { x, z, ti: u.ti, r: 0, reach: 0, kind: u.kind }, w = wallInRange(q, 4, -99); return w ? { bld: w, x: w.x, z: w.z, r: w.r || 1 } : structureInRange(q, 4); };

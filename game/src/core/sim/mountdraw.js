@@ -7,16 +7,18 @@ import { RANGED } from '../../config.js';
 import { G } from '../state.js';
 import { fx } from './util.js';
 import { blowGap } from '../../champions/stats.js';
+import { champOf } from '../../champions/index.js';
 import { loose, rangedTarget, rangeOf } from './ranged.js';
 
 const D = RANGED.draw;
 // how long the draw takes to fill at her pace
-export const drawFull = p => D.full * (1 + D.gallopK * Math.min(1.5, Math.hypot(p.vx || 0, p.vz || 0) / D.refSpd));
+const steady = p => !!(champOf(p.ti).mount || {}).cart; // (OTHO1: the Wind-up Cart: his mounted shots never lose aim)
+export const drawFull = p => D.full * (steady(p) ? 1 : 1 + D.gallopK * Math.min(1.5, Math.hypot(p.vx || 0, p.vz || 0) / D.refSpd));
 // what a release after t s of drawing is: 'tap' | 'early' | 'perfect' | 'tired'
 export function drawQuality(p, t) {
   if (t < D.tap) return 'tap';
   const full = drawFull(p), s = p.remote ? D.remote : 0;
-  return t < full - s ? 'early' : t <= full + D.gold + s ? 'perfect' : 'tired';
+  return t < full - s ? 'early' : t <= full + D.gold + s ? 'perfect' : steady(p) ? 'early' : 'tired';
 }
 // each step while she is mounted (the host, for her and for a joined player): true when it handled the press
 export function mountedDraw(p, held, dt) {

@@ -2,6 +2,7 @@
 import { reached } from './rewind.js';
 import { pursuitHit } from './cavalry.js'; // (C2b)
 import { SHIELD_BASH } from '../../config.js'; // (HROLF1)
+import { megaSweep } from './mega.js'; // (OTHO5)
 import { takenX } from './eagle.js';
 import { shields, coverOf, dropScutum, blockedBy } from './scutum.js';
 import { testudoX } from './testudo.js';
@@ -226,6 +227,7 @@ export function hit(a, b, mult = 1, extra) {
   shieldX *= coverX(b, a.x, a.z); // (SKJ2: behind a Skjaldborg's front)
   // a riposte: the couple of blows after a parry land harder and can't be blocked
   if (a.ripN > 0 && a.riposteT > G.T) { a.ripN--; mult *= PARRY.riposteMult; extra = Object.assign({}, extra, { unblockable: true }); }
+  if (a.mega && !(extra && extra.megaSwept)) { extra = Object.assign({}, extra, { fixed: a.dmg, kb: .25, megaSwept: true }); megaSweep(a, b, hit); if (!b.leader) b.stun = Math.max(b.stun || 0, a.megaD.stagger); } // (OTHO5: the Mega's sweep)
   let heavy = !!(extra && extra.heavy);
   // a captain's blow from behind: harder, and he reels (enemy captains too: circle him)
   const back = a.leader && !a.mounted && behind(b, a) && !(extra && extra.fixed != null); // (C3d: a set amount, wherever it comes from)

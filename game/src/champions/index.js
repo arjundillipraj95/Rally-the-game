@@ -8,8 +8,9 @@ import titus from './titus.js';
 import devi from './devi.js';
 import sigrun from './sigrun.js';
 import hrolf from './hrolf.js';
+import otho from './otho.js';
 
-export const CHAMPS = { legionary, titus, devi, sigrun, hrolf }; // (wire codes: a champion's place here, so new ones go last)
+export const CHAMPS = { legionary, titus, devi, sigrun, hrolf, otho }; // (wire codes: a champion's place here, so new ones go last)
 // (tests) extra champions a test page sets up before the game loads: window.__champs = [{ id, ... }], dev only
 try { if (import.meta.env.DEV && typeof window !== 'undefined' && Array.isArray(window.__champs)) for (const d of window.__champs) CHAMPS[d.id] = d; } catch (e) { /* none */ }
 export const CHAMP_IDS = Object.keys(CHAMPS);

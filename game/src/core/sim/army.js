@@ -12,7 +12,7 @@ import { champOf } from '../../champions/index.js';
 import { UNITS, KILLGOLD } from '../../config.js';
 import { mountSwordsman, applySwordTier, applyCavTier, horseLost, bardingMiss } from './cavalry.js'; // (C2b)
 import { inflHp, inflSpd } from '../../champions/influence.js';
-import { unitRow, spearman } from '../../champions/army.js';
+import { unitRow, spearman, tagMen } from '../../champions/army.js';
 import { useArmyUlt } from './abilities.js';
 import { huntedSpd } from './hunted.js'; // (HUNT1)
 import { rageSpd } from './rage.js'; // (RAGE1)
@@ -62,12 +62,16 @@ export function rallyCry(ti, at) {
   if (L.remote || L.human) fx('netFlush');
   return true;
 }
+// (OTHO4) Otho's fabri: only once his side holds a castle, and at most his page's max
+export function fabriOk(ti) { const F = champOf(ti).fabri; if (!F) return true; const a = G.ALLY[colorOf(ti)];
+  return (G.holds || []).filter(h => h.owner === a && h.kind === 'castle').length >= F.castles && squadOf(ti).filter(u => u.kind === 'arch').length < F.max; }
 export function canRecruit(ti) { const s = G.teams[ti]; return G.mode === 'crown' ? true : G.mode === 'conquest' ? G.teams[colorOf(ti)].alive : G.mode === 'dm' ? s.tickets > 0 : true; }
 export function recruit(ti, kind) {
   if (kind === 'cav') return mountSwordsman(ti); // (C2b: a swordsman is mounted, not raised)
   const s = G.teams[ti], n = armyPlaces(ti) + placeOf(kind) - 1, cost = STATS[kind].cost; // (C2: places, a stone thrower five)
   if (!champOf(ti).recruits.includes(kind)) return false; // (C1e: only the soldiers his champion recruits)
   if (!canRecruit(ti) || s.gold < cost || n >= capOf(ti)) return false;
+  if (kind === 'arch' && !fabriOk(ti)) return false; // (OTHO4: his fabri: after his side's first castle, at most 4)
   s.gold -= cost;
   { const [gx, gz] = homeAt(ti), m = mkUnit(ti, gx, gz, kind); if (isC2()) { m.face = Math.atan2(-gx, -gz); startMarch(m, false); } } // (from the place you hold nearest you; F7: he steps out of it)
   s.recruits = (s.recruits | 0) + 1; // (this army's recruits, for the results table)
@@ -90,7 +94,7 @@ export const upgradeCost = (ti, id) => {
   const def = UPGRADES.find(u => u.id === id);
   if (!def) return null;
   if (id === 'tower') { const L = (ti === G.myTi && G.player) || (G.teams[ti] && G.teams[ti].leader), a = G.ALLY[colorOf(ti)];
-    return G.mode !== 'crown' || !L || L.dead || G.T < CROWN.breakout || (G.wtowers || []).filter(w => w.a === a).length >= CROWN.tower.max ? null : def.cost[0]; }
+    return G.mode !== 'crown' || !L || L.dead || G.T < CROWN.breakout || (G.wtowers || []).filter(w => w.a === a && !w.mk).length >= CROWN.tower.max ? null : def.cost[0]; }
   if (id === 'fort' && G.mode === 'crown') { // the castle your captain stands in: fortify it, or mend its gates
     if (isC2() && !castleHere(ti)) { const v = villageHere(ti); return v && !v.fort ? CROWN2.villageFort : null; } // (the mountain: a palisade round a village)
     const cw = castleHere(ti), st = cw && G.cgates[cw.hid]; if (!st) return null;
@@ -123,7 +127,7 @@ function applyArchTier(ti) {
   for (const u of G.units) {
     if (u.dead || u.ti !== ti || u.kind !== 'arch') continue;
     const nmax = t.hp * inflHp(ti); u.hp = Math.min(nmax, Math.max(1, u.hp + (nmax - u.max))); u.max = nmax;
-    u.dmg = t.dmg; u.spd = t.spd; u.range = t.range; u.shootBase = t.shoot; u.arrow = t.arrow; u.jitter = t.jitter; u.tier = tier; u.gap = t.cd; u.fireArrows = !!t.fireArrows; // (C4)
+    u.dmg = t.dmg; u.spd = t.spd; u.range = t.range; u.shootBase = t.shoot; u.arrow = t.arrow; u.jitter = t.jitter; u.tier = tier; u.gap = t.cd; u.fireArrows = !!t.fireArrows; // (C4) tagMen(u, tier); // (OTHO4: his fabri's repair)
   }
 }
 // (C2) fire pots and reinforcing reach the stone throwers already in the field
@@ -178,7 +182,7 @@ export function buyUpgrade(ti, id) {
 export const orderOf = ti => { const s = G.teams[ti], L = s.leader, up = L && !L.dead; return s.human ? (s.order || 'follow') : s.shieldwallT > 0 && up ? 'shieldwall' : s.aiHold && s.holdPt && up ? 'hold' : up ? 'follow' : 'charge'; };
 export function canRespawn(ti) { const s = G.teams[ti]; return G.warmup ? true : G.mode === 'crown' ? true : G.mode === 'conquest' ? G.teams[colorOf(ti)].alive : G.mode === 'dm' ? s.tickets > 0 : true; }
 export function push(u, vx, vz, stun) {
-  if (u.eagle || u.ram || u.testudo) return; // (C3d, C3b: nothing moves him off his leap or his rush)
+  if (u.eagle || u.ram || u.testudo || u.mega) return; // (OTHO5: the Mega can't be shoved) // (C3d, C3b: nothing moves him off his leap or his rush)
   if (u.remote) { u.kick.vx += vx; u.kick.vz += vz; u.kick.st = Math.max(u.kick.st, stun || 0); u.kick.dirty = true; }
   else { u.vx += vx; u.vz += vz; }
   if (stun) u.stun = Math.max(u.stun, stun);
@@ -259,7 +263,7 @@ export function horseDamage(r, dmg, by = null) {
   spark(r.x, r.y + 1.3, r.z, '#d42a1e', 5); sound('hit', r.x, r.z);
   if (r.horseHp <= 0) dismount(r, true);
 }
-export const spearNear = (u, d) => G.units.some(o => !o.dead && !o.rest && isEnemy(o, u) && o.kind === 'foot' && o.tier >= 1 && Math.hypot(o.x - u.x, o.z - u.z) < d);
+export const spearNear = (u, d) => G.units.some(o => !o.dead && !o.rest && isEnemy(o, u) && o.kind === 'foot' && o.tier >= 1 && !o.auto && Math.hypot(o.x - u.x, o.z - u.z) < d);
 export const braced = s => spearman(s) && s.stun <= 0 && Math.hypot(s.vx, s.vz) < 2.2 && !(s.unbraceT > G.T); // (C2: not in a fire pot's flames)
 export function toggleHorseFor(p) {
   if (!p || p.dead) return;

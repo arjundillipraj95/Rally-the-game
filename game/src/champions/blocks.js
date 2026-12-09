@@ -13,6 +13,9 @@ import { startRage } from '../core/sim/rage.js'; // (RAGE1)
 import { startRound, startLastRound, allies as allies0 } from '../core/sim/hrolf.js'; // (HROLF1)
 import { startSvin, svinRiders } from '../core/sim/svin.js'; // (C5f)
 import { startPierce, startEvade, startVolley, startStorm, awayAim } from '../core/sim/deviShots.js'; // (C4)
+import { startNet } from '../core/sim/othoNet.js'; // (OTHO2)
+import { placeMachine } from '../core/sim/machines.js'; // (OTHO3)
+import { startMega, autosNear } from '../core/sim/mega.js'; // (OTHO5)
 
 const foes = (u, keep) => G.units.filter(o => !o.dead && !o.rest && isEnemy(o, u) && !(o.fog && o.bush >= 0) && keep(o));
 // where a tap aims: the nearest enemy champion in range, else the nearest enemy, else straight ahead
@@ -83,3 +86,8 @@ export const huntTarget = (u, d, at) => huntTarget0(u, d, at);
 export const round = (u, d) => startRound(u, d);
 export const lastRound = (u, d) => startLastRound(u, d);
 export const allies = (u, r) => allies0(u, r);
+// (OTHO2-5) Otho's: a net thrown, a machine placed ('sc' scorpion, 'gb' Giant Ballista), the Mega Autootho, his Autootho near him
+export const net = (u, at, d) => startNet(u, at, d);
+export const machine = (u, at, d, mk) => placeMachine(u, at, d, mk);
+export const mega = (u, at, d) => startMega(u, at, d);
+export const autos = (u, r) => autosNear(u, r);

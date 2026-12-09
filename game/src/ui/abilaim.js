@@ -132,6 +132,12 @@ export function drawAbilAim() {
     if (!slab || Math.abs(slab.userData.len - len) > .05) { drop(slab); slab = decal(lineTex, wd, len, { add: false, from: 0, opacity: op }); slab.userData.len = len; slab.userData.t0 = performance.now(); }
     place(slab, p.x, p.z, a, .14);
   } else if (slot === 'armyUlt' && (d.aimFace || !d.r)) { drawBand(p, a, d); // (AIM2: a march or a charge: the army band)
+  } else if (d.place) { // (OTHO3: a machine: its spot, and its range round the spot)
+    const at = point(); if (!at) return;
+    if (!ring) ring = decal(ringTex, 2.4, 2.4, { add: false, from: .5, opacity: op, color: 0xdfeaff });
+    place(ring, at.x, at.z, a, .14);
+    if (!reachR || Math.abs(reachR.userData.R - d.reachM) > .05) { drop(reachR); reachR = decal(ringTex, d.reachM * 2, d.reachM * 2, { add: false, from: .5, opacity: .35, color: 0xffe2a8 }); reachR.userData.R = d.reachM; }
+    place(reachR, at.x, at.z, 0, .12);
   } else {
     const at = point(); if (!at) return; const r = d.aimAway ? 1 : slot === 'sp2' ? 1.6 : slot === 'armyUlt' ? d.r || 3 : d.r || 2;
     if (!ring) ring = decal(ringTex, r * 2, r * 2, { add: false, from: .5, opacity: op, color: 0xdfeaff });
