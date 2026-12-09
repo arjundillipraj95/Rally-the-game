@@ -66,7 +66,7 @@ Aim guide = arrow, circle, cone, lock-on ring, army band or none (Controls: Aimi
 
 | Asset | How | Made by |
 |---|---|---|
-| Concept sheet | Reference prompt for ChatGPT | Claude writes, Arjun makes |
+| Concept sheet | Reference prompt for ChatGPT, Hunyuan-ready from the start: no held weapons, shields or back-mounted props (props are modelled in Blender), no long cloaks, a clear A-pose with arms 45° out, gaps at arms and legs, empty open hands, plus a front-view-only version; plain light-grey background, no text | Claude writes, Arjun makes |
 | 2D splash art | Prompt for Nano Banana; tells a story | Claude writes, Arjun makes |
 | 3D model | From the concept (Hunyuan 3D), finished in Blender | Claude |
 | Mount model | Blender; must not look like a toy | Claude |
