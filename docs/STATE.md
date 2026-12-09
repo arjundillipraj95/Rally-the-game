@@ -7,7 +7,8 @@ Last updated: 2026-12-09 (design: Otho, the fifth champion, design complete; not
 
 ## In design (9 Dec)
 - Otho, The Architect (Roman Striker): trap-and-turret engineer. All 8 sections agreed (who, stats, kit, army, checks, assets, AI, build order):
-  `docs/spec/design/17-otho.md`. Next: Arjun makes concept sheets + splash from Claude's prompts; then cards OTHO1-7 on his go.
+  `docs/spec/design/17-otho.md`. Cards OTHO1-7 written 9 Dec; Arjun said build everything but the character models (his GLBs 10 Dec).
+  Build order 1-5, 7, then 6. Stand-in models until the GLBs.
 
 ## On launch26, not shipped (8 Dec: Arjun's "build 1 to 6")
 - V1e (card): party voice watched for life; dropped calls redial; wakes after app switch; friend dots. r_V1e. Needs a 2-phone test.
