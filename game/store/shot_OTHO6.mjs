@@ -14,6 +14,9 @@ await ev(async () => {
   const { G } = window.__fb, stats = await import('/src/champions/stats.js'), sim = await import('/src/core/sim.js');
   const me = G.player; G.teams[me.ti].lvl = 7; stats.applyChamp(me); me.hp = me.max; for (const s of G.teams) if (s) s.thinkT = 1e9;
   for (const u of G.units) if (!u.leader && u.ti === me.ti) u.dead = true;
+  { const nav = await import('/src/core/nav.js'), h = G.holds.filter(q => q.kind === 'castle').sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0];
+    const a = Math.atan2(me.z - h.z, me.x - h.x); for (let d = 16; d < 40; d += 2) { const x = h.x + Math.cos(a) * d, z = h.z + Math.sin(a) * d; if (nav.walkable(x, z)) { me.x = x; me.z = z; me.face = Math.atan2(h.x - x, h.z - z); break; } }
+    for (const u of G.units) if (u !== me && !u.dead && Math.hypot(u.x - me.x, u.z - me.z) < 30) { u.x += 300; u.z += 300; } }
   window.__mine = [];
   for (let k = 0; k < 6; k++) { const u = sim.mkUnit(me.ti, me.x + (k % 3 - 1) * 1.5, me.z - 3 - Math.floor(k / 3) * 1.5, 'foot'); u.thinkT = 1e9; window.__mine.push(u); }
   const h = G.holds.find(q => q.kind === 'castle'); window.__h0 = h.owner; h.owner = G.ALLY[(await import('/src/core/state.js')).colorOf(me.ti)];
@@ -41,5 +44,14 @@ console.log(await ev(() => window.__mg));
 await frames(page, 45); await ev(() => { const { G } = window.__fb, me = G.player, m = G.units.find(u => u.mega && !u.dead); if (m) { m.x = me.x + Math.sin(me.face) * 6; m.z = me.z + Math.cos(me.face) * 6; m.face = me.face + Math.PI; m.thinkT = 1e9; } });
 await shot('6-mega', 6);
 console.log(await ev(() => { const { G } = window.__fb; return G.units.filter(u => (u.auto || u.mega) && !u.dead).map(u => [u.id, u.mega | 0, !!u.merging, !!u.megaPlan, +(Math.hypot(u.x - G.player.x, u.z - G.player.z)).toFixed(1)]); }));
+// 7: the machines and a net up close, nobody in the way
+await ev(async () => { const { G } = window.__fb, A = await import('/src/core/sim/abilities.js'), me = G.player, C3 = (await import('/src/render/scene.js')).camera, f = Math.atan2(me.x - C3.position.x, me.z - C3.position.z) + Math.PI; /* (the world as drawn: mirrored to the camera's frame) */ for (const u of G.units) if (!u.leader && u.ti === me.ti) { u.x += 200; }
+  document.querySelectorAll('.ftip,#fightTip,#tipLine,.tip').forEach(e => { e.style.display = 'none'; });
+  G.nets = []; G.teams[me.ti].chg = { sp1: { n: 2, t: 0 }, sp2: { n: 2, t: 0 } }; G.teams[me.ti].cds = { sp1: 0, sp2: 0, ult: 0 };
+  for (const w of G.wtowers) if (w.mk) w.hp = 0; for (let k = 0; k < 5; k++) window.__fb.step(1);
+  A.useAbility(me.ti, 'sp1', { x: me.x + Math.sin(f) * 4, z: me.z + Math.cos(f) * 4 }); G.teams[me.ti].cds.sp2 = 0;
+  A.useAbility(me.ti, 'sp2', { x: me.x + Math.sin(f) * 5 - Math.cos(f) * 3.5, z: me.z + Math.cos(f) * 5 + Math.sin(f) * 3.5 });
+  me.uwind = null; A.useAbility(me.ti, 'ult', { x: me.x + Math.sin(f) * 6 + Math.cos(f) * 4, z: me.z + Math.cos(f) * 6 - Math.sin(f) * 4 }); });
+await shot('7-machines-close', 50);
 await ev(() => { const { G } = window.__fb, h = G.holds.find(q => q.kind === 'castle'); h.owner = window.__h0; });
 await browser.close(); console.log('shots done');

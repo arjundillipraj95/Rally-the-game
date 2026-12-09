@@ -1,7 +1,7 @@
 # OTHO3 Scorpion (special 2) and Giant Ballista (ult): owned machines
 
 Model: O · Written by the owner 9 Dec from the design doc's Otho tab (rev 9; mirror `docs/spec/design/17-otho.md`), all agreed with Arjun 9 Dec
-Status: ready (after OTHO1)
+Status: built 9 Dec on launch26 (r_OTHO3). Machines live in G.wtowers (mk 'sc'/'gb'): hit and targeted like a watchtower, taking blows as a gate does.
 
 ## What to build
 - **Owned machine** (new, shared): a placed structure with health, team, `owner`, range and a shooter, built on the

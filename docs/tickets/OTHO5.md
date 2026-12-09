@@ -1,7 +1,7 @@
 # OTHO5 Mega Autootho (army ult)
 
 Model: O · Written by the owner 9 Dec from the design doc's Otho tab (rev 9; mirror `docs/spec/design/17-otho.md`), all agreed with Arjun 9 Dec
-Status: ready (after OTHO4)
+Status: built 9 Dec on launch26 (r_OTHO5). Health uses his men's current health (they grow with his level).
 
 ## What to build
 - Army ult (charged like the others), army band aim. Needs 3+ Autootho in the band; merges 3 to 10 (extras stay).

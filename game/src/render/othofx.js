@@ -45,7 +45,7 @@ export function drawOtho() {
     seen.add(n.id); let v = nets.get(n.id);
     if (!v) { v = { m: decal(netTex, n.r * 2, n.r * 2, { add: false, from: .5, opacity: .0, color: 0xffffff }), arm: decal(ringTex, n.r * 2, n.r * 2, { add: false, from: .5, opacity: .3, color: 0xe8d6a8 }) }; nets.set(n.id, v); }
     const armed = G.T >= n.armAt, snap = n.state === 'snap', k = snap ? Math.max(0, 1 - (G.T - (n.snapT || G.T)) / 1.6) : 1;
-    place(v.m, n.x, n.z, n.id * 1.7, .06); v.m.material.opacity = (armed ? .42 : .25) * k; v.m.scale.setScalar(snap ? .55 + .45 * k : 1);
+    place(v.m, n.x, n.z, n.id * 1.7, .06); v.m.material.opacity = (armed ? .6 : .35) * k; v.m.scale.setScalar(snap ? .55 + .45 * k : 1);
     place(v.arm, n.x, n.z, 0, .07); v.arm.material.opacity = armed ? 0 : .3 + .2 * Math.sin(G.T * 12);
     if (snap) for (const id of n.caught || []) { const o = G.units.find(u => u.id === id); if (o && !o.dead) tie(o, (n.snapT || G.T) + 1.5); }
   }

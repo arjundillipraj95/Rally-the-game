@@ -1,7 +1,7 @@
 # OTHO6 Otho's art
 
 Model: O · Written by the owner 9 Dec from the design doc's Otho tab (rev 9; mirror `docs/spec/design/17-otho.md`), all agreed with Arjun 9 Dec
-Status: machines now; characters wait for Arjun's GLBs (10 Dec)
+Status: machines built 9 Dec (tools/models/otho/make_machines.py: cart, scorpion, ballista, hand ballista, hammer, pry-bar, pole); shot_OTHO6. Waiting: Arjun's Otho/Autootho/fabri GLBs, clips, splash; Mega planks and the props in hand come with them.
 
 ## What to build
 - Blender (Claude), `tools/models/otho/`: the Wind-up Cart (wooden cart, bronze fittings, tall post with a hanging

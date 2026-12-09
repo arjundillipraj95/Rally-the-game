@@ -66,6 +66,7 @@ export function drawFreeHorses(list, dt) {
     const sp = h.spd || 0; m.run += dt * (.55 + sp * .12);
     const down = h.state === 'dead' ? Math.min(1, (h.t || 0) * 2.5) : 0; // (a fallen horse rolls onto its side)
     const [bob, pitch] = gait(m.legs, down ? 0 : sp, dt, m.wolf ? WOLF_GAITS : undefined), [wr, wp] = wolfPose(m.wolf, m.legs, down ? 0 : sp, dt);
+    spinWheels(m.root, sp, dt); // (OTHO6: the Wind-up Cart's wheels)
     m.root.position.set(h.x, groundY(h.x, h.z) + bob + wr, h.z);
     m.root.rotation.order = 'YXZ'; m.root.rotation.set(down ? 0 : pitch + wp, h.face || 0, (h.fall || 1) * down * Math.PI / 2);
   }
@@ -88,4 +89,9 @@ export function buckPose(L, dt) {
   for (const [p, v] of [['sp', 'sv'], ['yp', 'yv']]) { B[v] += (-H.sideK[0] * B[p] - H.sideK[1] * B[v]) * t; B[p] += B[v] * t; }
   if (Math.abs(B.rp) + Math.abs(B.sp) + Math.abs(B.yp) + Math.abs(B.rv) + Math.abs(B.sv) < 1e-3) { L.bk = null; return null; }
   return B;
+}
+// (OTHO6) a cart's wheels (nodes named wheel_*) turn with its speed: radius from the node's own size
+export function spinWheels(root, sp, dt) {
+  const W = root.userData.wheels || (root.userData.wheels = (() => { const a = []; root.traverse(o => { if (/^wheel_/.test(o.name) && !/_/.test(o.name.slice(6))) a.push(o); }); return a; })());
+  for (const w of W) w.rotation.x -= sp * dt / (w.name === 'wheel_F' ? .45 : .85) * .45;
 }

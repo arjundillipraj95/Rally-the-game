@@ -1,7 +1,7 @@
 # OTHO4 Otho's army: Autootho, fabri, repair
 
 Model: O · Written by the owner 9 Dec from the design doc's Otho tab (rev 9; mirror `docs/spec/design/17-otho.md`), all agreed with Arjun 9 Dec
-Status: ready (after OTHO3)
+Status: built 9 Dec on launch26 (r_OTHO4). Autootho are footmen with u.auto, fabri archers with u.fabri (infantry/archer rules for free); not new kinds.
 
 ## What to build
 - **Autootho** (new kind `auto`, 1 place): infantry rules and animations; 85 health, 16 a hit, 1.26 hits/s, 5.05 m/s

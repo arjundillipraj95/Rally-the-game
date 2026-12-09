@@ -3,13 +3,15 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-09 (design: Otho, the fifth champion, design complete; nothing to build yet).
+Last updated: 2026-12-09 (OTHO1-5, 7 built on launch26; OTHO6 machines done, characters wait for Arjun's GLBs).
 
-## In design (9 Dec)
-- Otho, The Architect (Roman Striker): trap-and-turret engineer. All 8 sections agreed (who, stats, kit, army, checks, assets, AI, build order):
-  `docs/spec/design/17-otho.md`. Cards OTHO1-7 written 9 Dec; Arjun said build everything but the character models (his GLBs 10 Dec).
-  Build order 1-5, 7, then 6. Stand-in models until the GLBs.
-
+## On launch26, not shipped (9 Dec: Otho, Arjun's "build OTHO1-5 and 7, then the machine art")
+- Otho, The Architect (Roman Striker, `champions/otho.js`, design `docs/spec/design/17-otho.md`). Rules: bolts 20/20/30,
+  Wind-up Cart (no self-heal; he repairs it standing still), Focused mode in duels (`core/sim/otho.js`); Net (`othoNet.js`);
+  Scorpion and Giant Ballista as owned machines in G.wtowers (`machines.js`); Autootho = footmen with u.auto, fabri =
+  archers with u.fabri, repair and drag-to-repair (`fabri.js`); Mega Autootho (`mega.js`); charges on buttons (abilities.js).
+  Bots use every move (r_OTHO7). Looks: `render/othofx.js`, machines/cart from `tools/models/otho/make_machines.py`.
+  r_OTHO1-5, r_OTHO7, r_MOVES1, r_ICONS pass; shot_OTHO6. Next: Arjun's GLBs (Otho, Autootho, fabri), clips, splash.
 ## On launch26, not shipped (8 Dec: Arjun's "build 1 to 6")
 - V1e (card): party voice watched for life; dropped calls redial; wakes after app switch; friend dots. r_V1e. Needs a 2-phone test.
 - REJOIN1 (card): Rejoin battle on the menu while a dropped online battle runs; host gives the seat back. r_REJOIN1.

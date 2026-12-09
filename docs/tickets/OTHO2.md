@@ -1,7 +1,7 @@
 # OTHO2 Net (special 1)
 
 Model: O · Written by the owner 9 Dec from the design doc's Otho tab (rev 9; mirror `docs/spec/design/17-otho.md`), all agreed with Arjun 9 Dec
-Status: ready (after OTHO1)
+Status: built 9 Dec on launch26 (r_OTHO2). Nets sent to every phone (snapshot section 17).
 
 ## What to build
 - Level 3. Drag to aim a 2.5 m circle up to 8 m; tap = at the nearest enemy in 8 m. Thrown net lands, arms in 0.5 s.

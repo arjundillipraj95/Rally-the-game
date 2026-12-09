@@ -1,7 +1,7 @@
 # OTHO7 Otho: computer play, lines, Moves tab
 
 Model: S · Written by the owner 9 Dec from the design doc's Otho tab (rev 9; mirror `docs/spec/design/17-otho.md`), all agreed with Arjun 9 Dec
-Status: ready (after OTHO5)
+Status: built 9 Dec on launch26 (r_OTHO7: an all-Otho match uses every move).
 
 ## What to build
 - **Computer play** (`core/sim/ai26.js`, page `ai` hooks): left lane as a Striker; nets at chokes or under an

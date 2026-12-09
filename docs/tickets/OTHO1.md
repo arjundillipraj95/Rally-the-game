@@ -1,7 +1,7 @@
 # OTHO1 Otho core: page, stats, bolts, the Wind-up Cart, Focused mode
 
 Model: O · Written by the owner 9 Dec from the design doc's Otho tab (rev 9; mirror `docs/spec/design/17-otho.md`), all agreed with Arjun 9 Dec
-Status: ready (Arjun 9 Dec: "build everything else now"; his three GLBs come 10 Dec)
+Status: built 9 Dec on launch26 (r_OTHO1). Notes: the cart has no parked state: off the seat he repairs it standing still and out of a fight (20/s); stand-in body Titus's with Devi's bow until Arjun's GLBs.
 
 ## What to build
 - **Page** `champions/otho.js` (pattern: `champions/hrolf.js`): id `otho`, Otho, The Architect, Roman Striker, ranged.
