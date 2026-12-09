@@ -3,11 +3,11 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-09 (design: Otho, the fifth champion, sections 1-3 agreed; nothing to build yet).
+Last updated: 2026-12-09 (design: Otho, the fifth champion, sections 1-4 agreed; nothing to build yet).
 
 ## In design (9 Dec)
-- Otho, The Architect (Roman Striker): trap-and-turret engineer. Sections 1-3 agreed (who, stats, kit):
-  `docs/spec/design/17-otho.md`. Next: section 4 army (pila legionaries, Pila Volley), then 5-8. No card yet.
+- Otho, The Architect (Roman Striker): trap-and-turret engineer. Sections 1-4 agreed (who, stats, kit, army):
+  `docs/spec/design/17-otho.md`. Next: fabri lines, then sections 5-8. No card yet.
 
 ## On launch26, not shipped (8 Dec: Arjun's "build 1 to 6")
 - V1e (card): party voice watched for life; dropped calls redial; wakes after app switch; friend dots. r_V1e. Needs a 2-phone test.

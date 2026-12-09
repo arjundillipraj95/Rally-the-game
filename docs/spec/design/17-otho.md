@@ -1,8 +1,8 @@
-<!-- Mirror of the "Otho" tab of https://claude.ai/artifact/SUEvN88JzLE4qJwtmYHdRP#6f8437fe-975a (tab rev 1, synced 2026-12-09). Read only: the Claude Doc decides. -->
+<!-- Mirror of the "Otho" tab of https://claude.ai/artifact/SUEvN88JzLE4qJwtmYHdRP#6f8437fe-975a (tab rev 7, synced 2026-12-09). Read only: the Claude Doc decides. -->
 
 # Otho, The Architect
 
-Roman Striker and the fifth champion, filling the free Roman Striker launch slot. Sections 1–3 agreed with Arjun on 9 Dec 2026; the army and the build sections come next. Nothing to build yet.
+Roman Striker and the fifth champion, filling the free Roman Striker launch slot. Sections 1–4 agreed with Arjun on 9 Dec 2026; the build sections come next. Nothing to build yet.
 
 ## 1. Who they are
 
@@ -12,10 +12,10 @@ Roman Striker and the fifth champion, filling the free Roman Striker launch slot
 | Culture and home | Roman; Carnuntum, the legion fortress on the Danube frontier |
 | Class | Striker, played as a trap-and-turret zone controller. Strong holding castles, chokes and the Crown on ground he chose. Weak against Raiders diving him from an angle he didn't plan for (Sigrun counters him). Almost all defence: he can't take castles on his own |
 | Inspiration | A lazy genius strategist plus an inventor who controls space. Ideas only: no names, lines or looks borrowed |
-| Lore | A legion surveyor who laid out roads and forts by counting paces and trusts numbers more than men. He designed the realm's defences, every castle ballista included; his giant ballista is the original prototype. When the Crown's legend reached the frontier, he worked out it was worth the walk. Loading line: "Forty-two paces. Wind from the left. You may want to move." |
+| Lore | A legion surveyor who laid out roads and forts by counting paces and trusts numbers more than men. He designed the realm's defences, every castle ballista included; his giant ballista is the original prototype. He found that a sliver of Crown shard makes oak walk: one sliver moves one soldier, so the whole Crown would move an army. That is why he climbs the mountain. Loading line: "Forty-two paces. Wind from the left. You may want to move." |
 | Personality and voice | Lazy genius: finds the least-effort way to win and lets his machines do the work. Dry and unhurried. Draft lines: "I built the entire defence system in this realm." · "I did the maths. You lose. Can we skip the middle?" · "I set that up yesterday." · "Walk left. No, your other left. Thank you." · "Climbing a mountain. For a hat." · Cart: "It runs on gravity. Unlike you." · "No hay. No complaints. No horse." · Duel: "Every joint is a hinge." |
 | Looks | Lean, mid-40s, grey at the temples, one eye squinting to measure. Light padded linen with mail on the shoulders; Roman helmet with the cheek guards tied up. Hand ballista; surveyor's pole on his back; hammer and iron pry-bar at his belt. Team colour on his cloak, same areas as every champion. Stylised-heroic, body size 1.3 |
-| Primary weapon | His own hand-built hand ballista (no pila; pila go to his army). In duels: hammer and iron pry-bar (Focused mode) |
+| Primary weapon | His own hand-built hand ballista. In duels: hammer and iron pry-bar (Focused mode) |
 | Mount | The Wind-up Cart: a small wooden cart with bronze fittings, driven by a falling weight on a rope wound round the axle (after Hero of Alexandria's self-moving cart, about 60 AD); no animal. It ratchets and clicks as it rolls; Otho lounges in the seat. Called like a horse (rolls from base along his path, can be hit on the way); same health and speed as a horse; the side grab pulls him off the seat; pays mount kill gold; instead of regenerating unridden, he repairs it. Hold Attack and release for a ride-by shot; his mounted shots never lose aim. About 1.4 m wide, passes soldiers like a horse |
 
 ## 2. Stats
@@ -44,7 +44,7 @@ Agreed 9 Dec. Special damage follows Hrolf's 2× basic rule.
 
 **Champion ult, Giant Ballista (level 7):** places the giant ballista, his original prototype, for 20 s; 480 health (a gate's). Castle ballista rules but quicker: a bolt every 3 s (castles: 4), 70 to champions, 28 to soldiers, shields don't stop it. Targets the closest enemy first and switches to a champion who hits a champion. Recharge 60 s.
 
-**Army ult, Pila Volley (level 7):** his legionaries throw pila together across the army band; pila stick in raised shields and disable them. Numbers in section 4.
+**Army ult, Mega Autootho (level 7):** his Autootho merge into one giant that lasts until destroyed (section 4).
 
 **In duels, Focused mode:** he swaps the ballista for a hammer and iron pry-bar and fights like he is dismantling a machine: 40 a hit at 1.2/s (48 a second, inside the 52 ceiling), melee reach 1.3 m, 7.2 m/s on foot (the ceiling). Otherwise standard duel rules: basic, block, parry, finisher, no specials.
 
@@ -52,8 +52,31 @@ Castles keep their own targeting (soldiers first); closest-first is Otho's machi
 
 ## 4. Army
 
-To design next: pila legionaries and the Pila Volley numbers.
+Agreed 9 Dec. Otho trusts machines more than men, so his main soldiers are Autootho: oak-and-bronze legionaries powered by slivers of Crown shard. This is Rally's first magic, kept light: shards power machines, no spells. Each Autootho wears a brass plate stamped "Powered by the Crown". His army's one change: his soldiers are machines that fabri repair, and they merge.
+
+| Unit | Places | Stats | Upgrades | Counter rule |
+| --- | --- | --- | --- | --- |
+| Autootho (main) | 1 | 85 health, 16 a hit, 1.26 hits/s, 5.05 m/s (his shares, capped at ±20%) | Oak Frame: +25% health. Bronze Plating: +30% health, +15% damage, a better block | Infantry: archers beat them |
+| Fabri | 1; unlocked after his first castle; at most 4 | 60 health, 16 m range, a bolt every 1.5 s: 10 to soldiers, 20 to machines, gates, stone throwers and rams (2×) | Toolkit: repair 15/s. Heavy Bolts: +50% repair, 2.5× on machines and gates | Count as archers, so cavalry beats them; no archer bonus against infantry |
+
+**Looks.** Autootho: wooden legionaries with a dolabra pick-axe and a big shield, stiff and clicking; they break into planks and gears as the shard sliver flickers out (no gore). Fabri: human apprentices with tool bags, leather aprons, mallets and small hand ballistae.
+
+**Repair.** An idle fabri walks to the nearest damaged friendly machine, gate or Autootho within 8 m and repairs it at 10 a second; up to 3 fabri on one target. Order: Giant Ballista, scorpions, Wind-up Cart, Autootho and the Mega, gates. Dragging the army order onto a friendly machine, gate or unit sends them. A fabri who is hit stops for 2 s and shoots back. Autootho and the Mega are repaired only out of combat (no hit dealt or taken for 3 s). Fabri top up damaged gates but can't rebuild a broken one: that still needs the castle's level III Repair (120 gold). Look: hammer taps, sparks, a green +10 each second.
+
+**Taking castles.** The Giant Ballista hits structures for 70 a bolt, about one gate (480) over its 20 s if his team covers it. Fabri deal 2× to gates: 4 fabri break one in about 9 s, about 6 s with the ballista. His basic bolts and scorpions do normal damage to structures. Hrolf's rammers (3×) stay the siege specialist.
+
+**Army ult, Mega Autootho (level 7).** Merges 3 to 10 Autootho in the army band into one giant that grows with the count; extras stay as units. Each hit is 40 + 7 per Autootho at 0.85 a second, the same to soldiers and champions, and sweeps a 3 m arc in front, staggering soldiers 0.4 s (nobody flies). Health is their summed current health × 1.5; speed about 3.5 m/s. It lasts until destroyed, and their places stay locked until then; if it is destroyed, every Autootho in it is gone. One at a time.
+
+| Merged | Hit | Per second | Health (base Autootho) |
+| --- | --- | --- | --- |
+| 3 | 61 | 52 | 383 |
+| 6 | 82 | 70 | 765 |
+| 10 | 110 | 94 | 1,275 |
+
+A base champion deals 42 a second with 400 health, so even the smallest Mega beats one champion; a full one is about two.
+
+**Army voice.** Autootho only click and creak. Fabri speak, as grumbling, overworked apprentices (about 50 lines, to write): "He calls this a day off." · "Fixed it. Again." · "The oak one stepped on my foot."
 
 ## 5–8. Checks, assets, computer play, build order
 
-After the army.
+Next.
