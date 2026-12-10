@@ -175,6 +175,7 @@ print('cross-leg weights removed', cut, 'reweighted', nk)
 # the team colour, marked for the export: Otho's and the fabri's red trim is found by colour there; the Autootho's red
 # skirt (pteruges) between the belt and the thighs is marked here
 XT = T.vertex_groups.new(name='XCLOAK')
+if KIND == 'otho': XT.add(list(CLOAK), 1, 'REPLACE')   # (his cloak: its hem gets the faction border in the export)
 if KIND == 'auto': XT.add([v.index for v in T.data.vertices if .40 < mz(v) < .56 and abs(mx(v)) < .2], 1, 'REPLACE')
 bpy.ops.wm.save_as_mainfile(filepath=out)
 print('SAVED', out)

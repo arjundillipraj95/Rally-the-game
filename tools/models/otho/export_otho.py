@@ -30,13 +30,22 @@ body, cloth = material(KIND + '_body', col), material(KIND + '_team_cloth', team
 XI = T.vertex_groups['XCLOAK'].index
 uv = T.data.uv_layers.active.data
 T.data.materials.clear(); T.data.materials.append(body); T.data.materials.append(cloth)
+# (Arjun 10 Dec) Otho's cloak keeps its cream; only a border along its hem (the lowest ~.06 of it at each place across)
+# takes the faction colour
+HEM = {}
+if KIND == 'otho':
+    for v in T.data.vertices:
+        if XI in [g.group for g in v.groups]: b = round(v.co.x / .05); HEM[b] = min(HEM.get(b, 9), v.co.z)
+def hem(p):
+    vs = [T.data.vertices[i] for i in p.vertices]
+    return all(XI in [g.group for g in v.groups] for v in vs) and min(v.co.z for v in vs) < HEM.get(round(sum(v.co.x for v in vs) / len(vs) / .05), -9) + .1
 n = 0
 for p in T.data.polygons:
     u = sum(uv[i].uv.x for i in p.loop_indices) / p.loop_total; v = sum(uv[i].uv.y for i in p.loop_indices) / p.loop_total
     x = min(1023, max(0, int(u % 1 * 1024))); y = min(1023, max(0, int(v % 1 * 1024))); q = px[y * 1024 + x]
     red = q[0] > .3 and q[0] > q[1] * 2.6 and q[0] > q[2] * 2.4
     low = all(XI in [g.group for g in T.data.vertices[vi].groups] for vi in p.vertices)
-    p.material_index = 1 if red or (low and KIND == 'auto') else 0; n += p.material_index   # (the Autootho's whole skirt)
+    p.material_index = 1 if red or (low and KIND == 'auto') or (KIND == 'otho' and hem(p)) else 0; n += p.material_index   # (the Autootho's whole skirt)
 print('team cloth faces', n, 'of', len(T.data.polygons))
 T.vertex_groups.remove(T.vertex_groups['XCLOAK'])
 for o in list(bpy.data.objects):

@@ -90,6 +90,24 @@ export const hexOf = u => u.neutral ? NEUTRAL.hex : TEAMS[colorOf(u.ti)].hex;
 export const keyOf = u => { const L = lookOf(u); return [hexOf(u), u.mega | 0, u.kind, u.auto || u.leader || u.kind === 'arch' || u.kind === 'sword' || u.kind === 'cav' ? champOf(u.ti).id : '', u.tier | 0, L ? [L[SLOT_IX.helm], L[SLOT_IX.armour], L[SLOT_IX.shield], L[SLOT_IX.cape]].join('.') : ''].join('|'); };
 // (AXE1, Arjun 3 Dec) weapons whose file holds the head the wrong way round in the fist: turned on the haft (rad), edge out
 const ROLL = { axe_sigrun: Math.PI, axe_hrolf: Math.PI };
+// (Arjun 10 Dec) a champion whose whole cloak was the team's cloth: only its hem (the lowest `band` of it at each place
+// across, by the rest pose) keeps the faction colour; the rest is his cloak's own colour. Split once per body file.
+function cloakBand(root, { band, colour }) {
+  const found = []; root.traverse(o => { if (o.isSkinnedMesh && /team/i.test(o.material.name || '')) found.push(o); });
+  for (const o of found) {
+    const g = o.geometry;
+    if (!g.userData.rest) { // (the hem's triangles stay in this mesh; the rest go to a second one on the same skeleton)
+      const P = g.attributes.position, I = g.index, tri = I ? I.count / 3 : P.count / 3, v = k => (I ? I.getX(k) : k), low = new Map(), bin = x => Math.round(x / .08);
+      for (let i = 0; i < P.count; i++) { const k = bin(P.getX(i)); low.set(k, Math.min(low.has(k) ? low.get(k) : 1e9, P.getY(i))); }
+      const hem = [], rest = [];
+      for (let t = 0; t < tri; t++) { const a = v(3 * t), b = v(3 * t + 1), c = v(3 * t + 2), y = Math.min(P.getY(a), P.getY(b), P.getY(c)), x = (P.getX(a) + P.getX(b) + P.getX(c)) / 3;
+        (y < low.get(bin(x)) + band ? hem : rest).push(a, b, c); }
+      const r = g.clone(); r.setIndex(rest); g.setIndex(hem); g.userData.rest = r;
+    }
+    const m = o.material.clone(); m.name = 'cloak_own'; m.color.set(colour);
+    const s2 = new THREE.SkinnedMesh(g.userData.rest, m); s2.position.copy(o.position); s2.quaternion.copy(o.quaternion); s2.scale.copy(o.scale); s2.bind(o.skeleton, o.bindMatrix); s2.castShadow = true; s2.frustumCulled = false; o.parent.add(s2);
+  }
+}
 // (OTHO4) Otho's men, stand-ins: the soldier's body tinted toward oak (k of the way), the team's colour kept
 const WOOD = new THREE.Color(0x9a6b3c);
 function woodTint(root, k) { root.traverse(o => { if (!o.isMesh || !o.material || /team/i.test(o.material.name || '')) return; o.material = o.material.clone(); if (o.material.color) o.material.color.lerp(WOOD, k); }); }
@@ -116,6 +134,7 @@ export function make(u) {
   if (sp || ab) tierLook(R, u.kind, u.tier | 0); // (C3h: an upgraded soldier's colours and clothes)
   if (ab && !abOwn) archerQuiver(R); // (Q1; her own archers carry theirs in the body)
   const bowman = !!ab && archerBow(R, champOf(u.ti).look); // (ARCH2: every clip archer: the bow in the left fist, the bow clips)
+  if (own && cl.cloakBand) cloakBand(R.root, cl.cloakBand); // (Arjun 10 Dec: his cloak in its own colour, the faction's only a border)
   const cg = own ? champGear(R, cl) : null; // (C4i: her bow and arrows, her clip names)
   let R2 = null; if (rm) { // (HROLF1) the second man beside the first, the ram at their hands between them; he moves as the first does (heroes.js)
     R2 = rigClip(rm, { team, weapon: 'sword', pack: { noShield: true, noHelmet: true, swordRaw: new THREE.Group() } }); R2.root.position.set(RAMMERS.gap, 0, 0); R.root.add(R2.root);
