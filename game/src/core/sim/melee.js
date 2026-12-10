@@ -11,7 +11,7 @@ import { huntedBlow, huntedDmg } from './hunted.js'; // (HUNT1)
 import { rageBlow, rageDmg } from './rage.js'; // (RAGE1)
 import { STAMINA, DUEL_DIR, FEEL, NEUTRAL, CROWN, TEAMS, STATS, DIFF, CASTLE_REACH, HOLD, PARRY, HEAVY, SHIELD, BACKSTAB, EXEC, EVADE, GUARD, MORALE, RALLY, CAPTAIN_COMBAT, STREAK, BASH, LAST, VCHARGE } from '../../config.js';
 import { COUNTER } from '../../config.js';
-import { G, isEnemy, isEnemyTi, colorOf, rules } from '../state.js';
+import { G, isEnemy, isEnemyTi, colorOf, rules, bus } from '../state.js';
 import { inSpear } from '../spearhit.js';
 import { groundY, rnd, angDiff } from '../world.js';
 import { fx, sound, spark } from './util.js';
@@ -164,7 +164,7 @@ export function resolveSwing(u) {
       if (o === tg || o.dead || !isEnemy(o, u)) continue;
       if (Math.hypot(o.x - u.x, o.z - u.z) > u.r + o.r + reach + .3) continue;
       if (!pend.spin && Math.abs(angDiff(u.face, Math.atan2(o.x - u.x, o.z - u.z))) > (pend.arc || 1.1)) continue; // (the spin cuts all the way round)
-      hit(u, o, mult * (pend.cleaveX || .8), ex); if (++n >= (pend.cleaveN || (pend.streak ? STREAK.cleaveN : pend.spin ? CC.sword.spinN : 2))) break; // (C5b: her chop, all of them at full)
+      { const h0 = o.hp; hit(u, o, mult * (pend.cleaveX || .8), ex); if (u.leader && !o.dead) bus.emit('efkblow', { a: u, u: o, bash: (u.swingKind | 0) === 6 }); } if (++n >= (pend.cleaveN || (pend.streak ? STREAK.cleaveN : pend.spin ? CC.sword.spinN : 2))) break; // (C5b: her chop, all of them at full)
     }
   }
   // spear thrust: runs through to the man standing right behind the target

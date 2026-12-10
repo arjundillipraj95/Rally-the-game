@@ -2,13 +2,14 @@
 // takes health off another champion is a moment on every phone ('fxchamp', heavy = the shield bash: see
 // render/champhit.js). The shield bash also shoves the enemy soldiers in front of him back a step (BASH.shove).
 import { BASH } from '../../config.js';
-import { G, isEnemy } from '../state.js';
+import { G, isEnemy, bus } from '../state.js';
 import { fx } from './util.js';
 import { push } from './army.js';
 
 export function blowFelt(u, tg, hp0) {
   if (!u || !u.leader || u.mounted) return;
   const bash = (u.swingKind | 0) === 6;
+  if (tg && !tg.dead) bus.emit('efkblow', { a: u, u: tg, bash }); // (FXE1 spike: this phone only, render/efkfx.js)
   if (tg && tg.hp < hp0 && !tg.dead && (tg.leader || bash)) fx('fxmsg', { k: 'fxchamp', u: tg, a: u, heavy: bash }); // (a soldier only for the bash: his stagger)
   if (!bash) return;
   const S = BASH.shove, fx0 = Math.sin(u.face), fz0 = Math.cos(u.face);

@@ -46,6 +46,7 @@ import { ON, online, startOnline } from './net/online.js';
 import { watchUpdates } from './net/version.js'; // (P0.7b)
 import { lookCode } from './core/look.js';
 import { FEEL } from './config.js';
+import { efkInit, efkDraw } from './render/efkfx.js'; // (FXE1 spike, ?efk=1)
 import { $, S, nickFor, resetSolo } from './app/state.js';
 import { onResize, updateQualityNote, watchdog } from './app/watchdog.js';
 import './app/fxbus.js';
@@ -72,6 +73,7 @@ function drawMatch(dt) {
   try { deathTick(performance.now()); } catch (e) { fault('death', e); } // (F5: before the camera, so a respawn's move home is cut under black)
   try { drawScene(dt); } catch (e) { fault('draw', e); }
   try { if (!(import.meta.env.DEV && window.__noRender)) renderer.render(scene, camera); } catch (e) { fault('render', e); } // (dev: network tests skip drawing)
+  try { efkInit(renderer); efkDraw(renderer, camera, dt); } catch (e) { fault('effekseer', e); }
   try { drawOverlay({ joy: inp.joy, nickFor }); } catch (e) { fault('overlay', e); }
   try { duelTagTick(); } catch (e) { fault('duel tag', e); }
 }
