@@ -13,6 +13,10 @@ Last updated: 2026-12-10 (Otho complete on launch26 with Arjun's models; Effekse
   Bots use every move (r_OTHO7). Looks: `render/othofx.js`, machines/cart from `tools/models/otho/make_machines.py`.
   Models (10 Dec): Arjun's Otho, Autootho, fabri rigged (tools/models/otho), splash/portraits from his art.
   r_OTHO1-5, r_OTHO7, r_MOVES1, r_ICONS, crown2sim off/on, crown2online pass. Waiting: Arjun's playtest, then "ship".
+- OTHO8 (10 Dec, Arjun's playtest): splash crops framed on Hrolf and Otho (page `art`), Otho's new tile; Otho upright
+  with a crossbow hold (config/poses.js `crossbow`, the hand ballista aimed where he faces), no loose arrow; 24/24/36 bolts,
+  the heavy one slows 30% 1 s, 360 health; Autootho 25 gold (page `costs`). r_HROLF1's Last Round checks were already
+  failing before this (old test). Waiting: Arjun's look at the stance, then "ship".
 - Proposal FXEFK (Effekseer for move effects): docs/tickets/FXEFK.md, step 1 a spike behind ?efk=1; not built.
 ## On launch26, not shipped (8 Dec: Arjun's "build 1 to 6")
 - V1e (card): party voice watched for life; dropped calls redial; wakes after app switch; friend dots. r_V1e. Needs a 2-phone test.

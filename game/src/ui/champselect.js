@@ -4,7 +4,7 @@
 // Right: the one you're on: his splash and name, then Stats / Moves / Army / Lore / Skins (the Champions screen's own
 // tabs, app/champinfo.js), Lock in always at the bottom. Step 2 (your lane) is matchlobby.js.
 import { ROSTER, LOBBY3 } from '../config.js';
-import { portraitImg, splashSrc } from './portraits.js';
+import { portraitImg, splashSrc, artPos } from './portraits.js';
 import { owned, playable, champDef } from '../champions/index.js';
 import { statRows, armyTab, loreTab, skinsRow } from '../app/champinfo.js';
 import { movesTab, movesOpen } from '../app/champmoves.js';
@@ -41,7 +41,7 @@ export function champStepHtml(S) {
     <div class="lsbody">
       <div class="lsteam"><h4>Your side</h4>${team}</div>
       <div class="lsgrid">${grid || '<p class="lsnone">No champion fits these filters.</p>'}</div>
-      <div class="lspick"><div class="lstop"><img class="lssplash" src="${splashSrc(S.pick)}" alt="" draggable="false"><div class="lsname"><b>${esc(d.name)}</b><small>${CLS_NAME[(ROSTER.find(r => r.id === S.pick) || {}).cls] || ''}</small></div></div>
+      <div class="lspick"><div class="lstop"><img class="lssplash" src="${splashSrc(S.pick)}" alt="" style="${artPos(champDef(S.pick))}" draggable="false"><div class="lsname"><b>${esc(d.name)}</b><small>${CLS_NAME[(ROSTER.find(r => r.id === S.pick) || {}).cls] || ''}</small></div></div>
         <div class="csitabs lsitabs" role="tablist" aria-label="About ${esc(d.name)}">${INFO.map(([k, n]) => `<button type="button" role="tab" data-info="${k}" aria-selected="${S.info === k}">${n}</button>`).join('')}</div>
         <div class="lsinfo">${S.info === 'moves' ? movesTab(d) : S.info === 'army' ? armyTab(d) : S.info === 'lore' ? loreTab(d) : S.info === 'skins' ? skinsRow(S.skin || 'default') + '<p class="lssoon">More skins come with the shop.</p>' : `<div class="csstats">${statRows(d)}</div>`}</div>
         <button type="button" class="go lslockin" data-lockin ${clash ? 'disabled' : ''}>${clash ? 'Taken' : 'Lock in'}</button>

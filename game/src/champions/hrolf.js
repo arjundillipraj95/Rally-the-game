@@ -16,6 +16,7 @@ export default {
   // his pieces: body (models/hrolf_anim.glb), the Dane axe in his right hand, no shield, the horn on his belt; Gristle;
   // his men: the Viking swordsman's body with axe and round shield, the rammers. swings: wide slash, backhand, belly
   // shove (the shield bash's lunge, no shield)
+  art: '66% 18%', // (where he is in his splash)
   look: { model: 'hrolf', cloakBand: { band: .12, colour: 0x5a4a3c }, horn: 'horn_hrolf', sword: 'axe_hrolf', noShield: true, horse: 'boar_hrolf', swings: { 0: 'slashWide', 1: 'slashBack', 6: 'shieldBash' },
     swordsman: 'swordsman_viking', swordTop: 'swordsman_viking', soldierShield: 'roundshield_sigrun', soldierWeapon: 'axe_sigrun', rammer: 'rammer', ram: 'ram_hrolf' },
   // sweep, sweep, belly shove: his first two blows hit everyone in an arc of `arc` rad within his reach (at most `n`),

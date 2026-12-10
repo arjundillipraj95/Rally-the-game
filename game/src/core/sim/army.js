@@ -63,12 +63,14 @@ export function rallyCry(ti, at) {
   return true;
 }
 // (OTHO4) Otho's fabri: only once his side holds a castle, and at most his page's max
+// (Arjun 10 Dec) a soldier's price: his champion's page may set its own (Otho's Autootho 25)
+export const costOf = (ti, kind) => ((champOf(ti).costs || {})[kind] ?? STATS[kind].cost);
 export function fabriOk(ti) { const F = champOf(ti).fabri; if (!F) return true; const a = G.ALLY[colorOf(ti)];
   return (G.holds || []).filter(h => h.owner === a && h.kind === 'castle').length >= F.castles && squadOf(ti).filter(u => u.kind === 'arch').length < F.max; }
 export function canRecruit(ti) { const s = G.teams[ti]; return G.mode === 'crown' ? true : G.mode === 'conquest' ? G.teams[colorOf(ti)].alive : G.mode === 'dm' ? s.tickets > 0 : true; }
 export function recruit(ti, kind) {
   if (kind === 'cav') return mountSwordsman(ti); // (C2b: a swordsman is mounted, not raised)
-  const s = G.teams[ti], n = armyPlaces(ti) + placeOf(kind) - 1, cost = STATS[kind].cost; // (C2: places, a stone thrower five)
+  const s = G.teams[ti], n = armyPlaces(ti) + placeOf(kind) - 1, cost = costOf(ti, kind); // (C2: places, a stone thrower five)
   if (!champOf(ti).recruits.includes(kind)) return false; // (C1e: only the soldiers his champion recruits)
   if (!canRecruit(ti) || s.gold < cost || n >= capOf(ti)) return false;
   if (kind === 'arch' && !fabriOk(ti)) return false; // (OTHO4: his fabri: after his side's first castle, at most 4)

@@ -6,6 +6,8 @@ const BASE = import.meta.env.BASE_URL || './';
 export const portraitSrc = id => `${BASE}portraits/${id}.webp`;
 export const faceSrc = id => `${BASE}portraits/${id}_face.webp`;
 export const splashSrc = id => `${BASE}splash/${id}.webp`;
+// (Arjun 10 Dec) where the champion stands in his splash (the page's `art`, a CSS object-position): the crops keep him in
+export const artPos = def => (def && def.art ? `object-position:${def.art}` : ''); // (pass his page: no import here)
 // an <img> for markup; on a missing file the img hides and its parent's silhouette (CSS) shows
 export const portraitImg = (id, cls = '') => `<img class="pimg ${cls}" src="${portraitSrc(id)}" alt="" loading="lazy" draggable="false">`;
 addEventListener('error', e => { const t = e.target; if (t && t.classList && t.classList.contains('pimg')) t.hidden = true; }, true);

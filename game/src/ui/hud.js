@@ -10,7 +10,7 @@ let spdT = null; // (SPD1: the speed shown on the Ride button)
 import { tlTick } from './timeline.js';
 import { sfx } from './audio.js';
 import { champOf } from '../champions/index.js';
-import { fabriOk } from '../core/sim/army.js';
+import { fabriOk, costOf } from '../core/sim/army.js';
 import { LEVELS } from '../config.js';
 import { SLOTS, cdLeft, slotDef, unlocked } from '../core/sim/abilities.js';
 import { battleHud } from './battlehud.js';
@@ -149,9 +149,9 @@ export function updateHud(lastSnapAt) {
     { const hide = !champOf(G.myTi).recruits.includes(b.dataset.kind); if (b.hidden !== hide) b.hidden = hide; } // (C1e: his champion's soldiers only)
     { const c = champOf(G.myTi), a = c.army && c.army[b.dataset.kind], key = c.id + (a ? a.name : ''); if (b.dataset.who !== key) { b.dataset.who = key; // (OTHO4: his own soldiers' names)
       if (!b.dataset.n0) { b.dataset.n0 = b.querySelector('b').textContent; b.dataset.r0 = b.querySelector('span').textContent; }
-      b.querySelector('b').textContent = a && c.fabri ? a.name : b.dataset.n0; b.querySelector('span').textContent = a && c.fabri ? a.role : b.dataset.r0; } }
+      b.querySelector('b').textContent = a && c.fabri ? a.name : b.dataset.n0; { const e = b.querySelector('em'); if (e) e.textContent = costOf(G.myTi, b.dataset.kind) + 'g'; } /* (Arjun 10 Dec: his own prices) */ b.querySelector('span').textContent = a && c.fabri ? a.role : b.dataset.r0; } }
     const noSw = (b.dataset.kind === 'cav' && !sq.some(u => u.kind === 'sword')) || (b.dataset.kind === 'arch' && !fabriOk(G.myTi)); // (C2b: cavalry needs a swordsman to mount) (OTHO4: fabri after a castle, at most 4)
-    b.setAttribute('aria-disabled', (noSw || gold < STATS[b.dataset.kind].cost || used + placeOf(b.dataset.kind) - (b.dataset.kind === 'cav' ? 1 : 0) > cap || !canRecruit(G.myTi)) ? 'true' : 'false');
+    b.setAttribute('aria-disabled', (noSw || gold < costOf(G.myTi, b.dataset.kind) || used + placeOf(b.dataset.kind) - (b.dataset.kind === 'cav' ? 1 : 0) > cap || !canRecruit(G.myTi)) ? 'true' : 'false');
   });
   document.querySelectorAll('#upTray button').forEach(b => {
     const id = b.dataset.up, def = UPGRADES.find(u => u.id === id), max = def ? def.cost.length : 0;

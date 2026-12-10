@@ -56,8 +56,8 @@ const r = await page.evaluate(async () => {
   h.owner = own0; return o;
 });
 console.log(JSON.stringify(r));
-ok(r.auto.tag && r.auto.hp === 85 && r.auto.dmg === 16 && r.auto.rate === 1.26 && r.auto.spd === 5.05 && !r.auto.spear, `Autootho ${JSON.stringify(r.auto)}`);
-ok(r.oak === 106 && r.bronze[0] === 138 && r.bronze[1] === 18.4 && !r.bronze[2], `Oak Frame ${r.oak}, Bronze Plating ${r.bronze}`);
+ok(r.auto.tag && r.auto.hp === 90 && r.auto.dmg === 16 && r.auto.rate === 1.26 && r.auto.spd === 5.05 && !r.auto.spear, `Autootho ${JSON.stringify(r.auto)}`);
+ok(r.oak === 113 && r.bronze[0] === 146 && r.bronze[1] === 18.4 && !r.bronze[2], `Oak Frame ${r.oak}, Bronze Plating ${r.bronze}`);
 ok(r.lockedNoCastle && r.unlocked && r.fabriN === 4, `fabri after a castle, at most 4 (${r.fabriN})`);
 ok(r.fabri.hp === 60 && r.fabri.range === 16 && r.fabri.shoot === 1.5 && r.fabri.arrow === 10 && r.fabri.repair === 10, `fabri ${JSON.stringify(r.fabri)}`);
 ok(r.split[0] === 3 && r.split[1] === 1, `the ballista first, at most 3 on it (${r.split})`);

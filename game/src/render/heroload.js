@@ -134,6 +134,7 @@ export function make(u) {
   if (sp || ab) tierLook(R, u.kind, u.tier | 0); // (C3h: an upgraded soldier's colours and clothes)
   if (ab && !abOwn) archerQuiver(R); // (Q1; her own archers carry theirs in the body)
   const bowman = !!ab && archerBow(R, champOf(u.ti).look); // (ARCH2: every clip archer: the bow in the left fist, the bow clips)
+  if (own && cl.doubleSide) R.root.traverse(o => { if (o.isSkinnedMesh) o.material.side = THREE.DoubleSide; }); // (Arjun 10 Dec: Otho's cloak seen from inside too)
   if (own && cl.cloakBand) cloakBand(R.root, cl.cloakBand); // (Arjun 10 Dec: his cloak in its own colour, the faction's only a border)
   const cg = own ? champGear(R, cl) : null; // (C4i: her bow and arrows, her clip names)
   let R2 = null; if (rm) { // (HROLF1) the second man beside the first, the ram at their hands between them; he moves as the first does (heroes.js)

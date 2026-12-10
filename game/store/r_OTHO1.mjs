@@ -21,7 +21,7 @@ const r = await page.evaluate(async () => {
   const man = (ti, dx, dz, kind = 'foot') => { const m = sim.mkUnit(ti, me.x + dx, me.z + dz, kind); m.max = m.hp = 5000; m.thinkT = 1e9; return m; };
   // three shots: 20, 20, 30 (one heavy bolt, no second arrow)
   const t = man(e, 0, 8); me.face = 0; me.rN = 0; const hits = []; let h0 = t.hp, n0 = G.arrows.length, shots = 0;
-  for (let k = 0; k < 3; k++) { me.cd = 0; me.stun = 0; t.x = me.x; t.z = me.z + 8; t.vx = t.vz = 0; const a0 = G.arrowN; RG.rangedShot(me); shots += G.arrowN - a0 + (me.rSecond ? 1 : 0); run(.5); hits.push(Math.round(h0 - t.hp)); h0 = t.hp; }
+  for (let k = 0; k < 3; k++) { me.cd = 0; me.stun = 0; t.x = me.x; t.z = me.z + 8; t.vx = t.vz = 0; const a0 = G.arrowN; RG.rangedShot(me); shots += G.arrowN - a0 + (me.rSecond ? 1 : 0); run(.5); hits.push(Math.round(h0 - t.hp)); h0 = t.hp; } o.slowed = t.slowUntil > G.T && Math.abs(t.slowK - .7) < .01; o.cost = army.costOf(me.ti, 'foot');
   o.hits = hits; o.arrows = shots; o.gap = +stats.blowGap(me.ti).toFixed(3); t.dead = true; t.x += 900;
   // the cart: no healing on its own off the seat; standing still out of a fight he repairs it
   me.horseHp = 50; me.lastHit = -99; me.atkT = -99; me.vx = me.vz = 0; run(1);
@@ -42,15 +42,16 @@ const r = await page.evaluate(async () => {
   return o;
 });
 console.log(JSON.stringify(r));
-ok(r.id === 'otho' && r.hp === 340 && Math.round(r.dmg) === 20 && r.reach === 12 && Math.abs(r.spd - 5.8) < .01 && r.horse === 11.2, `stats ${r.hp}/${r.dmg}/${r.reach}/${r.spd}/${r.horse}`);
+ok(r.id === 'otho' && r.hp === 360 && Math.round(r.dmg) === 24 && r.reach === 12 && Math.abs(r.spd - 5.8) < .01 && r.horse === 11.2, `stats ${r.hp}/${r.dmg}/${r.reach}/${r.spd}/${r.horse}`);
 ok(Math.abs(r.rate - 1.7) < .01 && Math.abs(r.gap - 1 / 1.7) < .01, `1.7 a second (gap ${r.gap})`);
 ok(!r.bad.length, `page inside the limits (agreed exception): ${r.bad}`);
-ok(r.hits[0] >= 15 && r.hits[0] <= 25 && r.hits[1] >= 15 && r.hits[1] <= 25 && r.hits[2] >= 26 && r.hits[2] <= 34 && r.arrows === 3, `bolt, bolt, heavy bolt ${r.hits} (${r.arrows} bolts)`);
+ok(r.hits[0] >= 19 && r.hits[0] <= 29 && r.hits[1] >= 19 && r.hits[1] <= 29 && r.hits[2] >= 31 && r.hits[2] <= 41 && r.slowed && r.arrows === 3, `bolt, bolt, heavy bolt ${r.hits} (${r.arrows} bolts), the heavy one slows`);
 ok(r.cartFix >= 15 && r.cartFix <= 25 && r.cartHot === 0, `cart: repaired standing still (+${r.cartFix}/s), not in a fight (+${r.cartHot})`);
 ok(r.called && r.mounted, 'cart called and ridden');
 ok(r.tired !== 'tired', `mounted shots never lose aim (${r.tired})`);
 ok(r.focus.on && r.focus.dmg === 40 && r.focus.reach === 1.3 && r.focus.rate === 1.2 && r.focus.spd === 7.2, `Focused: ${JSON.stringify(r.focus)}`);
-ok(!r.after.on && r.after.dmg === 20 && r.after.reach === 12 && Math.abs(r.after.rate - 1.7) < .01, `back to the ballista: ${JSON.stringify(r.after)}`);
+ok(!r.after.on && r.after.dmg === 24 && r.after.reach === 12 && Math.abs(r.after.rate - 1.7) < .01, `back to the ballista: ${JSON.stringify(r.after)}`);
 ok(r.grid, 'in the grid, free');
+ok(r.cost === 25, `an Autootho costs 25 gold (${r.cost})`);
 ok(!errs.length, `no page errors ${errs.slice(0, 3)}`);
 await browser.close(); process.exit(fails ? 1 : 0);

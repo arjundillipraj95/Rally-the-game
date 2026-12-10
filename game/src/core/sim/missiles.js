@@ -1,4 +1,5 @@
 // Battle rules: arrows, javelins and volleys.
+import { champOf } from '../../champions/index.js'; const rangedOf = u => (u && u.leader ? champOf(u.ti).ranged || null : null); // (Otho's heavy bolt's slow)
 import { coverX } from './testudo.js'; // (SKJ2)
 import { takenX } from './eagle.js';
 import { shields, coverOf, blockedBy } from './scutum.js';
@@ -94,6 +95,7 @@ export function arrowHit(a, b) {
   dmg *= takenX(b); // (C3d)
   b.hp -= dmg; spark(b.x, b.y + 1.3, b.z, b.neutral ? NEUTRAL.css : TEAMS[colorOf(b.ti)].css, 4); sound('hit', b.x, b.z);
   push(b, 0, 0, .12);
+  if (a.champ && a.third && shooter && shooter.leader && !b.dead) { const S = (rangedOf(shooter) || {}).slow; if (S) { b.slowUntil = G.T + S[1]; b.slowK = 1 - S[0]; } } // (Arjun 10 Dec: Otho's heavy bolt slows)
   if (a.champ && (a.third || a.boost) && !b.mounted) { const d = Math.hypot(b.x - a.x0, b.z - a.z0) || 1, k = a.boost ? 3.5 : 2.5; push(b, (b.x - a.x0) / d * k, (b.z - a.z0) / d * k, .15); sound('thud', b.x, b.z); } // (FEEL5: her double shot and her boosted arrow thwack him back a step)
   if (b.isMe) { fx('shake', FEEL.hurt.arrowShake); fx('buzz', FEEL.hurt.arrowBuzz); }
   if (a.storm && b.leader) fx('fxmsg', { k: 'fxvhit', u: b, a: a.shooter }); // (FX3: a storm arrow on a champion is felt, as a volley's)

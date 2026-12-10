@@ -38,7 +38,7 @@ if KIND == 'otho':
         if XI in [g.group for g in v.groups]: b = round(v.co.x / .05); HEM[b] = min(HEM.get(b, 9), v.co.z)
 def hem(p):
     vs = [T.data.vertices[i] for i in p.vertices]
-    return all(XI in [g.group for g in v.groups] for v in vs) and min(v.co.z for v in vs) < HEM.get(round(sum(v.co.x for v in vs) / len(vs) / .05), -9) + .1
+    return all(XI in [g.group for g in v.groups] for v in vs) and min(v.co.z for v in vs) < HEM.get(round(sum(v.co.x for v in vs) / len(vs) / .05), -9) + .06
 n = 0
 for p in T.data.polygons:
     u = sum(uv[i].uv.x for i in p.loop_indices) / p.loop_total; v = sum(uv[i].uv.y for i in p.loop_indices) / p.loop_total

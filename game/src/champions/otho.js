@@ -11,18 +11,18 @@ export default {
   loading: 'Forty-two paces. Wind from the left. You may want to move.',
   difficulty: 3, ranged: true,
   // (agreed 9 Dec) every stat under the base on purpose: about -50% of the budget, an agreed exception (champions/limits.js)
-  budgetOk: .11, // (health -15%, damage a second -19%, foot -6.5%, ranged +30% = -10.5%: the agreed exception)
-  stats: { hp: 340, dmg: 20, rate: 1.7, reach: 12, spd: 5.8 },
+  budgetOk: .11, // (Arjun 10 Dec: health -10%, damage a second -3%, foot -6.5%, ranged +30% = +10.6%: the agreed exception)
+  stats: { hp: 360, dmg: 24, rate: 1.7, reach: 12, spd: 5.8 },
   levels: { hp: .04, dmg: .04 }, armyGrow: { hp: .03 },
-  ranged: { third: 30, heavy: true, bolt: true }, // bolt, bolt, heavy bolt (20, 20, 30): the third is one bolt, not two arrows
+  ranged: { third: 36, heavy: true, bolt: true, slow: [.3, 1] }, // bolt, bolt, heavy bolt (24, 24, 36): the third is one bolt, slowing 30% for 1 s (Arjun 10 Dec)
   weapons: ['sword'], // (Focused mode in a duel: hammer and pry-bar; the rules use the sword's)
   // Focused mode (duels only): hammer and iron pry-bar, 40 a hit at 1.2 a second, reach 1.3 m, 7.2 m/s on foot
   focused: { dmg: 40, rate: 1.2, reach: 1.3, spd: 7.2 },
   // his pieces (OTHO6): Arjun's body (tools/models/otho), the hand ballista in his left fist, the cart on the horse's slot,
   // hammer and pry-bar in a duel; his fabri in their own body, as Devi's archers are
-  look: { model: 'otho', bow: 'handballista_otho', bowTurn: [0, Math.PI, 0], bowScale: .7, arrow: 'arrow_devi', horse: 'cart_otho', cart: true, archer: 'fabri', duelGear: ['hammer_otho', 'prybar_otho'],
-    clips: { idle: 'bowIdle', walk: 'bowWalkF', walkBack: 'bowWalkB', strafeL: 'bowWalkL', strafeR: 'bowWalkR', run: 'run', runBack: 'bowWalkB', strafeRunL: 'bowWalkL', strafeRunR: 'bowWalkR' },
-    swings: { 7: 'bowRecoil', 8: 'bowRecoil', 9: 'bowOverdraw' } },
+  art: '27% 28%', // (where he is in his splash)
+  look: { model: 'otho', bow: 'handballista_otho', bowTurn: [0, Math.PI, 0], bowScale: .7, crossbow: true, noShield: true, xbowRot: [.6, Math.PI / 2, 0], doubleSide: true, horse: 'cart_otho', cart: true, archer: 'fabri', duelGear: ['hammer_otho', 'prybar_otho'],
+    swings: { 7: 'idle', 8: 'idle', 9: 'idle' } }, // (Arjun 10 Dec: the plain stance, the crossbow hold laid over it, no loose arrow)
   // the Wind-up Cart: a horse's health and speed; no regeneration off it: he repairs it standing still (`repair` a
   // second, out of a fight `calm` s); its ride-by is a shot that never loses aim
   mount: { kind: 'horse', hp: 200, spd: 11.2, cart: true, repair: 20, calm: 2, w: 1.4 },
@@ -44,7 +44,8 @@ export default {
     arch: { name: 'Fabri', tiers: ['Fabri', 'Toolkit', 'Heavy Bolts'], role: 'Apprentices with hand ballistae: x2 on machines and gates, and they repair. After his first castle, at most 4' } },
   upNames: { foot1: ['Oak Frame', '+25% health'], foot2: ['Bronze Plating', '+30% health, +15% damage, a better block'],
     arch1: ['Toolkit', 'Repair 15 a second'], arch2: ['Heavy Bolts', '+50% repair, x2.5 on machines and gates'] },
-  fabri: { castles: 1, max: 4, cost: 50 }, // (unlocked after his side's first castle; at most 4)
+  fabri: { castles: 1, max: 4, cost: 50 },
+  costs: { foot: 25 }, // (Arjun 10 Dec: an Autootho is cheap: 25 gold) // (unlocked after his side's first castle; at most 4)
   influence: null,
   // Net (level 3): a rope net thrown up to `range` m (tap: the nearest enemy); arms `arm` s after landing, radius `r`.
   // `charges` down at a time (a third replaces the oldest), each refilling `refill` s. Snaps on the first enemies in

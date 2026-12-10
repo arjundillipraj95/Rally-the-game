@@ -6,10 +6,16 @@ const CHUG = { Spine: [-.35, 0, 0], Spine2: [-.25, 0, 0], Head: [-.6, 0, 0], Rig
 const LIFT = { Spine: [-.05, 0, 0], RightArm: [-1.5, 0, -.2], RightForeArm: [-1.4, 0, 0] };
 const BRACE = { LeftUpLeg: [0, 0, .28], RightUpLeg: [0, 0, -.28], Spine: [-.12, 0, 0] };
 const CARRY = { RightArm: [-.85, 0, .35], RightForeArm: [-.9, 0, 0], LeftArm: [-.85, 0, -.35], LeftForeArm: [-.9, 0, 0], Spine: [.1, 0, 0] };
+// (Arjun 10 Dec) Otho's hand ballista held like a crossbow: both arms forward at the chest, upright, over the plain clips
+const XBOW = { RightArm: [-1.2, .8, 0], RightForeArm: [-1.0, 0, 0], LeftArm: [-.5, .3, 0], LeftForeArm: [-.6, 0, 0], Spine2: [-.04, 0, 0] };
+const XBOWSHOT = { ...XBOW, Spine: [-.1, 0, 0], RightArm: [-1.15, -.25, .25], LeftArm: [-1.35, .15, -.15] };
 const TWO = { LeftArm: [-.7, 0, -.7], LeftForeArm: [-.6, 0, 0], Spine: [.08, 0, 0] };
 export const POSES = {
   // (HROLF2) the rammers: both arms forward and in, gripping the ram's beam at the waist (held while they live)
   carry: { keys: [[0, CARRY], [1, CARRY]] },
+  // (Arjun 10 Dec) Otho: the crossbow hold (held while he lives, out of duels), and its kick on each shot
+  crossbow: { keys: [[0, XBOW], [1, XBOW]] },
+  crossbowShot: { keys: [[0, XBOW], [.06, XBOWSHOT], [.3, XBOW]] },
   // (HROLF2) Hrolf's sweeps: his off hand comes onto the axe's haft, a two-handed swing over the clip's
   twoHand: { keys: [[0, {}], [.08, TWO], [.4, TWO], [.55, {}]] },
   // (HROLF2) the belly shove: rocked back, then the belly driven forward

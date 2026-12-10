@@ -9,7 +9,7 @@ import { CHAMPS, rosterOf, playable, owned, freeWeek, myChamp, myBackup, setMain
 import { bus } from '../core/state.js';
 import { online } from '../net/online.js';
 import { ROSTER, CHAMP_LIMITS as LIM, CHAMP_BASE as B, ARMY } from '../config.js';
-import { portraitImg, splashSrc, portraitSrc } from '../ui/portraits.js';
+import { portraitImg, splashSrc, portraitSrc, artPos } from '../ui/portraits.js';
 import { UPGRADES } from '../config.js';
 import { setHomeView, previewChamp, homeInfo } from './home.js';
 import { movesTab, movesOpen } from './champmoves.js'; // (MOVES1)
@@ -55,7 +55,7 @@ function panel() {
 function art() {
   const id = CS.sel, r = rosterOf(id), d = CHAMPS[id], name = d ? d.name : nameOf(r);
   const stars = d ? `<span class="csstars" aria-label="Difficulty ${d.difficulty || 1} of 3">${'★'.repeat(d.difficulty || 1)}${'☆'.repeat(3 - (d.difficulty || 1))}</span>` : '';
-  return `<img class="pimg csimg" src="${splashSrc(id)}" alt="" data-alt="${portraitSrc(id)}" draggable="false">
+  return `<img class="pimg csimg" src="${splashSrc(id)}" alt="" style="${artPos(CHAMPS[id])}" data-alt="${portraitSrc(id)}" draggable="false">
     <div class="csname"><h3>${esc(name)} ${stars}</h3><div class="cstags"><span>${icon(r.cls)}${CLS[r.cls]}</span><span>${esc(r.culture)}</span>${d ? `<span>${d.ranged ? 'Ranged' : 'Melee'}</span>` : ''}</div></div>`;
 }
 function render() {

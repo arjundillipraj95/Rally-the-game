@@ -225,8 +225,9 @@ function clipHero(u, a, h, dt, sp, blocking, hurt, P, rate, tag) {
   if (code) { if (!h.coded) h.cur = null; h.cur = settle(h.cur, P, 1 - Math.exp(-rate * Math.min(dt, .1))); } // (a code pose is eased toward as before; the blend from the clips eases it in)
   h.coded = code;
   tick(R, dt, { P: code ? h.cur : h.U ? P : null, code, ride: !!h.U, reel: a });
-  hrolfPose(u, h); // (HROLF2)
+  crossbowPose(u, h); hrolfPose(u, h); // (HROLF2) (Arjun 10 Dec: Otho's crossbow hold)
   poseFx(R, u, G.T, R.root); // (POSE1: a move's own pose, over the clips)
+  if (R.xbow && R.xbow.visible) aimXbow(R.xbow, u.face || 0); // (Arjun 10 Dec: Otho's crossbow points where he faces, level)
   if (!code) bashBody(R, h, T); // (FEEL1: the bash driven with his body)
   if (h.sky) { h.skyK = Math.min(1, (h.skyK || 0) + dt * 3); } else if (h.skyK) h.skyK = Math.max(0, h.skyK - dt * 3);
   if (h.skyK && R.mx) { R.mx.Spine.rotateX(ANIM.skyLean[0] * h.skyK); R.mx.Spine2.rotateX(ANIM.skyLean[1] * h.skyK); } // (eased in and out)
@@ -243,6 +244,19 @@ function hrolfPose(u, h) {
   u.posefx = { name: u.combo === 2 ? 'bellyShove' : 'twoHand', t: G.T };
 }
 const HROLF2 = new Set(['hrolf']);
+// (Arjun 10 Dec) Otho holds his hand ballista like a crossbow (both hands, chest high), each shot a kick; not in a duel
+const _xm = new THREE.Matrix4(), _xq = new THREE.Quaternion(), _xp = new THREE.Quaternion(), _xf = new THREE.Vector3(), _xu = new THREE.Vector3(0, 1, 0), _xx = new THREE.Vector3();
+function aimXbow(o, face) {
+  _xf.set(Math.sin(face), -.08, Math.cos(face)).normalize(); _xx.crossVectors(_xu, _xf).normalize(); const up = new THREE.Vector3().crossVectors(_xf, _xx);
+  _xm.makeBasis(_xx, up, _xf); _xq.setFromRotationMatrix(_xm); o.parent.updateWorldMatrix(true, false); o.parent.getWorldQuaternion(_xp);
+  o.quaternion.copy(_xp.invert().multiply(_xq));
+}
+function crossbowPose(u, h) {
+  if (!u.leader || !(champOf(u.ti).look || {}).crossbow) return;
+  if (u.duelId) { if (u.posefx && u.posefx.xb) u.posefx = null; return; }
+  const k = u.lastSwingT ?? -1; if (u.swing > 0 && h.xbSw !== k && (!u.posefx || u.posefx.xb)) { h.xbSw = k; u.posefx = { name: 'crossbowShot', t: G.T, until: G.T + .3, xb: true }; return; }
+  if (!u.posefx) u.posefx = { name: 'crossbow', t: G.T, until: 1e9, xb: true };
+}
 export function drawHero(u, a, dt) {
   // while the new models load, the old captain stays hidden (no flash of the old one)
   if (on && !SRC) return !u.dead && (u.kind === 'captain' || u.kind === 'foot' || u.kind === 'arch' || u.kind === 'sword' || u.kind === 'cav' || u.kind === 'ram');
@@ -321,3 +335,4 @@ export function sweepHeroes() {
   for (const [u, h] of live) if (h.seen !== FRAME) { if (u.dead || !G.units.includes(u)) { drop(h); live.delete(u); } else (h.U || h.R.root).visible = false; }
   FRAME++;
 }
+export const heroDbg = u => live.get(u); // (tests: a unit's render state)
