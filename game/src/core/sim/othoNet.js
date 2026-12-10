@@ -48,8 +48,8 @@ function snap(n, got) {
   n.state = 'snap'; n.snapT = G.T; n.caught = got.map(o => o.id); tally('snap');
   const owner = G.teams[n.ti] && G.teams[n.ti].leader, by = owner ? Object.assign(Object.create(owner), { x: n.x, z: n.z, y: owner.y, mounted: false, duelId: 0 }) : null;
   for (const o of got) {
-    if (by) hit(by, o, 1, { fixed: n.d.dmg, sure: true, unblockable: true, unparryable: true, kb: .001 }); // (the lash first, then the +50%)
-    o.netUntil = G.T + n.d.hold; o.netX = n.d.taken; o.haltUntil = Math.max(o.haltUntil || 0, o.netUntil);
+    if (by) hit(by, o, 1, { fixed: n.d.dmg, sure: true, unblockable: true, unparryable: true, kb: .001 }); // (the lash first, then the x2)
+    o.netUntil = G.T + n.d.hold; o.netX = n.d.taken; if (n.d.after) { o.slowUntil = o.netUntil + n.d.after[1]; o.slowK = 1 - n.d.after[0]; } /* (OTHO9: slowed after the hold) */ o.haltUntil = Math.max(o.haltUntil || 0, o.netUntil);
     o.vx = o.vz = 0; o.swing = 0; o.pending = null; o.windup = 0; o.charge = 0;
     if (o.remote) o.kick.halt = 1;
     push(o, 0, 0, n.d.hold); // (stunned the hold: no blows; a joined player's phone gets it too)

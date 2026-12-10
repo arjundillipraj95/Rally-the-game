@@ -250,7 +250,11 @@ function aimXbow(o, face) {
   _xf.set(Math.sin(face), -.08, Math.cos(face)).normalize(); _xx.crossVectors(_xu, _xf).normalize(); const up = new THREE.Vector3().crossVectors(_xf, _xx);
   _xm.makeBasis(_xx, up, _xf); _xq.setFromRotationMatrix(_xm); o.parent.updateWorldMatrix(true, false); o.parent.getWorldQuaternion(_xp);
   o.quaternion.copy(_xp.invert().multiply(_xq));
+  // (OTHO9) out in front of his right side, clear of his body, so it shows from behind him too
+  const w = o.parent.getWorldPosition(new THREE.Vector3()).addScaledVector(_xx, -XBOW_OUT[0]).addScaledVector(_xf, XBOW_OUT[1]); w.y += XBOW_OUT[2];
+  o.position.copy(o.parent.worldToLocal(w));
 }
+const XBOW_OUT = [.12, .28, -.04]; // (m: to his right, forward, up from his right hand)
 function crossbowPose(u, h) {
   if (!u.leader || !(champOf(u.ti).look || {}).crossbow) return;
   if (u.duelId) { if (u.posefx && u.posefx.xb) u.posefx = null; return; }

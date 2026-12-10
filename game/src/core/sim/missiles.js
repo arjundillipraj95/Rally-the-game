@@ -152,6 +152,16 @@ export function volleyCharge(ti) {
   say('volleyCharge', ti); fx('netFlush');
   return true;
 }
+// OTHO9: a piercing bolt hits every enemy within a man's width of the stretch it flew this step, each once
+function pierceTick(a) {
+  const P = a.pierce, sx = a.x - a.px, sz = a.z - a.pz, L2 = sx * sx + sz * sz || 1e-6;
+  for (const o of G.units) {
+    if (o.dead || P.hit.has(o.id) || !isEnemyTi(o.ti, a.ti) || o.duelId) continue;
+    const k = Math.max(0, Math.min(1, ((o.x - a.px) * sx + (o.z - a.pz) * sz) / L2));
+    if (Math.hypot(o.x - a.px - sx * k, o.z - a.pz - sz * k) > .7 + (o.r || .4)) continue;
+    P.hit.add(o.id); a.jd = o.leader ? P.champ : P.soldier; arrowHit(a, o);
+  }
+}
 export function arrowsTick(dt, authoritative) {
   for (const a of G.arrows) {
     if (a.stuck) { a.life -= dt; continue; }
@@ -172,6 +182,7 @@ export function arrowsTick(dt, authoritative) {
       }
       if (a.stuck) continue;
     }
+    if (a.pierce) { if (authoritative) pierceTick(a); if (a.t >= 1) a.done = true; continue; } // (OTHO9: the Giant Ballista's bolt)
     if (a.t >= 1) {
       if (a.vis) { a.done = true; } // (C4: a special's arrow: its harm was dealt on its line)
       else if (authoritative && (a.bld || (a.champ && a.tg))) { // (RANGE1: on its mark, wherever he went)

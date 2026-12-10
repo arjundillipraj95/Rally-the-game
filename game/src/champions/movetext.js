@@ -30,9 +30,9 @@ export const MOVETEXT = {
   otho: { // (OTHO7)
     basic: { what: 'Bolt, bolt, heavy bolt from his hand ballista. The third hits 1.5×. Hold Attack: he keeps shooting at the one he started on.', hit: 1, third: 1.5 },
     ride: { what: 'From the Wind-up Cart, tap: a quick shot. Hold Attack, let go when it turns gold: a perfect shot. His aim never tires, however fast the cart rolls.', note: 'The cart never heals itself: stand still out of a fight and he repairs it.', aim: 'hold', hit: 1 },
-    sp1: { what: 'Throw a rope net. It arms and snaps on the first enemies inside (up to 5 places): they take damage, can\'t move or attack for 1.5 s and take 50% more from everyone.', note: 'Two nets at a time; a third replaces the oldest.', aim: 'circle', hit: [1.3, 1.3] },
-    sp2: { what: 'Plant a scorpion. It shoots the closest enemy every second, switching to a champion who hits a champion. Two at a time; they stay until broken or replaced.', note: '240 health. Fabri repair it.', aim: 'drag', tag: '20 a second' },
-    ult: { what: 'Place the Giant Ballista for 20 s: a bolt every 3 s, 70 to champions, 28 to soldiers, through shields. It breaks gates too.', aim: 'drag', tag: '20 s' },
+    sp1: { what: 'Throw a rope net. It arms and snaps on the first enemies inside (up to 5 places): they take damage, can\'t move or attack for 1.5 s and take double damage from everyone, then stay 30% slower for 1.5 s.', note: 'Two nets at a time; a third replaces the oldest.', aim: 'circle', hit: [1.3, 1.3] },
+    sp2: { what: 'Plant a scorpion. It shoots the closest enemy every 0.8 s, switching to a champion who hits a champion. Two at a time; they stay until broken or replaced.', note: '240 health. Fabri repair it.', aim: 'drag', tag: '25 a second' },
+    ult: { what: 'Place the Giant Ballista for 8 s: a bolt every second at champions first, 50 to champions, 20 to soldiers. Each bolt flies on through the line and hits everyone in its path, shields or not. Keep moving to dodge it. It breaks gates too.', aim: 'drag', tag: '8 s' },
     armyUlt: { what: 'Your Autootho in the band merge into one giant (3 to 10): it sweeps everyone in front, can\'t be shoved, and lasts until it is destroyed.', aim: 'drag', tag: 'Your army' },
   },
   hrolf: {

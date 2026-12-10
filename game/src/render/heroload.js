@@ -129,7 +129,7 @@ export function make(u) {
     : own ? rigClip(own, { team, weapon, pack: cl && cl.bow ? { noShield: true, noHelmet: true } : cl && cl.noShield ? { noShield: true, noHelmet: true, swordRaw, swordRoll: ROLL[cl.sword] } : { shield, shieldRaw, swordRaw, swordRoll: ROLL[cl.sword], noHelmet: true } }) // (HROLF1: the Dane axe, no shield) // (ARCH2: a bow champion carries no shield)
     : (clipsOn ? rigClip : rigCaptain)(clipsOn ? SRC.cap : SRC.body, { team, weapon, pack: { shield, shieldRaw, helmet: L ? SRC.helmets[helmFile(pick('helm', L[SLOT_IX.helm]))] || null : SRC.helmets.red_crest, cape: capeOf(L), helmetMetal: HELM_METAL[armourFile(L ? pick('armour', L[SLOT_IX.armour]) : '')] } });
   if (!soldier && !own) { const a = SRC.armours[armourFile(L ? pick('armour', L[SLOT_IX.armour]) : '')]; (R.clip ? addClipArmour : addArmour)(R, a.geo, a.mat); }
-  else if (!sp && !ab && ((u.kind === 'foot' && u.tier >= 2) || u.neutral)) { const a = SRC.armours[armourFile(L ? pick('armour', L[SLOT_IX.armour]) : '')]; addArmour(R, a.geo, a.mat); } // (the Armour upgrade: your army's armour over the tunic; the mountain's neutral soldiers always wear the steel, M1)
+  else if (!sp && !ab && !au && ((u.kind === 'foot' && u.tier >= 2) || u.neutral)) { const a = SRC.armours[armourFile(L ? pick('armour', L[SLOT_IX.armour]) : '')]; addArmour(R, a.geo, a.mat); } // (the Armour upgrade: your army's armour over the tunic; the mountain's neutral soldiers always wear the steel, M1)
   if (u.kind === 'arch' && !ab) archerGear(R, team, u.tier | 0);
   if (sp || ab) tierLook(R, u.kind, u.tier | 0); // (C3h: an upgraded soldier's colours and clothes)
   if (ab && !abOwn) archerQuiver(R); // (Q1; her own archers carry theirs in the body)

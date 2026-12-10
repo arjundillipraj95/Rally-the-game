@@ -250,6 +250,7 @@ export function armourWeights(x, y) {
 // arms hanging at `armAngle` below level, so that's the pose it's bound in: they follow the arms from there.
 const ARMOUR_FIT = { s: [.5, .4375, .48], src: { yNeck: .82, yBelt: -.3, zMid: .03 }, dst: { yNeck: .23, yBelt: -.29, zMid: .018 }, armAngle: .75 };
 export function addArmour(R, srcGeo, material, fit = {}) {
+  if (!R.bones || !R.bones.upperArm_R) return; /* (OTHO9: a body on the shared clip skeleton has its own armour; never froze the game again) */
   const { armAngle, dst } = { ...ARMOUR_FIT, ...fit }, geo = fitArmour(srcGeo, fit);
   const mesh = new THREE.SkinnedMesh(geo, material); R.root.add(mesh);
   // bind with the arms at the guards' angle, then back to whatever pose they were in

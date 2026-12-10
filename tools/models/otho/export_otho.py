@@ -28,6 +28,19 @@ def material(name, image):
     return m
 body, cloth = material(KIND + '_body', col), material(KIND + '_team_cloth', team)
 XI = T.vertex_groups['XCLOAK'].index
+# (OTHO9, Arjun 11 Dec) the slimming joined a few faces from his hands to his hips (they hung side by side in the
+# A-pose): once the arms come up they stretch into long sticks. Faces with a corner on an arm (forearm or hand
+# >50%) and a corner on the body (arm, shoulder and all <20%) go.
+if KIND == 'otho':
+    import bmesh
+    ARMG = {T.vertex_groups[s_ + b_].index for s_ in ('Left', 'Right') for b_ in ('ForeArm', 'Hand')}
+    ALLG = ARMG | {T.vertex_groups[s_ + b_].index for s_ in ('Left', 'Right') for b_ in ('Arm', 'Shoulder')}
+    armW = [sum(g.weight for g in v.groups if g.group in ARMG) for v in T.data.vertices]
+    anyW = [sum(g.weight for g in v.groups if g.group in ALLG) for v in T.data.vertices]
+    bm = bmesh.new(); bm.from_mesh(T.data)
+    cut = [f for f in bm.faces if max(armW[v.index] for v in f.verts) > .5 and min(anyW[v.index] for v in f.verts) < .2]
+    bmesh.ops.delete(bm, geom=cut, context='FACES_ONLY'); bm.to_mesh(T.data); bm.free(); T.data.update()
+    print('arm-to-body faces cut', len(cut))
 uv = T.data.uv_layers.active.data
 T.data.materials.clear(); T.data.materials.append(body); T.data.materials.append(cloth)
 # (Arjun 10 Dec) Otho's cloak keeps its cream; only a border along its hem (the lowest ~.06 of it at each place across)

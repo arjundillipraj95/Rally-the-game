@@ -36,24 +36,38 @@ export function placeMachine(u, at, d, mk) {
   return true;
 }
 const reachOf = w => w.d.reachM;
-// closest enemy first; an enemy champion who just hit a champion of its side takes it over
+// closest enemy first; an enemy champion who just hit a champion of its side takes it over. The ballista: any enemy
+// champion in its reach first (the closest), soldiers only when there is none (OTHO9, Arjun 11 Dec)
 export function machineTarget(w) {
-  let near = null, nd = 1e9, ag = null, ad = 1e9;
+  let near = null, nd = 1e9, ag = null, ad = 1e9, ch = null, cd = 1e9;
   for (const o of G.units) {
     if (o.dead || o.rest || o.inSafe || !isEnemyTi(o.ti, w.ti) || bushHid(o, w.a)) continue;
     const d = Math.hypot(o.x - w.x, o.z - w.z); if (d > reachOf(w) + (o.r || 0)) continue;
     if (o.leader && G.T - (o.champHitT ?? -99) < AGGRO && o.champHitA === w.a && d < ad) { ad = d; ag = o; }
+    if (o.leader && d < cd) { cd = d; ch = o; }
     if (d < nd) { nd = d; near = o; }
   }
-  return ag || near;
+  return w.mk === 'gb' ? (ch || near) : (ag || near);
 }
 // one bolt from the machine at man e: the owner's blow (kill credit), `dmg` flat; the ballista's goes through shields
 function bolt(w, e, dmg) {
+  if (w.mk === 'gb') return pierceBolt(w, e);
   const owner = G.teams[w.ti] && G.teams[w.ti].leader, y = groundY(w.x, w.z) + (w.mk === 'gb' ? 2.2 : 1.3), d = Math.hypot(e.x - w.x, e.z - w.z);
   const a = makeArrow({ id: ++G.arrowN, x0: w.x, y0: y, z0: w.z, x1: e.x, z1: e.z, y1: groundY(e.x, e.z) + 1.1, dur: .08 + d / SPEED, peak: Math.min(1, d * .03), ti: w.ti, t: 0,
     shooter: owner && !owner.dead ? owner : { x: w.x, z: w.z, ti: w.ti, tower: true, dmg }, champ: true, jd: dmg, tg: e, obolt: true, mach: w.mk, bolt: w.mk === 'gb' });
   G.arrows.push(a); w.face = Math.atan2(e.x - w.x, e.z - w.z);
   if (w.mk === 'gb') { bus.emit('boltShot', a); fx('fxmsg', { k: 'fxgbshot', u: owner || e, q: `${w.x.toFixed(1)},${w.z.toFixed(1)}` }); } else sound('bow', w.x, w.z);
+}
+// the ballista's bolt (OTHO9): shot at where the mark stands now (no homing: a champion who keeps moving can make
+// it miss), on through the line to its full reach; everyone on its path takes it once: `champ` or `soldier`
+function pierceBolt(w, e) {
+  const owner = G.teams[w.ti] && G.teams[w.ti].leader, y = groundY(w.x, w.z) + 2.2, D = w.d;
+  const dx = e.x - w.x, dz = e.z - w.z, L = Math.hypot(dx, dz) || 1, far = reachOf(w) + 2, x1 = w.x + dx / L * far, z1 = w.z + dz / L * far;
+  const a = makeArrow({ id: ++G.arrowN, x0: w.x, y0: y, z0: w.z, x1, z1, y1: groundY(x1, z1) + 1.1, dur: far / SPEED, peak: 0, ti: w.ti, t: 0,
+    shooter: owner && !owner.dead ? owner : { x: w.x, z: w.z, ti: w.ti, tower: true, dmg: D.champ }, champ: true, jd: D.champ, obolt: true, mach: 'gb', bolt: true,
+    pierce: { champ: D.champ, soldier: D.soldier, hit: new Set() } });
+  G.arrows.push(a); w.face = Math.atan2(dx, dz);
+  bus.emit('boltShot', a); fx('fxmsg', { k: 'fxgbshot', u: owner || e, q: `${w.x.toFixed(1)},${w.z.toFixed(1)}` });
 }
 // a building in its reach (no man): a gate, a palisade, a watchtower or machine, the chest, a nexus: its structure blow
 function bldShot(w) {

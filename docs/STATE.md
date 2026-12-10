@@ -17,6 +17,9 @@ Last updated: 2026-12-10 (Otho complete on launch26 with Arjun's models; Effekse
   with a crossbow hold (config/poses.js `crossbow`, the hand ballista aimed where he faces), no loose arrow; 24/24/36 bolts,
   the heavy one slows 30% 1 s, 360 health; Autootho 25 gold (page `costs`). r_HROLF1's Last Round checks were already
   failing before this (old test). Waiting: Arjun's look at the stance, then "ship".
+- OTHO9 (11 Dec, agreed with Arjun): scorpion every 0.8 s; Giant Ballista 8 s, a bolt a second, 50 champions / 20
+  soldiers, champions first, piercing, dodgeable; net x2 during the hold then 30% slow 1.5 s. Fixed: the Bronze
+  Plating Autootho freeze, the hand ballista never drawn (folded), the stretched hand-to-hip faces on Otho's model.
 - Proposal FXEFK (Effekseer for move effects): docs/tickets/FXEFK.md, step 1 a spike behind ?efk=1; not built.
 ## On launch26, not shipped (8 Dec: Arjun's "build 1 to 6")
 - V1e (card): party voice watched for life; dropped calls redial; wakes after app switch; friend dots. r_V1e. Needs a 2-phone test.

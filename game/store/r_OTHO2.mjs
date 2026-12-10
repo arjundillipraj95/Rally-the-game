@@ -1,5 +1,5 @@
 // OTHO2 (Arjun 9 Dec) Otho's Net: 2 charges (10 s each), a third replaces the oldest; it arms 0.5 s after landing,
-// snaps on up to 5 places (40 damage, a 1.5 s hold: no moving or attacking, +50% damage taken); re-catch allowed; a
+// snaps on up to 5 places (40 damage, a 1.5 s hold: no moving or attacking, x2 damage taken, then 30% slow for 1.5 s); re-catch allowed; a
 // mounted champion is held with his mount; Titus's Ram stops in it; computers walk round one they see. Run from game/.
 import { chromium } from 'playwright';
 import { open, frames } from './stage.mjs';
@@ -30,10 +30,10 @@ const r = await page.evaluate(async () => {
   const men = [0, 1, 2, 3, 4, 5, 6].map(k => man(e, (k % 3 - 1) * .7, 6 + (Math.floor(k / 3) - 1) * .7));
   run(.2); const caught = men.filter(m => m.netUntil > G.T);
   o.caught = caught.length; o.netDmg = caught.map(m => Math.round(5000 - m.hp)); o.snapped = N && N.state;
-  // held: can't move; takes +50%
+  // held: can't move; takes x2
   const c0 = caught[0], x0 = c0.x, z0 = c0.z; c0.thinkT = 0; c0.vx = 3; run(.5); o.moved = +Math.hypot(c0.x - x0, c0.z - z0).toFixed(2); o.stunned = c0.stun > 0;
   const h0 = c0.hp; me.dmg = 20; M.hit(me, c0, 1, { fixed: 20 }); o.takenX = +((h0 - c0.hp) / 20).toFixed(2);
-  run(1.2); o.free = !(c0.netUntil > G.T);
+  run(1.2); o.free = !(c0.netUntil > G.T); o.slowAfter = c0.slowUntil > G.T && Math.abs(c0.slowK - .7) < .01; run(1.6); o.slowEnds = !(c0.slowUntil > G.T);
   for (const m of men) { m.dead = true; m.x += 900; }
   // a mounted champion held with his mount; re-caught straight away
   const foe = G.teams[e].leader; foe.dead = false; foe.hp = foe.max = 5000; foe.thinkT = 1e9;
@@ -54,8 +54,9 @@ ok(r.c0 === 2 && r.t1 && r.t2 && !r.t3 && r.nets === 2 && r.cLeft === 0 && r.cd 
 ok(r.c1 >= 1 && r.t3b && r.replaced, 'a charge back after 10 s; a third net replaces the oldest');
 ok(r.caught === 5 && r.netDmg.every(d => d >= 39 && d <= 41) && r.snapped === 'snap', `snaps on 5 places, 40 each (${r.caught}: ${r.netDmg})`);
 ok(r.moved < .1 && r.stunned, `held: no moving, no attacking (moved ${r.moved})`);
-ok(Math.abs(r.takenX - 1.5) < .05, `+50% damage taken (${r.takenX}x)`);
+ok(Math.abs(r.takenX - 2) < .05, `double damage taken (${r.takenX}x)`);
 ok(r.free, 'free after 1.5 s');
+ok(r.slowAfter && r.slowEnds, '30% slow for 1.5 s after the hold');
 ok(r.mountHeld, 'a mounted champion held with his mount');
 ok(r.recatch, 're-caught straight away');
 ok(r.walkRound > 15 && r.straight < 5, `a computer steps round it (${r.walkRound} deg off; ${r.straight} without it)`);

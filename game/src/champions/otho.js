@@ -21,7 +21,7 @@ export default {
   // his pieces (OTHO6): Arjun's body (tools/models/otho), the hand ballista in his left fist, the cart on the horse's slot,
   // hammer and pry-bar in a duel; his fabri in their own body, as Devi's archers are
   art: '27% 28%', // (where he is in his splash)
-  look: { model: 'otho', bow: 'handballista_otho', bowTurn: [0, Math.PI, 0], bowScale: .7, crossbow: true, noShield: true, xbowRot: [.6, Math.PI / 2, 0], doubleSide: true, horse: 'cart_otho', cart: true, archer: 'fabri', duelGear: ['hammer_otho', 'prybar_otho'],
+  look: { model: 'otho', bow: 'handballista_otho', bowTurn: [0, Math.PI, 0], bowScale: .8, crossbow: true, noShield: true, xbowRot: [.6, Math.PI / 2, 0], doubleSide: true, horse: 'cart_otho', cart: true, archer: 'fabri', duelGear: ['hammer_otho', 'prybar_otho'],
     swings: { 7: 'idle', 8: 'idle', 9: 'idle' } }, // (Arjun 10 Dec: the plain stance, the crossbow hold laid over it, no loose arrow)
   // the Wind-up Cart: a horse's health and speed; no regeneration off it: he repairs it standing still (`repair` a
   // second, out of a fight `calm` s); its ride-by is a shot that never loses aim
@@ -49,19 +49,20 @@ export default {
   influence: null,
   // Net (level 3): a rope net thrown up to `range` m (tap: the nearest enemy); arms `arm` s after landing, radius `r`.
   // `charges` down at a time (a third replaces the oldest), each refilling `refill` s. Snaps on the first enemies in
-  // it, up to `places` army places: `dmg`, then a `hold` s hold: can't move or attack, +`taken` damage from everyone.
-  sp1: { name: 'Net', short: 'Net', cd: 0, charges: 2, refill: 10, gap: .3, range: 8, r: 2.5, arm: .5, places: 5, dmg: 40, hold: 1.5, taken: .5, mounted: true, circle: 2.5,
+  // it, up to `places` army places: `dmg`, then a `hold` s hold: can't move or attack, +`taken` damage from everyone; then `after` [slow, s].
+  sp1: { name: 'Net', short: 'Net', cd: 0, charges: 2, refill: 10, gap: .3, range: 8, r: 2.5, arm: .5, places: 5, dmg: 40, hold: 1.5, taken: 1, after: [.3, 1.5], mounted: true, circle: 2.5,
     ai: (u, foe, fd, B) => { if (foe.leader && fd < 8 && fd > 2) return { x: foe.x, z: foe.z }; const c = B.circle(u, foe.x, foe.z, 2.5); return fd < 8 && c.length >= 3 ? { x: foe.x, z: foe.z } : false; },
     run(u, at, B) { return B.net(u, at, this); } },
   // Scorpion (level 5): a scorpion up to `range` m off (tap: in front of him); `charges` 2, `gap` s between, each
   // refilling `refill` s; two on the field, a third replaces the oldest. `hp` health, `reachM` m, `dmg` a bolt every
   // `every` s, the same to everyone; closest enemy first, switching to a champion who hits a champion.
-  sp2: { name: 'Scorpion', short: 'Scorp', cd: 0, charges: 2, refill: 15, gap: 2, range: 6, hp: 240, reachM: 12, dmg: 20, every: 1, max: 2, mounted: true, place: true,
+  sp2: { name: 'Scorpion', short: 'Scorp', cd: 0, charges: 2, refill: 15, gap: 2, range: 6, hp: 240, reachM: 12, dmg: 20, every: .8, max: 2, mounted: true, place: true,
     ai: (u, foe, fd, B) => (fd < 14 ? { x: u.x + Math.sin(u.face) * 3, z: u.z + Math.cos(u.face) * 3 } : false),
     run(u, at, B) { return B.machine(u, at, this, 'sc'); } },
   // Giant Ballista (ult, level 7): his prototype for `life` s, `hp` health; a bolt every `every` s: `champ` to
-  // champions, `soldier` to soldiers, `bld` to structures; shields don't stop it. Recharge `cd` s.
-  ult: { name: 'Giant Ballista', short: 'Ballista', cd: 60, range: 6, life: 20, hp: 480, reachM: 16, every: 3, champ: 70, soldier: 28, bld: 70, max: 1, mounted: true, place: true,
+  // champions, `soldier` to soldiers, `bld` to structures; shields don't stop it. Champions in reach first; the bolt
+  // flies at where he stands and on through the line, hitting everyone on its path once (OTHO9). Recharge `cd` s.
+  ult: { name: 'Giant Ballista', short: 'Ballista', cd: 60, range: 6, life: 8, hp: 480, reachM: 16, every: 1, champ: 50, soldier: 20, bld: 50, max: 1, mounted: true, place: true,
     ai: (u, foe, fd, B) => (fd < 16 && (B.allies(u, 15).filter(o => o.leader && o !== u).length >= 2 || B.circle(u, u.x, u.z, 16).length >= 6 || (foe.leader && foe.hp < foe.max * .6)) ? { x: u.x + Math.sin(u.face) * 3, z: u.z + Math.cos(u.face) * 3 } : false), // (OTHO7: to push or hold with 2+ allies, or into a big fight)
     run(u, at, B) { return B.machine(u, at, this, 'gb'); } },
   // Mega Autootho (army ult, from the full horn): `min`-`max` Autootho in the band merge into one giant in `merge` s;

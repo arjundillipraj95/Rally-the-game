@@ -1,6 +1,6 @@
 // OTHO3 (Arjun 9 Dec) Otho's machines: the Scorpion (2 charges, 2 s apart, 15 s each; two on the field, a third
-// replaces the oldest; 240 health; 20 a bolt a second; closest enemy first, switching to a champion who hits a
-// champion) and the Giant Ballista (20 s, 480 health, a bolt every 3 s: 70 champions, 28 soldiers; on a gate). Kills
+// replaces the oldest; 240 health; 20 a bolt every 0.8 s; closest enemy first, switching to a champion who hits a
+// champion) and the Giant Ballista (8 s, 480 health, a bolt a second at champions first, piercing: 50 champions, 20 soldiers; on a gate). Kills
 // by them are Otho's. Run from game/.
 import { chromium } from 'playwright';
 import { open, frames } from './stage.mjs';
@@ -39,22 +39,28 @@ const r = await page.evaluate(async () => {
   // kill credit: a man killed by a scorpion is Otho's
   G.teams[me.ti].chg.sp2 = { n: 2, t: 0 }; G.teams[me.ti].cds.sp2 = 0; A.useAbility(me.ti, 'sp2', at(0, 3));
   const menK0 = G.teams[me.ti].capK | 0, men0 = G.teams[me.ti].menK | 0; const v = man(e, 0, 6, 'foot', 30); run(2.5); o.killed = v.dead; o.credit = ((G.teams[me.ti].capK | 0) - menK0) + '/' + ((G.teams[me.ti].menK | 0) - men0);
-  // the Giant Ballista: 3 s bolts, 70 champions / 28 soldiers, 20 s
+  // the Giant Ballista (OTHO9): 1 s bolts, 50 champions / 20 soldiers, 8 s
   for (const w of MC.machinesOf(me.ti)) w.hp = 0; run(.2);
   G.teams[me.ti].cds.ult = 0; me.uwind = null; o.gb = A.useAbility(me.ti, 'ult', at(0, 3)); run(1.2); const B = MC.machinesOf(me.ti, 'gb')[0]; o.gbHp = B && B.hp;
-  const s1 = man(e, 0, 10); B.shootCd = 0; MC.machineStep(B, 1 / 30); o.gbSoldier = G.arrows[G.arrows.length - 1].jd; o.gbEvery = B.shootCd; s1.dead = true; s1.x += 900;
-  foe.x = me.x; foe.z = me.z + 10; foe.hp = 5000; B.shootCd = 0; MC.machineStep(B, 1 / 30); o.gbChamp = G.arrows[G.arrows.length - 1].jd; run(.5); o.foeSt = [foe.dead, foe.inSafe, foe.rest, foe.duelId, B.tg, foe.id, foe.hp, foe.iframeT]; const fh = foe.hp; run(3); o.gbGap = Math.round(fh - foe.hp) > 0;
-  run(20); o.gbGone = !MC.machinesOf(me.ti, 'gb').length;
+  // OTHO9: champions first, the bolt flies on through the line: the soldier in front takes 20, the champion behind 50
+  const s1 = man(e, 0, 8); foe.x = me.x; foe.z = me.z + 15; foe.hp = 5000; foe.vx = foe.vz = 0; foe.iframeT = 0;
+  o.gbFirst = MC.machineTarget(B) === foe ? 'champ' : 'other'; B.shootCd = 0; MC.machineStep(B, 1 / 30); o.gbEvery = B.shootCd; o.pierce = !!G.arrows[G.arrows.length - 1].pierce;
+  run(.6); o.gbSoldier = Math.round(5000 - s1.hp); o.gbChamp = Math.round(5000 - foe.hp);
+  // dodging: he steps aside as it flies, it misses him
+  s1.dead = true; s1.x += 900; B.shootCd = 0; MC.machineStep(B, 1 / 30); foe.x += 4; const fh = foe.hp; run(.6); o.dodged = Math.round(fh - foe.hp) === 0;
+  run(9); o.gbGone = !MC.machinesOf(me.ti, 'gb').length;
   return o;
 });
 console.log(JSON.stringify(r));
 ok(r.s1 && !r.s2now && r.s2 && r.n === 2 && r.hp.every(h => h === 240), `two scorpions, 2 s apart, 240 health (${r.hp})`);
 ok(r.s3 && r.replaced, 'a third replaces the oldest');
 ok(r.first === 'near' && r.aggro === 'champ', `closest first (${r.first}), then the champion who hit a champion (${r.aggro})`);
-ok(r.perSec === 20 && r.boltTo, `20 a second, at the nearest (${r.perSec})`);
+ok(r.perSec === 25 && r.boltTo, `25 a second, at the nearest (${r.perSec})`);
 ok(r.broken, `broken by blows (${r.towerHit} health)`);
 ok(r.killed && r.credit === '0/1' || r.credit === '1/0', `its kill is Otho's (${r.credit})`);
-ok(r.gb && r.gbHp === 480 && r.gbSoldier === 28 && r.gbChamp === 70 && r.gbEvery === 3, `Giant Ballista 480, ${r.gbSoldier} soldier / ${r.gbChamp} champion, every ${r.gbEvery} s`);
-ok(r.gbGone, 'gone after 20 s');
+ok(r.gb && r.gbHp === 480 && r.gbEvery === 1, `Giant Ballista 480, a bolt every ${r.gbEvery} s`);
+ok(r.gbFirst === 'champ' && r.pierce && r.gbSoldier === 20 && r.gbChamp === 50, `champion first (${r.gbFirst}); pierces: ${r.gbSoldier} to the soldier in front, ${r.gbChamp} to the champion`);
+ok(r.dodged, 'a champion who steps aside dodges it');
+ok(r.gbGone, 'gone after 8 s');
 ok(!errs.length, `no page errors ${errs.slice(0, 3)}`);
 await browser.close(); process.exit(fails ? 1 : 0);
