@@ -1,7 +1,7 @@
 # OTHO6 Otho's art
 
 Model: O · Written by the owner 9 Dec from the design doc's Otho tab (rev 9; mirror `docs/spec/design/17-otho.md`), all agreed with Arjun 9 Dec
-Status: machines built 9 Dec (tools/models/otho/make_machines.py: cart, scorpion, ballista, hand ballista, hammer, pry-bar, pole); shot_OTHO6. Waiting: Arjun's Otho/Autootho/fabri GLBs, clips, splash; Mega planks and the props in hand come with them.
+Status: built 10 Dec on launch26. Arjun's Otho, Autootho and fabri rigged onto the shared skeleton (tools/models/otho/build_otho.py, export_otho.py; far figures via sigrun/lod_from_glb.py); red trim and the Autootho skirt are team colour; hand ballista in hand (fabri too), hammer and pry-bar in Focused mode, the Mega's extra planks; splash and portraits from his art. Clips: the captain's and the bow clips (no crossbow clip).
 
 ## What to build
 - Blender (Claude), `tools/models/otho/`: the Wind-up Cart (wooden cart, bronze fittings, tall post with a hanging

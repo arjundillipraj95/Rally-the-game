@@ -3,7 +3,7 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-09 (OTHO1-5, 7 built on launch26; OTHO6 machines done, characters wait for Arjun's GLBs).
+Last updated: 2026-12-10 (Otho complete on launch26 with Arjun's models; Effekseer proposal FXEFK waits for his go).
 
 ## On launch26, not shipped (9 Dec: Otho, Arjun's "build OTHO1-5 and 7, then the machine art")
 - Otho, The Architect (Roman Striker, `champions/otho.js`, design `docs/spec/design/17-otho.md`). Rules: bolts 20/20/30,
@@ -11,7 +11,9 @@ Last updated: 2026-12-09 (OTHO1-5, 7 built on launch26; OTHO6 machines done, cha
   Scorpion and Giant Ballista as owned machines in G.wtowers (`machines.js`); Autootho = footmen with u.auto, fabri =
   archers with u.fabri, repair and drag-to-repair (`fabri.js`); Mega Autootho (`mega.js`); charges on buttons (abilities.js).
   Bots use every move (r_OTHO7). Looks: `render/othofx.js`, machines/cart from `tools/models/otho/make_machines.py`.
-  r_OTHO1-5, r_OTHO7, r_MOVES1, r_ICONS pass; shot_OTHO6. Next: Arjun's GLBs (Otho, Autootho, fabri), clips, splash.
+  Models (10 Dec): Arjun's Otho, Autootho, fabri rigged (tools/models/otho), splash/portraits from his art.
+  r_OTHO1-5, r_OTHO7, r_MOVES1, r_ICONS, crown2sim off/on, crown2online pass. Waiting: Arjun's playtest, then "ship".
+- Proposal FXEFK (Effekseer for move effects): docs/tickets/FXEFK.md, step 1 a spike behind ?efk=1; not built.
 ## On launch26, not shipped (8 Dec: Arjun's "build 1 to 6")
 - V1e (card): party voice watched for life; dropped calls redial; wakes after app switch; friend dots. r_V1e. Needs a 2-phone test.
 - REJOIN1 (card): Rejoin battle on the menu while a dropped online battle runs; host gives the seat back. r_REJOIN1.

@@ -18,8 +18,9 @@ export default {
   weapons: ['sword'], // (Focused mode in a duel: hammer and pry-bar; the rules use the sword's)
   // Focused mode (duels only): hammer and iron pry-bar, 40 a hit at 1.2 a second, reach 1.3 m, 7.2 m/s on foot
   focused: { dmg: 40, rate: 1.2, reach: 1.3, spd: 7.2 },
-  // his pieces: stand-ins until Arjun's GLBs (10 Dec): Titus's body; his cart (cart_otho.glb, OTHO6) on the horse's slot
-  look: { model: 'titus', bow: 'bow_devi', arrow: 'arrow_devi', horse: 'cart_otho', cart: true, autoTint: 0x9a6b3c,
+  // his pieces (OTHO6): Arjun's body (tools/models/otho), the hand ballista in his left fist, the cart on the horse's slot,
+  // hammer and pry-bar in a duel; his fabri in their own body, as Devi's archers are
+  look: { model: 'otho', bow: 'handballista_otho', bowTurn: [0, Math.PI, 0], bowScale: .7, arrow: 'arrow_devi', horse: 'cart_otho', cart: true, archer: 'fabri', duelGear: ['hammer_otho', 'prybar_otho'],
     clips: { idle: 'bowIdle', walk: 'bowWalkF', walkBack: 'bowWalkB', strafeL: 'bowWalkL', strafeR: 'bowWalkR', run: 'run', runBack: 'bowWalkB', strafeRunL: 'bowWalkL', strafeRunR: 'bowWalkR' },
     swings: { 7: 'bowRecoil', 8: 'bowRecoil', 9: 'bowOverdraw' } },
   // the Wind-up Cart: a horse's health and speed; no regeneration off it: he repairs it standing still (`repair` a

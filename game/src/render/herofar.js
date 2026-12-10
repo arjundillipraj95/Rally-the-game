@@ -13,6 +13,8 @@ const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vect
 // (LOD2, Arjun 8 Dec) the far figure is the army's own: an archer's look from his champion (Devi's are Chola)
 export function lodOf(kind, ti) {
   if (!SRC) return [kind, null];
+  if (kind === 'arch' && (champOf(ti).look || {}).archer === 'fabri' && SRC.fabriLod) return ['fabri', SRC.fabriLod]; // (OTHO6)
+  if (kind === 'foot' && champOf(ti).fabri && SRC.autoLod) return ['auto', SRC.autoLod];
   if (kind === 'arch') { let a = null; try { a = (champOf(ti).look || {}).archer; } catch (e) {} return a === 'archer_chola' && SRC.cholaLod ? ['chola', SRC.cholaLod] : ['arch', SRC.archLod]; }
   return kind === 'foot' ? ['foot', SRC.spearLod] : kind === 'sword' ? ['sword', SRC.swordLod] : [kind, null];
 }

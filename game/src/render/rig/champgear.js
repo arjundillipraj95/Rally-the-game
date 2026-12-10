@@ -14,7 +14,7 @@ export function loadChampGear(champs, warHorse, scale) {
   const L = new GLTFLoader(), all = [];
   for (const c of Object.values(champs)) {
     const k = c.look || {};
-    for (const n of [k.bow, k.arrow, k.horn, 'bow_devi']) if (n && !(n in GEAR)) { GEAR[n] = null; all.push(L.loadAsync(`models/${n}.glb`).then(g => { GEAR[n] = g.scene; }).catch(() => {})); }
+    for (const n of [k.bow, k.arrow, k.horn, 'bow_devi', ...(k.duelGear || [])]) if (n && !(n in GEAR)) { GEAR[n] = null; all.push(L.loadAsync(`models/${n}.glb`).then(g => { GEAR[n] = g.scene; }).catch(() => {})); }
     for (const hn of [k.cavHorse, c.recruits && c.recruits.includes('cav') ? 'horse_fjord' : null]) if (hn && !(hn in HORSES)) { HORSES[hn] = null; all.push(L.loadAsync(`models/${hn}.glb`).then(g => { HORSES[hn] = warHorse(g.scene, scale); }).catch(() => {})); } // (C2b: a champion's cavalry horse)
     if (k.horse && !(k.horse in HORSES)) { HORSES[k.horse] = null; all.push(L.loadAsync(`models/${k.horse}.glb`).then(g => { HORSES[k.horse] = warHorse(g.scene, scale); }).catch(() => {})); }
   }
@@ -35,10 +35,11 @@ function holdArrow(hand, o) { o.quaternion.copy(ARROW_Q); o.position.set(0, .07,
 // (FIX11, Arjun 19 Nov: the bow run hunched them double, the bow flat behind) running: the captain's upright run, the bow
 // down by the side in the left fist
 export const BOW_CLIPS = { idle: 'bowIdle', walk: 'bowWalkF', walkBack: 'bowWalkB', strafeL: 'bowWalkL', strafeR: 'bowWalkR', run: 'run', runBack: 'bowWalkB', strafeRunL: 'bowWalkL', strafeRunR: 'bowWalkR' };
-export function archerBow(R) {
+export function archerBow(R, cl) {
   if (!R.clip) return false;
   const hr = R.bones.hand_R; for (const c of hr.children) if (!c.isBone) c.visible = false;
-  const b = piece('bow_devi'); if (!b) return false; holdBow(R.bones.hand_L, b); R.cmap = Object.assign({}, BOW_CLIPS); return true;
+  const own = cl && cl.archer === 'fabri' && cl.bow, b = piece(own || 'bow_devi'); if (!b) return false; holdBow(R.bones.hand_L, b); // (OTHO6: Otho's fabri carry his hand ballista)
+  if (own && cl.bowTurn) { b.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...cl.bowTurn))); b.scale.setScalar(cl.bowScale || 1); } R.cmap = Object.assign({}, BOW_CLIPS); return true;
 }
 const piece = n => { const s = GEAR[n]; if (!s) return null; const o = s.clone(true); o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; } }); return o; };
 // her bow and arrows on the clip rig's sockets (the hands' +z along the fingers, as the sword is held)
@@ -50,7 +51,8 @@ export function champGear(R, cl) {
   const hr = R.bones.hand_R, hl = R.bones.hand_L, chest = R.bones.chest;
   for (const c of hr.children) if (!c.isBone) c.visible = false; // (the sword: hidden; she draws arrows)
   const g = { bow: piece(cl.bow), back: piece(cl.bow), arrow: piece(cl.arrow), arrow2: piece(cl.arrow), duel: null, cmap: R.cmap };
-  if (g.bow) holdBow(hl, g.bow);
+  if (g.bow) { holdBow(hl, g.bow); if (cl.bowTurn) { g.bow.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...cl.bowTurn))); g.bow.scale.setScalar(cl.bowScale || 1); } } // (OTHO6: his hand ballista: the stock to the mark, the arms level)
+  if (cl.duelGear) { g.tools = cl.duelGear.map((n, i) => { const p = piece(n); if (!p) return null; p.quaternion.set(0, 0, 0, 1); p.rotation.x = -Math.PI / 2; p.position.set(0, .06, 0); p.visible = false; (i ? hl : hr).add(p); return p; }).filter(Boolean); } // (OTHO6: Focused mode: hammer right, pry-bar left)
   if (g.arrow) holdArrow(hr, g.arrow);
   if (g.back) { g.back.rotation.set(0, 0, Math.PI * .72); g.back.position.set(.05, .05, -.22); g.back.visible = false; chest.add(g.back); } // (across her back, by the quiver)
   if (g.arrow2) { g.arrow2.rotation.x = Math.PI / 2; g.arrow2.position.set(.05, 0, -.1); g.arrow2.visible = false; hl.add(g.arrow2); }
@@ -59,7 +61,7 @@ export function champGear(R, cl) {
 // in a duel: the bow on her back, an arrow in each fist, the dagger clips; out of it, back to the bow
 export function duelLook(R, g, cl, on) {
   if (!g || g.duel === on) return; g.duel = on;
-  if (g.bow) g.bow.visible = !on; if (g.back) g.back.visible = on; if (g.arrow2) g.arrow2.visible = on;
+  if (g.bow) g.bow.visible = !on; if (g.back) g.back.visible = on; if (g.arrow2) g.arrow2.visible = on && !g.tools; if (g.tools) { for (const t of g.tools) t.visible = on; if (g.arrow) g.arrow.visible = !on; }
   R.cmap = on ? {} : g.cmap; // (in a duel she moves as the captain does, no bow held)
   for (const L of [R.lo, R.up]) if (L) L.key = null; // (DUEL4: the clip playing now is picked again from the new names, standing still too)
 }
