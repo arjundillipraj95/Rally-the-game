@@ -1,6 +1,6 @@
 # EAGLE2: Eagle's fall lands like an ult on the one hit
 
-Status: on launch26 11 Dec, not shipped. Agreed with Arjun 11 Dec.
+Status: shipped live 11 Dec. Agreed with Arjun 11 Dec.
 
 - An enemy champion in the circle staggers 0.5 s (🌀) and is shoved about 1.5 m away from the landing. Was a 0.22 s stun
   and a ~1.9 m slide that read like a basic hit. Not a knockdown (kept for a Ram into a wall).

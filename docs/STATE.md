@@ -3,9 +3,9 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-11 (EAGLE2 and the Hit look template on launch26).
+Last updated: 2026-12-11 (EAGLE2 live on main).
 
-## On launch26, not shipped (11 Dec, Arjun's yes)
+## Shipped live 11 Dec evening (Arjun's "ship")
 - EAGLE2 (card): Eagle's fall staggers enemy champions 0.5 s and shoves them ~1.5 m (was .22 s); soldiers still down 1 s. r_EAGLE2.
 - Template (design 16): "Hit look" section, seven views per move (warning, attacker, receiver, onlookers, miss, after,
   crowded fight); own `FEEL.hitfx` block per champion; soldiers keep the plain hit. Claude Doc not yet updated to match.
