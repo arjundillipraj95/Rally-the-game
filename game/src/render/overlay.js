@@ -14,6 +14,7 @@ import { groundY, clamp, W } from '../core/world.js';
 import { camera, view } from './scene.js';
 import { cam } from './camera.js';
 import { parts, floats, pows } from './effects.js';
+import { drawHitSparks } from './hitsparks.js'; // (HIT1)
 import { bubbles } from './banter.js';
 import { sideCss } from './holds.js';
 import { gatePct, plateHp } from '../core/sim/forts.js';
@@ -133,6 +134,7 @@ export function drawOverlay(opts) {
     ctx.globalAlpha = Math.min(1, q.life * 2); ctx.fillStyle = q.c;
     if (q.s > 4) { ctx.beginPath(); ctx.arc(sx, sy, s, 0, Math.PI * 2); ctx.fill(); } else ctx.fillRect(sx - s / 2, sy - s / 2, s, s);
   }
+  drawHitSparks(ctx, proj, camera); // (HIT1)
   ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.font = 'italic 20px Bangers, Impact, sans-serif';
   for (const f of floats) {
     const [sx, sy, ok] = proj(f.x, f.y, f.z); if (!ok) continue;

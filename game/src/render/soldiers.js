@@ -751,7 +751,7 @@ function pose(u, dt) {
 
 // ---------- bones ----------
 const M = { root: new THREE.Matrix4(), hips: new THREE.Matrix4(), body: new THREE.Matrix4(), legL: new THREE.Matrix4(), legR: new THREE.Matrix4(), sArm: new THREE.Matrix4(), wArm: new THREE.Matrix4(), spear: new THREE.Matrix4(), shield: new THREE.Matrix4() };
-const flashC = new THREE.Color(), WHITE = new THREE.Color(1, 1, 1), wearC = new THREE.Color(), SOOT = new THREE.Color(0x2e2a26);
+const flashC = new THREE.Color(), WHITE = new THREE.Color(FEEL.light.red[0], FEEL.light.red[1], FEEL.light.red[2]), wearC = new THREE.Color(), SOOT = new THREE.Color(0x2e2a26);
 const tmp = new THREE.Matrix4(), slashM = new THREE.Matrix4(), out = new THREE.Matrix4(), eu = new THREE.Euler(), qq = new THREE.Quaternion(), vp = new THREE.Vector3(), vs = new THREE.Vector3(), tipV = new THREE.Vector3(), baseV = new THREE.Vector3();
 function local(x, y, z, rx, ry, rz) { eu.set(rx, ry, rz); qq.setFromEuler(eu); return tmp.compose(vp.set(x, y, z), qq, vs.set(1, 1, 1)); }
 function bones(u, a, rootOnly) {

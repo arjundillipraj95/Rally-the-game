@@ -4,7 +4,8 @@ import { G, bus, colorOf } from '../core/state.js';
 import { endMatch } from '../core/sim.js';
 import { groundY } from '../core/world.js';
 import { spark, splat, dust, floatText, pow, shockwave } from '../render/effects.js';
-import { cam, camTarget } from '../render/camera.js';
+import { cam, camTarget, camKick } from '../render/camera.js';
+import { hitSparks } from '../render/hitsparks.js'; // (HIT1)
 import { sfx, buzz, gateS, musicCue } from '../ui/audio.js'; import '../ui/wolfsfx.js'; // (C5: Sigrun's and her wolf's sounds)
 import { showMsg } from '../ui/messages.js';
 import { updateHud } from '../ui/hud.js';
@@ -13,7 +14,14 @@ import { S } from './state.js';
 
 // ---------- presentation listens to the rules ----------
 bus.on('msg', m => showMsg(m.k, m.a));
-bus.on('spark', d => spark(d.x, d.y, d.z, d.c, d.n));
+bus.on('spark', d => {
+  if (d.hit && hitSparks(d)) { // (HIT1: a champion's blow: streaks of hot sparks; a bash adds a faint puff and, for his own heavy blow, a gentle push of the camera along it)
+    const K = FEEL.sparks[d.hit]; if (K && K.dust) dust(d.x, d.z);
+    const me = G.player, kk = FEEL.sparks.kick[d.hit]; if (kk && me && d.by === me.ti) camKick(Math.sin(d.ang) * kk, Math.cos(d.ang) * kk);
+    return;
+  }
+  spark(d.x, d.y, d.z, d.c, d.n);
+});
 bus.on('splat', d => { splat(d.x, d.z, d.s, d.ti); dust(d.x, d.z); });
 bus.on('float', d => floatText(d.x, d.y, d.z, d.text, d.color));
 bus.on('sfx', d => { const f = sfx[d.name]; if (f) f(d.x, d.z); });

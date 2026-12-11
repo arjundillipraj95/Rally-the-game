@@ -298,11 +298,11 @@ export function hit(a, b, mult = 1, extra) {
     dmg *= b.human ? .12 : shove ? CC.spear.shieldDmg : .25; kb *= shove ? 1 : FEEL.block.kb; // (a spear thrust into a shield still drives him back)
     // a captain's sword on a raised shield knocks it aside: he's open for a moment, the next blow lands
     if (a.leader && b.guardUp && !shove && !b.human) { b.guardUp = false; b.gT = SHIELD.open; b.stun = Math.max(b.stun, SHIELD.openStun); b.blockT = 0; fx('fxmsg', { k: 'fxopen', u: b, a }); }
-    spark(hx, hy, hz, '#fff3b0', 7); sound('clang', hx, hz); b.blockT = Math.max(b.blockT, .2);
+    spark(hx, hy, hz, '#fff3b0', 7, a.leader ? { hit: 'clang', by: a.ti, ang: Math.atan2(b.x - a.x, b.z - a.z) } : null); sound('clang', hx, hz); b.blockT = Math.max(b.blockT, .2);
     if (a.leader || b.leader) fx('fxmsg', { k: 'fxblk', u: b, a }); // (F6: a blow on a shield with a captain in it is a moment on every phone)
     if (b.isMe) fx('buzz', FEEL.hurt.blockBuzz);
   } else {
-    spark(hx, hy, hz, b.neutral ? NEUTRAL.css : TEAMS[colorOf(b.ti)].css, 6); sound('hit', hx, hz);
+    spark(hx, hy, hz, b.neutral ? NEUTRAL.css : TEAMS[colorOf(b.ti)].css, 6, a.leader ? { hit: extra && extra.bash ? 'bash' : 'slash', by: a.ti, ang: Math.atan2(b.x - a.x, b.z - a.z) } : null); sound('hit', hx, hz);
     if (Math.random() < .4) fx('splat', { x: b.x + rnd(-.4, .4), z: b.z + rnd(-.4, .4), s: rnd(.6, 1.1), ti: b.ti });
     if (b.isMe) { fx('shake', FEEL.hurt.shake); fx('buzz', FEEL.hurt.buzz); }
   }

@@ -587,8 +587,17 @@ export const FEEL = {
   mountPush: [1.8, 2.7],
   own: { pred: { hold: 700, sev: [.8, 1] }, // (FEEL4: a joined phone shows its own blow's hit on the target at once; the host's word inside `hold` ms isn't played again)
     stop: { blocked: .03, heavy: .1, shove: .075, hit: .055 }, shake: { heavy: .22, shove: .16, hit: .1 }, buzz: { hit: 12, heavy: 28, blocked: 0 } },
+  // HIT1 (Arjun 11 Dec) a champion's blows throw streaks of hot sparks (render/hitsparks.js), not the old dots; who: the champions
+  // that have them so far. Per kind (slash, bash, clang = on a raised shield, ram, wall = Ram into a wall): n sparks, speed [m/s],
+  // up [m/s], life [s], size [px at 14 m], fan [rad each side of the blow], flash [px, one bright flash] for flashT s, dust (puffs), chips (share of Ram's wood and grit kept)
+  sparks: { who: ['titus'], grav: 13, drag: 2.2, bounce: .32, tail: .055, kick: { bash: .12, ram: .16, wall: .2 },
+    slash: { n: 14, speed: [4, 9.5], up: [1.2, 4.2], life: [.22, .46], size: [2, 3.6], fan: 2.1, flash: 11, flashT: .07 },
+    bash: { n: 26, speed: [4.5, 11], up: [1.4, 5], life: [.25, .55], size: [2.2, 4], fan: 2.2, flash: 16, flashT: .08, dust: 1 },
+    clang: { n: 16, speed: [4, 10], up: [1.2, 4.2], life: [.22, .44], size: [2, 3.6], fan: 2.2, flash: 12, flashT: .07 },
+    ram: { n: 40, speed: [5.5, 13.5], up: [1.6, 6], life: [.28, .65], size: [2.4, 4.4], fan: 2.1, flash: 20, flashT: .1, dust: 1, chips: .4 },
+    wall: { n: 54, speed: [6, 15], up: [1.8, 7], life: [.3, .7], size: [2.6, 4.8], fan: 2.4, flash: 26, flashT: .12, dust: 2, chips: .4 } },
   // any blow that lands on anybody: the struck man holds his pose this long, by how hard it was (light, heavy)
-  light: { stop: [.025, .06], near: 22, flash: [.03, .3] }, // flash: FEEL1 (Arjun 26 Nov, was .55/.75: read as a white body) the white of a hit, [3D bodies' glow, far figures' tint]
+  light: { stop: [.025, .06], near: 22, flash: [.3, .24], red: [1, .13, .1] }, // flash: FEEL1 (Arjun 26 Nov, was .55/.75: read as a white body) the red of a hit (HIT1, Arjun 11 Dec: a quick mild red instead of white; red = its colour), [3D bodies' glow, far figures' tint]
   // blows you take
   hurt: { shake: .35, buzz: 35, blockBuzz: 15, arrowShake: .25, arrowBuzz: 20 },
   // the death sequence. body: how long a fallen man lies before he is taken away (he sinks into the ground over the last

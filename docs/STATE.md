@@ -5,6 +5,11 @@ Every builder updates this file as the last step of its ticket. Keep it under ~1
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
 Last updated: 2026-12-10 (Otho complete on launch26 with Arjun's models; Effekseer proposal FXEFK waits for his go).
 
+## On branch `hit1-sparks`, not merged (11 Dec: Arjun's "go" on the hit effects, ticket `docs/tickets/HIT1.md`)
+- Titus's blows throw hot spark streaks (`render/hitsparks.js`, `FEEL.sparks`), the hit flash is a mild red (`FEEL.light.red`),
+  Ram gets the sparks and fewer chips; a bash/Ram adds one faint puff and a small camera push for his own blow. Joined phones
+  see the new sparks on their own hits only. Check: `store/shot_HIT1.mjs`. Effekseer test lives apart on `fx-effekseer-spike`.
+
 ## On launch26, not shipped (9 Dec: Otho, Arjun's "build OTHO1-5 and 7, then the machine art")
 - Otho, The Architect (Roman Striker, `champions/otho.js`, design `docs/spec/design/17-otho.md`). Rules: bolts 20/20/30,
   Wind-up Cart (no self-heal; he repairs it standing still), Focused mode in duels (`core/sim/otho.js`); Net (`othoNet.js`);

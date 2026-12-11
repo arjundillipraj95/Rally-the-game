@@ -11,6 +11,8 @@ import { body } from '../core/body.js';
 import { spark, puff, trail, dust, shockwave, pow } from './effects.js';
 import { pathTex, decal, place, drop, starburst, drawBursts, FC, setFc } from './fxkit.js';
 import { reel } from './soldiers.js';
+import { hitSparks } from './hitsparks.js'; // (HIT1)
+import { FEEL } from '../config.js';
 import { horseHit } from './heroes.js';
 
 const skids = []; // { u, dx, dz, t0 }: a champion sliding back from the hit, kicking up dust
@@ -35,14 +37,16 @@ bus.on('fxmsg', e => { if (e && e.u) setFc(e.u); // (BAL1)
   } else if (e.k === 'fxramend') { const L = live.get(e.u.id); if (L) L.end = G.T; if (e.fromNet && e.u.act && e.u.act.name === 'ram') e.u.act = null; }
   else if (e.k === 'fxramhit' || e.k === 'fxramwall') {
     const u = e.u, wall = e.k === 'fxramwall', y = (u.y || 0) + 1.1 * body.champ;
-    spark(u.x, y, u.z, FC, wall ? 26 : 16); shockwave(u.x, u.z, wall ? 5 : 3, FC);
+    const A0 = e.a || u, hs = hitSparks({ x: u.x, y, z: u.z, hit: wall ? 'wall' : 'ram', by: A0.ti, ang: Math.atan2(u.x - A0.x, u.z - A0.z) }), HK = hs ? FEEL.sparks[wall ? 'wall' : 'ram'] : null; // (HIT1: Titus's Ram throws streaks of hot sparks, a little dust and fewer chips)
+    if (!hs) spark(u.x, y, u.z, FC, wall ? 26 : 16); else if (HK.dust) for (let i = 0; i < HK.dust; i++) dust(u.x, u.z);
+    shockwave(u.x, u.z, wall ? 5 : 3, FC);
     { // (RAM2: the shield meets him: a gold starburst where they touch, wood and grit flying on through)
       const A = e.a || u, l = Math.hypot(u.x - A.x, u.z - A.z) || 1, dx = (u.x - A.x) / l, dz = (u.z - A.z) / l;
       starburst(u.x - dx * .45, y + .15, u.z - dz * .45, wall ? 4 : 3);
-      for (let i = 0; i < (wall ? 18 : 12); i++) { const s = 3 + Math.random() * 5, side = (Math.random() - .5) * 4;
+      for (let i = 0, nc = Math.round((wall ? 18 : 12) * (HK ? HK.chips : 1)); i < nc; i++) { const s = 3 + Math.random() * 5, side = (Math.random() - .5) * 4;
         puff({ x: u.x - dx * .4, y: y + (Math.random() - .3) * .6, z: u.z - dz * .4, vx: dx * s + dz * side, vy: 1.5 + Math.random() * 3.5, vz: dz * s - dx * side, life: .55 + Math.random() * .35, c: Math.random() < .6 ? '#6b4a2b' : '#b59a72', s: 4 + Math.random() * 4 }); }
     }
-    if (wall) { shockwave(u.x, u.z, 3, 0xfff1c2); for (let i = 0; i < 8; i++) dust(u.x + (Math.random() - .5) * 1.6, u.z + (Math.random() - .5) * 1.6); }
+    if (wall) { shockwave(u.x, u.z, 3, 0xfff1c2); for (let i = 0; i < (HK ? 2 : 8); i++) dust(u.x + (Math.random() - .5) * 1.6, u.z + (Math.random() - .5) * 1.6); }
     pow(u.x, y + 1.2, u.z, wall ? 'WALL SLAM!' : 'BASH!', FC, wall ? 3 : 2);
     const me = G.player, near = me && Math.hypot(me.x - u.x, me.z - u.z) < 12;
     if (near) bus.emit('shake', wall ? .5 : .28);

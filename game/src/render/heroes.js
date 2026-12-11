@@ -287,7 +287,7 @@ export function drawHero(u, a, dt) {
     applyPose(R, reeled(h.cur, a));
   }
   // the blow landing: a white flash through him (his own body's material only: the gear is shared)
-  const fl = Math.max(0, Math.min(1, a.flash || 0)); if (R.mesh.material.emissive && fl !== h.fl) { h.fl = fl; R.mesh.material.emissive.setScalar(fl * FEEL.light.flash[0]); } // (FEEL1: toned down, Arjun 26 Nov)
+  const fl = Math.max(0, Math.min(1, a.flash || 0)); if (R.mesh.material.emissive && fl !== h.fl) { h.fl = fl; { const K = fl * FEEL.light.flash[0], C = FEEL.light.red; R.mesh.material.emissive.setRGB(K * C[0], K * C[1], K * C[2]); } } // (HIT1: a quick mild red, Arjun 11 Dec; was white)
   top.position.set(u.x, (u.y || 0) + (a.lift || 0) - (a.sink || 0) + (h.U ? 0 : .998 * h.sc), u.z);
   top.rotation.set(0, (R.clip ? strikeYaw(u, h, G.T) : u.face) + (a.yaw || 0) + turn, 0); // (F26: a spear strike turns him so the clip's strike lands along his facing)
   if (h.U && u.eagle) { const y = u.y || 0, vy = (y - (h.py ?? y)) / Math.max(dt, 1e-3); h.py = y; top.rotation.order = 'YXZ'; top.rotation.x = Math.max(-.45, Math.min(.45, -vy * .05)); } else h.py = null; // (HROLF2: Gristle bounds: nose up on the rise, down onto the landing)

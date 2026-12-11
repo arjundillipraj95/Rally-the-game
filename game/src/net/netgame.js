@@ -552,7 +552,7 @@ export function clientTick(dt) {
       if (t && !t.dead && isEnemyTi(t.ti, me.ti) && (blow ? inSpear(me, t, blow) : Math.hypot(t.x - me.x, t.z - me.z) <= me.r + t.r + reach + .9)) { // (F25: the spear, where its tip reaches)
         const hx = (me.x + t.x) / 2, hz = (me.z + t.z) / 2;
         const shield = t.blockT > 0 && Math.abs(angDiff(t.face, Math.atan2(me.x - t.x, me.z - t.z))) < 1.1; // (a raised shield only stops what comes from the front)
-        bus.emit('spark', { x: hx, y: (me.y + t.y) / 2 + 1.2, z: hz, c: shield ? '#fff3b0' : t.neutral ? NEUTRAL.css : TEAMS[colorOf(t.ti)].css, n: 5 });
+        bus.emit('spark', { x: hx, y: (me.y + t.y) / 2 + 1.2, z: hz, c: shield ? '#fff3b0' : t.neutral ? NEUTRAL.css : TEAMS[colorOf(t.ti)].css, n: 5, hit: shield ? 'clang' : me.swingKind === 6 ? 'bash' : 'slash', by: me.ti, ang: Math.atan2(t.x - me.x, t.z - me.z) }); // (HIT1: his own blow's sparks)
         if (shield) sfx.clang(hx, hz); else sfx.hit(hx, hz);
         // (a raised shield shows on every phone, so a clang here is the clang the host rolls too)
         { const O = FEEL.own, kind = shield ? 'blocked' : spear ? 'shove' : 'hit'; bus.emit('hitstop', O.stop[kind]); if (!shield) cam.shake = Math.max(cam.shake, O.shake[kind]); if (O.buzz[kind]) buzz(O.buzz[kind]); }
