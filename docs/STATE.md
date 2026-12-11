@@ -5,13 +5,13 @@ Every builder updates this file as the last step of its ticket. Keep it under ~1
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
 Last updated: 2026-12-10 (Otho complete on launch26 with Arjun's models; Effekseer proposal FXEFK waits for his go).
 
-## On branch `hit1-sparks`, not merged (11 Dec: HIT1 sparks dropped as "too weird"; HIT2 after Arjun's MazeBreaker clip)
+## Shipped live 11 Dec (with Otho): HIT2 (11 Dec: HIT1 sparks dropped as "too weird"; HIT2 after Arjun's MazeBreaker clip)
 - Titus's blows land as bold shapes (`render/hitfx.js`, `FEEL.hitfx`): sword = star glint + orange crescent, bash = glint +
   ground ring, blocked = blue ring (no words: Arjun 11 Dec), Ram = flame burst + glint + big ring. Hit flash is a strong red (`FEEL.light`),
   on everyone. Own heavy blow nudges the camera. Joined phones see them on their own hits only. Check: `store/shot_HIT2.mjs`.
-- Waiting on Arjun: phone feel, other champions, and the hit audio plan (thump under hits, ting on blocks, Ram whoosh+boom).
+- Waiting on Arjun: other champions, and the hit audio plan (thump under hits, ting on blocks, Ram whoosh+boom).
 
-## On launch26, not shipped (9 Dec: Otho, Arjun's "build OTHO1-5 and 7, then the machine art")
+## Shipped live 11 Dec (9 Dec: Otho, Arjun's "build OTHO1-5 and 7, then the machine art")
 - Otho, The Architect (Roman Striker, `champions/otho.js`, design `docs/spec/design/17-otho.md`). Rules: bolts 20/20/30,
   Wind-up Cart (no self-heal; he repairs it standing still), Focused mode in duels (`core/sim/otho.js`); Net (`othoNet.js`);
   Scorpion and Giant Ballista as owned machines in G.wtowers (`machines.js`); Autootho = footmen with u.auto, fabri =

@@ -1,6 +1,6 @@
 # HIT2: Titus's hits land as bold shapes (after the MazeBreaker clip)
 
-Status: built on `hit1-sparks` (not shipped). Replaces HIT1's sparks (Arjun: "too much and too weird").
+Status: shipped live 11 Dec. Replaces HIT1's sparks (Arjun: "too much and too weird").
 
 Agreed with Arjun 11 Dec:
 - Sword hit: white star glint + glowing orange crescent; red flash on the enemy.
