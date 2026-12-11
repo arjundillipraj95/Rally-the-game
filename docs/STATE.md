@@ -3,7 +3,13 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-10 (Otho complete on launch26 with Arjun's models; Effekseer proposal FXEFK waits for his go).
+Last updated: 2026-12-11 (EAGLE2 and the Hit look template on launch26).
+
+## On launch26, not shipped (11 Dec, Arjun's yes)
+- EAGLE2 (card): Eagle's fall staggers enemy champions 0.5 s and shoves them ~1.5 m (was .22 s); soldiers still down 1 s. r_EAGLE2.
+- Template (design 16): "Hit look" section, seven views per move (warning, attacker, receiver, onlookers, miss, after,
+  crowded fight); own `FEEL.hitfx` block per champion; soldiers keep the plain hit. Claude Doc not yet updated to match.
+- Agreed, waiting for go: hit looks for Devi, Sigrun, Hrolf, Otho (weapon accent colours); joined phones see everyone's.
 
 ## Shipped live 11 Dec (with Otho): HIT2 (11 Dec: HIT1 sparks dropped as "too weird"; HIT2 after Arjun's MazeBreaker clip)
 - Titus's blows land as bold shapes (`render/hitfx.js`, `FEEL.hitfx`): sword = star glint + orange crescent, bash = glint +
@@ -102,7 +108,6 @@ All six done 4 Dec. CAM3 (nexus fade) parked until it's an issue. Later: real tw
 - FEEL6 Sigrun shipped (card). Next fight-feel step: each champion's soldiers (Devi's archers first).
 
 ## Open decisions
-- Eagle's fall: knock champions down? (today a .22 s stun)
 - Does the bash break a block inside duels?
 - Hold-to-aim for mounted specials (discussed, not built).
 - Battles on servers (P0.10 report first; Durable Objects free tier, paid $5/month).

@@ -89,6 +89,7 @@ export default {
   // less for `guardT` s. In the air he takes `airTaken` of a blow. Recharge `cd` s.
   ult: { name: "Eagle's fall", short: 'Eagle', cd: 60, range: 10, lockR: 1.8, /* FEEL2c: aimed within `lockR` m of a champion, it locks on him */ crouch: .2, air: .8, after: .2, h: 3, r: 4,
     champ: 100, lvlUp: .05, soldier: 40, down: 1, guard: .2, guardT: 4, airTaken: .5,
+    champStun: .5, kb: .5, /* EAGLE2 (Arjun 11 Dec): an enemy champion staggers `champStun` s and is shoved ~1.5 m from the landing (was .22 s and kb 1.3, ~1.9 m); not a knockdown */
     ai: (u, foe, fd, B) => { const a = B.autoAim(u, 9.5); return a.u && a.u.leader && Math.hypot(a.x - u.x, a.z - u.z) > 2.5 ? a : false; }, // (a computer Titus: onto a champion 2.5-9.5 m away)
     run(u, at, B) { B.leap(u, at, this); } },
 };
