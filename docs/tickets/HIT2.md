@@ -6,7 +6,7 @@ Agreed with Arjun 11 Dec:
 - Sword hit: white star glint + glowing orange crescent; red flash on the enemy.
 - Shield bash: glint + ground ring + a little dust.
 - Ram of Cassius: flame burst + glint + big ground ring + strong red flash (old starburst, shockwave and most chips off).
-- Blocked: blue ring + "BLOCKED!" (own blow).
+- Blocked: blue ring. No "BLOCKED!" or "BASH!" words over his hits (Arjun 11 Dec).
 - Strong red body flash replaces the white one, for everybody.
 - Textures drawn in code (`render/hitfx.js`), numbers in `FEEL.hitfx` (config.js). Titus only (`who`).
 

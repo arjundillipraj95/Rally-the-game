@@ -594,7 +594,7 @@ export const FEEL = {
       crescent: { tex: 'crescent', size: [3, 4], life: .18, hold: .2, grow: 2.5, color: '#ffe6c0' } },
     bash: { glint: { tex: 'glint', size: [2.2, 3.2], life: .15, hold: .3, grow: 3 }, dust: 1,
       ring: { size: [1, 4.2], life: .35, hold: .15, grow: 1.6, color: '#ffd9a0', op: .8 } },
-    clang: { glint: { tex: 'glint', size: [1.5, 2.2], life: .12, hold: .3, grow: 3, color: '#dcecff' }, word: 'BLOCKED!',
+    clang: { glint: { tex: 'glint', size: [1.5, 2.2], life: .12, hold: .3, grow: 3, color: '#dcecff' },
       block: { tex: 'ring', size: [1.6, 2.6], life: .3, hold: .3, grow: 2.5, color: '#5aa0ff' } },
     ram: { glint: { tex: 'glint', size: [2.6, 3.8], life: .16, hold: .3, grow: 3 }, dust: 0, chips: 0,
       burst: { tex: 'burst', size: [2.6, 4.8], life: .36, hold: .3, grow: 2.2, color: '#ffe2b8' },

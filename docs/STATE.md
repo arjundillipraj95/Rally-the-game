@@ -7,7 +7,7 @@ Last updated: 2026-12-10 (Otho complete on launch26 with Arjun's models; Effekse
 
 ## On branch `hit1-sparks`, not merged (11 Dec: HIT1 sparks dropped as "too weird"; HIT2 after Arjun's MazeBreaker clip)
 - Titus's blows land as bold shapes (`render/hitfx.js`, `FEEL.hitfx`): sword = star glint + orange crescent, bash = glint +
-  ground ring, blocked = blue ring + "BLOCKED!", Ram = flame burst + glint + big ring. Hit flash is a strong red (`FEEL.light`),
+  ground ring, blocked = blue ring (no words: Arjun 11 Dec), Ram = flame burst + glint + big ring. Hit flash is a strong red (`FEEL.light`),
   on everyone. Own heavy blow nudges the camera. Joined phones see them on their own hits only. Check: `store/shot_HIT2.mjs`.
 - Waiting on Arjun: phone feel, other champions, and the hit audio plan (thump under hits, ting on blocks, Ram whoosh+boom).
 

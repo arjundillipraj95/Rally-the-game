@@ -17,7 +17,6 @@ bus.on('msg', m => showMsg(m.k, m.a));
 bus.on('spark', d => {
   if (d.hit && hitFx(d)) { // (HIT2: a champion's blow: a glint, a crescent, a ground ring or a blocked ring; config FEEL.hitfx)
     const K = FEEL.hitfx[d.hit]; for (let i = 0; i < (K.dust || 0); i++) dust(d.x, d.z);
-    if (K.word && d.by === (G.player && G.player.ti)) pow(d.x, d.y + 1.3, d.z, K.word, '#8cc4ff', 1);
     const me = G.player, kk = FEEL.hitfx.kick[d.hit]; if (kk && me && d.by === me.ti) camKick(Math.sin(d.ang) * kk, Math.cos(d.ang) * kk);
     return;
   }

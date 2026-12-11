@@ -47,7 +47,7 @@ bus.on('fxmsg', e => { if (e && e.u) setFc(e.u); // (BAL1)
         puff({ x: u.x - dx * .4, y: y + (Math.random() - .3) * .6, z: u.z - dz * .4, vx: dx * s + dz * side, vy: 1.5 + Math.random() * 3.5, vz: dz * s - dx * side, life: .55 + Math.random() * .35, c: Math.random() < .6 ? '#6b4a2b' : '#b59a72', s: 4 + Math.random() * 4 }); }
     }
     if (wall) { if (!hs) shockwave(u.x, u.z, 3, 0xfff1c2); for (let i = 0; i < (HK ? 2 : 8); i++) dust(u.x + (Math.random() - .5) * 1.6, u.z + (Math.random() - .5) * 1.6); }
-    pow(u.x, y + 1.2, u.z, wall ? 'WALL SLAM!' : 'BASH!', FC, wall ? 3 : 2);
+    if (!hs) pow(u.x, y + 1.2, u.z, wall ? 'WALL SLAM!' : 'BASH!', FC, wall ? 3 : 2); // (HIT2: no word over Titus's Ram, Arjun 11 Dec)
     const me = G.player, near = me && Math.hypot(me.x - u.x, me.z - u.z) < 12;
     if (near) bus.emit('shake', wall ? .5 : .28);
     if (e.a && e.a === G.player || u === G.player) bus.emit('hitstop', wall ? .12 : .07); // (your own ram, or rammed yourself: the world holds a beat)
