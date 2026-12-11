@@ -1,7 +1,7 @@
 # HIT1 Titus's hit effects: sparks, a mild red hit tint, Ram impact
 
 Model: O · Written by the builder 11 Dec from Arjun's agreed answers (no design-doc section yet)
-Status: built (not shipped), branch `hit1-sparks`, waiting for Arjun's look
+Status: replaced by HIT2 (sparks dropped), branch `hit1-sparks`, waiting for Arjun's look
 
 ## What to build
 Arjun (10-11 Dec), after the Effekseer test (`fx-effekseer-spike`, comic burst judged too cartoony): a champion's blows throw

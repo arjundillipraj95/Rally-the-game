@@ -9,7 +9,7 @@ import { scene } from './scene.js';
 import { quality } from './quality.js';
 import { drawBolts } from './bolts.js';
 import { drawArrows } from './arrowfx.js'; // (ARCH2)
-import { hitSparksTick, clearHitSparks } from './hitsparks.js'; // (HIT1)
+import { hitFxTick, clearHitFx } from './hitfx.js'; // (HIT2)
 
 // (F6) particles are pooled: a spent one goes back on the spare pile and is handed out again, so a fight
 // makes no garbage per hit. `parts` holds the live ones (drawn on the 2D layer, render/overlay.js).
@@ -196,7 +196,7 @@ export function splat(x, z, s, ti) {
 
 
 export function effectsTick(dt) {
-  wavesTick(dt); ribbonsTick(dt); hitSparksTick(dt);
+  wavesTick(dt); ribbonsTick(dt); hitFxTick(dt);
   { let n = 0; // (the live ones are kept in order at the front; the spent go back on the spare pile)
     for (let i = 0; i < parts.length; i++) {
       const p = parts[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vy -= (p.s > 5 ? -.5 : 9) * dt; p.life -= dt;
@@ -228,7 +228,7 @@ export function drawEffects() {
   drawBolts();
 }
 
-export function clearEffects() { clearHitSparks(); while (parts.length) spare.push(parts.pop()); floats = []; decals = []; pows = []; for (const sl of slashes) sl.on = false; slashLive = 0; for (const r of ribbons) { r.pts.length = 0; r.key = null; r.mesh.visible = false; } for (const w of waves) scene.remove(w.m); waves = []; }
+export function clearEffects() { clearHitFx(); while (parts.length) spare.push(parts.pop()); floats = []; decals = []; pows = []; for (const sl of slashes) sl.on = false; slashLive = 0; for (const r of ribbons) { r.pts.length = 0; r.key = null; r.mesh.visible = false; } for (const w of waves) scene.remove(w.m); waves = []; }
 // a ring rolling out across the ground (the rally horn)
 let waves = [];
 export function shockwave(x, z, r, color) {

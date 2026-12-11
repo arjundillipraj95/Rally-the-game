@@ -587,17 +587,23 @@ export const FEEL = {
   mountPush: [1.8, 2.7],
   own: { pred: { hold: 700, sev: [.8, 1] }, // (FEEL4: a joined phone shows its own blow's hit on the target at once; the host's word inside `hold` ms isn't played again)
     stop: { blocked: .03, heavy: .1, shove: .075, hit: .055 }, shake: { heavy: .22, shove: .16, hit: .1 }, buzz: { hit: 12, heavy: 28, blocked: 0 } },
-  // HIT1 (Arjun 11 Dec) a champion's blows throw streaks of hot sparks (render/hitsparks.js), not the old dots; who: the champions
-  // that have them so far. Per kind (slash, bash, clang = on a raised shield, ram, wall = Ram into a wall): n sparks, speed [m/s],
-  // up [m/s], life [s], size [px at 14 m], fan [rad each side of the blow], flash [px, one bright flash] for flashT s, dust (puffs), chips (share of Ram's wood and grit kept)
-  sparks: { who: ['titus'], grav: 13, drag: 2.2, bounce: .32, tail: .055, kick: { bash: .12, ram: .16, wall: .2 },
-    slash: { n: 14, speed: [4, 9.5], up: [1.2, 4.2], life: [.22, .46], size: [2, 3.6], fan: 2.1, flash: 11, flashT: .07 },
-    bash: { n: 26, speed: [4.5, 11], up: [1.4, 5], life: [.25, .55], size: [2.2, 4], fan: 2.2, flash: 16, flashT: .08, dust: 1 },
-    clang: { n: 16, speed: [4, 10], up: [1.2, 4.2], life: [.22, .44], size: [2, 3.6], fan: 2.2, flash: 12, flashT: .07 },
-    ram: { n: 40, speed: [5.5, 13.5], up: [1.6, 6], life: [.28, .65], size: [2.4, 4.4], fan: 2.1, flash: 20, flashT: .1, dust: 1, chips: .4 },
-    wall: { n: 54, speed: [6, 15], up: [1.8, 7], life: [.3, .7], size: [2.6, 4.8], fan: 2.4, flash: 26, flashT: .12, dust: 2, chips: .4 } },
+  // HIT2 (Arjun 11 Dec, the MazeBreaker clip): how a champion's blow lands (render/hitfx.js; who: the champions that have it so far). Each shape: tex, size [from, to] m, life s,
+  // hold (share of its life at full strength), grow (how fast it reaches full size), color, op. kick: his own heavy blow nudges the camera.
+  hitfx: { who: ['titus'], kick: { bash: .12, ram: .16, wall: .2 },
+    slash: { glint: { tex: 'glint', size: [1.6, 2.4], life: .13, hold: .3, grow: 3 },
+      crescent: { tex: 'crescent', size: [3, 4], life: .18, hold: .2, grow: 2.5, color: '#ffe6c0' } },
+    bash: { glint: { tex: 'glint', size: [2.2, 3.2], life: .15, hold: .3, grow: 3 }, dust: 1,
+      ring: { size: [1, 4.2], life: .35, hold: .15, grow: 1.6, color: '#ffd9a0', op: .8 } },
+    clang: { glint: { tex: 'glint', size: [1.5, 2.2], life: .12, hold: .3, grow: 3, color: '#dcecff' }, word: 'BLOCKED!',
+      block: { tex: 'ring', size: [1.6, 2.6], life: .3, hold: .3, grow: 2.5, color: '#5aa0ff' } },
+    ram: { glint: { tex: 'glint', size: [2.6, 3.8], life: .16, hold: .3, grow: 3 }, dust: 0, chips: 0,
+      burst: { tex: 'burst', size: [2.6, 4.8], life: .36, hold: .3, grow: 2.2, color: '#ffe2b8' },
+      ring: { size: [1, 5.5], life: .45, hold: .1, grow: 1.4, color: '#ffc98a', op: .85 } },
+    wall: { glint: { tex: 'glint', size: [3, 4.2], life: .18, hold: .3, grow: 3 }, dust: 1, chips: .15,
+      burst: { tex: 'burst', size: [3, 5.6], life: .42, hold: .3, grow: 2, color: '#ffe2b8' },
+      ring: { size: [1.2, 6.5], life: .5, hold: .1, grow: 1.3, color: '#ffc98a', op: .9 } } },
   // any blow that lands on anybody: the struck man holds his pose this long, by how hard it was (light, heavy)
-  light: { stop: [.025, .06], near: 22, flash: [.3, .24], red: [1, .13, .1] }, // flash: FEEL1 (Arjun 26 Nov, was .55/.75: read as a white body) the red of a hit (HIT1, Arjun 11 Dec: a quick mild red instead of white; red = its colour), [3D bodies' glow, far figures' tint]
+  light: { stop: [.025, .06], near: 22, flash: [.95, .7], red: [1, .07, .05] }, // flash: FEEL1 (Arjun 26 Nov, was .55/.75: read as a white body) the red of a hit (HIT1, Arjun 11 Dec: a quick mild red instead of white; red = its colour), [3D bodies' glow, far figures' tint]
   // blows you take
   hurt: { shake: .35, buzz: 35, blockBuzz: 15, arrowShake: .25, arrowBuzz: 20 },
   // the death sequence. body: how long a fallen man lies before he is taken away (he sinks into the ground over the last
