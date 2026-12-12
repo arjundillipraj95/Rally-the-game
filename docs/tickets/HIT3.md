@@ -1,6 +1,6 @@
 # HIT3: every champion's hits, on every phone, with sound
 
-Status: on launch26 12 Dec, not shipped. Agreed with Arjun 11 Dec ("okay with your recommendations"), go 12 Dec.
+Status: shipped live 12 Dec. Agreed with Arjun 11 Dec ("okay with your recommendations"), go 12 Dec.
 
 - Looks per champion in `game/src/config/hitfx.js` (moved out of config.js; `FEEL.hitfx` points at it). Shared base:
   glint, red flash, blue ring when blocked. Accent colours from the weapon, never the faction.

@@ -1,6 +1,6 @@
 # INPUT1: a special is never thrown away
 
-Status: on launch26 12 Dec, not shipped. Agreed with Arjun 12 Dec ("Goo").
+Status: shipped live 12 Dec. Agreed with Arjun 12 Dec ("Goo").
 
 - Cause: every champion arrow stunned the man hit .12 s (missiles.js push), every light melee blow .22 s (melee.js hit),
   and `blocked()` refuses a special while `stun > 0`: the press was dropped with no word, so no aim line, no Ram.
