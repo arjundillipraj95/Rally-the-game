@@ -28,6 +28,7 @@ import { floatText } from '../render/effects.js';
 import { cam, CAM_PITCH } from '../render/camera.js';
 import { pingTick, pingPong, pingMedian } from './ping.js';
 import { sameBuild } from './version.js'; // (P0.7b)
+import { guessHit } from './hitguess.js'; // (HIT3)
 import { shouldStepDown, myHubRtt } from './stepdown.js'; // (NET2)
 import { setLag } from '../core/sim/rewind.js'; // (NET3)
 import { freshGates } from '../core/sim/forts.js';
@@ -365,7 +366,7 @@ function clientApply(hp) {
     if (u.hp < oldHp - .5 && id !== myId) {
       const shown = performance.now() - (u.predHitAt || 0) < 600; // this client already showed the impact
       u.predHitAt = 0;
-      if (!shown) bus.emit('spark', { x: u.x, y: u.y + 1.2, z: u.z, c: (fl & 4) ? '#fff3b0' : u.neutral ? NEUTRAL.css : TEAMS[colorOf(u.ti)].css, n: 5 });
+      if (!shown) bus.emit('spark', { x: u.x, y: u.y + 1.2, z: u.z, c: (fl & 4) ? '#fff3b0' : u.neutral ? NEUTRAL.css : TEAMS[colorOf(u.ti)].css, n: 5, ...(guessHit(u, fl & 4) || {}) }); // (HIT3: with the look of the champion who struck him)
       if (fl & 4) { if (!shown) sfx.clang(u.x, u.z); }
       else { if (!shown) sfx.hit(u.x, u.z);
         const me = G.player; // a client's own blows landing: the same hit-stop the host gets

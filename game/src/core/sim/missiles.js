@@ -93,7 +93,7 @@ export function arrowHit(a, b) {
   if (b.leader && b.armour > 0) dmg = soak(b, dmg, false);
   champHit(a.shooter, b); // (CASTLE3: turret aggro)
   dmg *= takenX(b); // (C3d)
-  b.hp -= dmg; spark(b.x, b.y + 1.3, b.z, b.neutral ? NEUTRAL.css : TEAMS[colorOf(b.ti)].css, 4); sound('hit', b.x, b.z);
+  b.hp -= dmg; spark(b.x, b.y + 1.3, b.z, b.neutral ? NEUTRAL.css : TEAMS[colorOf(b.ti)].css, 4, a.champ ? { hit: a.obolt ? (a.mach ? 'mbolt' : 'bolt') : 'arrow', by: a.ti, ang: Math.atan2(b.x - (a.x0 ?? b.x), b.z - (a.z0 ?? b.z)) } : null); sound('hit', b.x, b.z); // (HIT3: a champion's arrow or bolt, or his machine's, lands with his look)
   push(b, 0, 0, .12);
   if (a.champ && a.third && shooter && shooter.leader && !b.dead) { const S = (rangedOf(shooter) || {}).slow; if (S) { b.slowUntil = G.T + S[1]; b.slowK = 1 - S[0]; } } // (Arjun 10 Dec: Otho's heavy bolt slows)
   if (a.champ && (a.third || a.boost) && !b.mounted) { const d = Math.hypot(b.x - a.x0, b.z - a.z0) || 1, k = a.boost ? 3.5 : 2.5; push(b, (b.x - a.x0) / d * k, (b.z - a.z0) / d * k, .15); sound('thud', b.x, b.z); } // (FEEL5: her double shot and her boosted arrow thwack him back a step)

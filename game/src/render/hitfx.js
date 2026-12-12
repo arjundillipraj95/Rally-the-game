@@ -1,4 +1,4 @@
-// HIT2 (Arjun 11 Dec, after the MazeBreaker clip): a champion's blow lands as a few bold shapes, not dots:
+// HIT2 (Arjun 11 Dec, after the MazeBreaker clip) + HIT3 (12 Dec, every champion): a champion's blow lands as a few bold shapes, not dots:
 // a white star glint where it lands, a glowing crescent across a sword hit, a ring on the ground under a bash,
 // flames bursting out on the Ram, a blue ring when it's blocked. Camera-facing sprites and flat rings, additive,
 // from a small pool (nothing is made per hit). They tick with the game's dt, so they hold through the hit stop.
@@ -7,6 +7,7 @@ import { scene, camera } from './scene.js';
 import { groundY } from '../core/world.js';
 import { FEEL } from '../config.js';
 import { champOf } from '../champions/index.js';
+import { G } from '../core/state.js'; // (HIT3: the striker's champion, mounted, raging)
 import { quality } from './quality.js';
 
 function tex(w, h, paint) {
@@ -56,7 +57,18 @@ const ringTex = tex(256, 256, g => {
   gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.75, 'rgba(255,255,255,.18)'); gr.addColorStop(.92, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
 });
-const TEX = { glint: glintTex, crescent: crescentTex, burst: burstTex, ring: ringTex };
+// HIT3: a thin streak along +x, hot at the head, fading behind (an arrow's flight; a claw's scratch)
+const streakLine = (g, y, w, L, x0 = 24) => { const gr = g.createLinearGradient(x0, 0, x0 + L, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.75, 'rgba(255,240,200,.85)'); gr.addColorStop(1, 'rgba(255,255,255,1)');
+  g.fillStyle = gr; g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + L, y - w); g.quadraticCurveTo(x0 + L + w * 2, y, x0 + L, y + w); g.closePath(); g.fill(); };
+const streakTex = tex(256, 64, g => { g.filter = 'blur(1.2px)'; streakLine(g, 32, 9, 200); });
+// three parallel scratches, slightly fanned (the wolf's claws)
+const clawsTex = tex(256, 256, g => { g.filter = 'blur(1.2px)'; for (const [y, L, t] of [[86, 180, -.05], [128, 208, 0], [170, 180, .05]]) { g.save(); g.translate(128, 128); g.rotate(t); g.translate(-128, -128); streakLine(g, y, 10, L, 128 - L / 2); g.restore(); } });
+// a few wood splinters flying out along +x from a hot point (a bolt striking)
+const splintersTex = tex(256, 256, g => { let s = 7; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280; g.filter = 'blur(.8px)';
+  const glow = g.createRadialGradient(96, 128, 0, 96, 128, 46); glow.addColorStop(0, 'rgba(255,255,255,.9)'); glow.addColorStop(1, 'rgba(255,230,190,0)'); g.fillStyle = glow; g.beginPath(); g.arc(96, 128, 46, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(255,240,215,.95)'; for (let i = 0; i < 7; i++) { const a = (r() - .5) * 1.7, L = 50 + r() * 90, d0 = 14 + r() * 20, w = 3 + r() * 3;
+    g.save(); g.translate(96, 128); g.rotate(a); g.beginPath(); g.moveTo(d0, -w); g.lineTo(d0 + L, 0); g.lineTo(d0, w); g.closePath(); g.fill(); g.restore(); } });
+const TEX = { glint: glintTex, crescent: crescentTex, burst: burstTex, ring: ringTex, streak: streakTex, claws: clawsTex, splinters: splintersTex };
 
 // the pool: sprites (face the camera) and flat ground rings
 const N = 28, NG = 8, live = [];
@@ -95,14 +107,32 @@ function screenAng(x, y, z, ang) {
   return Math.atan2((p1.y - p0.y) * camera.aspect, p1.x - p0.x);
 }
 let swing = 1;
-// d: { x, y, z, hit: 'slash' | 'bash' | 'clang' | 'ram' | 'wall', by: striker's team index, ang } -> true if drawn here
+const RED = '#ff4a30';
+// which look a blow has: his champion's block, else the shared base (blocked); Sigrun's blows from the wolf are claws
+// (the third a bite). -> { K, kind } or null (not a champion, or no block for him yet: the old dots)
+export function hitLook(d) {
+  const H = FEEL.hitfx, c = champOf(d.by); if (!H || !c) return null;
+  const L = G.teams[d.by] && G.teams[d.by].leader; let kind = d.hit;
+  if (c.mount && c.mount.kind === 'wolf' && L && L.mounted && (kind === 'slash' || kind === 'bash')) kind = kind === 'bash' ? 'bite' : 'claw';
+  const K = (H[c.id] && H[c.id][kind]) || H.base[kind]; return K ? { K, kind, L } : null;
+}
+// d: { x, y, z, hit: 'slash' | 'bash' | 'clang' | 'ram' | 'wall' | 'arrow' | 'pierce' | 'volley' | 'bolt' | 'mbolt',
+// by: striker's team index, ang } -> the look drawn ({ K, kind }), or null when it isn't drawn here
 export function hitFx(d) {
-  const H = FEEL.hitfx, c = champOf(d.by); if (!H || !c || !H.who.includes(c.id) || !H[d.hit]) return false;
-  const K = H[d.hit], { x, y, z } = d, a = screenAng(x, y, z, d.ang || 0), lite = quality.cfg.particles < 60;
-  if (K.glint) put(K.glint, x, y, z, Math.random() * .5 - .25);
-  if (K.crescent && !lite) { swing = -swing; put(K.crescent, x, y, z, a, swing); }
-  if (K.burst) put(K.burst, x, y + .2, z, Math.random() * Math.PI * 2);
-  if (K.block) put(K.block, x, y, z);
-  if (K.ring) put({ ...K.ring, tex: 'groundring' }, x, y, z);
-  return true;
+  const look = hitLook(d); if (!look) return null;
+  const { K, L } = look, { x, y, z } = d, a = screenAng(x, y, z, d.ang || 0), lite = quality.cfg.particles < 60;
+  const red = d.red ?? !!(L && L.rage && L.rage.until > G.T); // (RAGE1: Berserkergang)
+  for (const name in K) {
+    const k = K[name]; if (!k || typeof k !== 'object' || (k.lite === false && lite)) continue;
+    const sh = red && k.red ? { ...k, color: RED } : k;
+    if (k.tex === 'groundring') { put(sh, x, y, z); continue; }
+    const yy = k.tex === 'burst' ? y + .2 : y;
+    if (k.aim === 'swing') { swing = -swing; put(sh, x, yy, z, a, swing); }
+    else if (k.aim === 'blow') put(sh, x, yy, z, a);
+    else if (k.aim === 'steep') { swing = -swing; put(sh, x, yy, z, a + swing * 1.1, swing); }
+    else if (k.aim === 'rand') put(sh, x, yy, z, Math.random() * Math.PI * 2);
+    else if (k.aim === 'jit') put(sh, x, yy, z, Math.random() * .5 - .25);
+    else put(sh, x, yy, z);
+  }
+  return look;
 }

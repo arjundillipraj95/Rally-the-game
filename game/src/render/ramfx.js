@@ -32,12 +32,13 @@ bus.on('fxmsg', e => { if (e && e.u) setFc(e.u); // (BAL1)
     const old = live.get(e.u.id); if (old) drop(old.m);
     const m = decal(pathTex, (d.w + .35) * 2, len, { from: 0, color: FC }); place(m, x, z, a, .1);
     live.set(e.u.id, { u: e.u, x, z, a, len, t0: G.T, d, end: null, m, dustT: 0 });
+    bus.emit('sfx', { name: 'ramWhoosh', x, z }); // (HIT3: the rush's whoosh)
     if (e.fromNet && !e.u.mounted) e.u.act = { name: 'ram', t: G.T };
     spark(x + Math.sin(a) * .6, (e.u.y || 0) + 1.3 * body.champ, z + Math.cos(a) * .6, '#ffe7a3', 6); // (the scutum catches the light as he sets)
   } else if (e.k === 'fxramend') { const L = live.get(e.u.id); if (L) L.end = G.T; if (e.fromNet && e.u.act && e.u.act.name === 'ram') e.u.act = null; }
   else if (e.k === 'fxramhit' || e.k === 'fxramwall') {
     const u = e.u, wall = e.k === 'fxramwall', y = (u.y || 0) + 1.1 * body.champ;
-    const A0 = e.a || u, hs = hitFx({ x: u.x, y, z: u.z, hit: wall ? 'wall' : 'ram', by: A0.ti, ang: Math.atan2(u.x - A0.x, u.z - A0.z) }), HK = hs ? FEEL.hitfx[wall ? 'wall' : 'ram'] : null; // (HIT2: Titus's Ram: a flame burst, a glint, a ground ring, a little dust and fewer chips)
+    const A0 = e.a || u, hs = hitFx({ x: u.x, y, z: u.z, hit: wall ? 'wall' : 'ram', by: A0.ti, ang: Math.atan2(u.x - A0.x, u.z - A0.z) }), HK = hs ? hs.K : null; if (hs) bus.emit('sfx', { name: 'ramBoom', x: u.x, z: u.z }); // (HIT3: the boom) // (HIT2: Titus's Ram: a flame burst, a glint, a ground ring, a little dust and fewer chips)
     if (!hs) spark(u.x, y, u.z, FC, wall ? 26 : 16); else if (HK.dust) for (let i = 0; i < HK.dust; i++) dust(u.x, u.z);
     if (!hs) shockwave(u.x, u.z, wall ? 5 : 3, FC); // (HIT2 draws its own ground ring)
     { // (RAM2: the shield meets him: a gold starburst where they touch, wood and grit flying on through)

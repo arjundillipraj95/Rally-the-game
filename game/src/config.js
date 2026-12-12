@@ -2,6 +2,7 @@
 // so this file carries over unchanged if Rally ever moves to a native engine.
 export * from './config/champs.js'; // (C1: the champions' shared tables)
 import { UNITS } from './config/champs.js';
+import { HITFX } from './config/hitfx.js'; // (HIT3)
 const INF = UNITS.inf, HIT = UNITS.inf * UNITS.hit.foot, ARW = UNITS.inf * UNITS.hit.arrow; // (C1d: the baselines in hit points)
 
 // (FAC1, Arjun 21 Nov) the four factions that rose when the Crown fell, each faintly of an element: name (its letter on
@@ -587,21 +588,7 @@ export const FEEL = {
   mountPush: [1.8, 2.7],
   own: { pred: { hold: 700, sev: [.8, 1] }, // (FEEL4: a joined phone shows its own blow's hit on the target at once; the host's word inside `hold` ms isn't played again)
     stop: { blocked: .03, heavy: .1, shove: .075, hit: .055 }, shake: { heavy: .22, shove: .16, hit: .1 }, buzz: { hit: 12, heavy: 28, blocked: 0 } },
-  // HIT2 (Arjun 11 Dec, the MazeBreaker clip): how a champion's blow lands (render/hitfx.js; who: the champions that have it so far). Each shape: tex, size [from, to] m, life s,
-  // hold (share of its life at full strength), grow (how fast it reaches full size), color, op. kick: his own heavy blow nudges the camera.
-  hitfx: { who: ['titus'], kick: { bash: .12, ram: .16, wall: .2 },
-    slash: { glint: { tex: 'glint', size: [1.6, 2.4], life: .13, hold: .3, grow: 3 },
-      crescent: { tex: 'crescent', size: [3, 4], life: .18, hold: .2, grow: 2.5, color: '#ffe6c0' } },
-    bash: { glint: { tex: 'glint', size: [2.2, 3.2], life: .15, hold: .3, grow: 3 }, dust: 1,
-      ring: { size: [1, 4.2], life: .35, hold: .15, grow: 1.6, color: '#ffd9a0', op: .8 } },
-    clang: { glint: { tex: 'glint', size: [1.5, 2.2], life: .12, hold: .3, grow: 3, color: '#dcecff' },
-      block: { tex: 'ring', size: [1.6, 2.6], life: .3, hold: .3, grow: 2.5, color: '#5aa0ff' } },
-    ram: { glint: { tex: 'glint', size: [2.6, 3.8], life: .16, hold: .3, grow: 3 }, dust: 0, chips: 0,
-      burst: { tex: 'burst', size: [2.6, 4.8], life: .36, hold: .3, grow: 2.2, color: '#ffe2b8' },
-      ring: { size: [1, 5.5], life: .45, hold: .1, grow: 1.4, color: '#ffc98a', op: .85 } },
-    wall: { glint: { tex: 'glint', size: [3, 4.2], life: .18, hold: .3, grow: 3 }, dust: 1, chips: .15,
-      burst: { tex: 'burst', size: [3, 5.6], life: .42, hold: .3, grow: 2, color: '#ffe2b8' },
-      ring: { size: [1.2, 6.5], life: .5, hold: .1, grow: 1.3, color: '#ffc98a', op: .9 } } },
+  hitfx: HITFX, // (HIT2/HIT3: how a champion's blow lands, one block per champion: config/hitfx.js)
   // any blow that lands on anybody: the struck man holds his pose this long, by how hard it was (light, heavy)
   light: { stop: [.025, .06], near: 22, flash: [.95, .7], red: [1, .07, .05] }, // flash: FEEL1 (Arjun 26 Nov, was .55/.75: read as a white body) the red of a hit (HIT1, Arjun 11 Dec: a quick mild red instead of white; red = its colour), [3D bodies' glow, far figures' tint]
   // blows you take

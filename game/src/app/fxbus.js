@@ -6,7 +6,7 @@ import { groundY } from '../core/world.js';
 import { spark, splat, dust, floatText, pow, shockwave } from '../render/effects.js';
 import { cam, camTarget, camKick } from '../render/camera.js';
 import { hitFx } from '../render/hitfx.js'; // (HIT2)
-import { sfx, buzz, gateS, musicCue } from '../ui/audio.js'; import '../ui/wolfsfx.js'; // (C5: Sigrun's and her wolf's sounds)
+import { sfx, buzz, gateS, musicCue } from '../ui/audio.js'; import '../ui/wolfsfx.js'; import '../ui/hitsfx.js'; // (HIT3) // (C5: Sigrun's and her wolf's sounds)
 import { showMsg } from '../ui/messages.js';
 import { updateHud } from '../ui/hud.js';
 import { C } from '../net/netgame.js';
@@ -15,9 +15,11 @@ import { S } from './state.js';
 // ---------- presentation listens to the rules ----------
 bus.on('msg', m => showMsg(m.k, m.a));
 bus.on('spark', d => {
-  if (d.hit && hitFx(d)) { // (HIT2: a champion's blow: a glint, a crescent, a ground ring or a blocked ring; config FEEL.hitfx)
-    const K = FEEL.hitfx[d.hit]; for (let i = 0; i < (K.dust || 0); i++) dust(d.x, d.z);
-    const me = G.player, kk = FEEL.hitfx.kick[d.hit]; if (kk && me && d.by === me.ti) camKick(Math.sin(d.ang) * kk, Math.cos(d.ang) * kk);
+  const look = d.hit && hitFx(d);
+  if (look) { // (HIT2/HIT3: a champion's blow: his own shapes; config/hitfx.js)
+    const K = look.K; for (let i = 0; i < (K.dust || 0); i++) dust(d.x, d.z);
+    const me = G.player, kk = FEEL.hitfx.kick[look.kind]; if (kk && me && d.by === me.ti) camKick(Math.sin(d.ang) * kk, Math.cos(d.ang) * kk);
+    if (look.kind === 'clang') sfx.blockTing(d.x, d.z); else if (K.thump) sfx.thump(d.x, d.z, K.thump); // (HIT3: a ting on a block, a low thump under a champion's hit)
     return;
   }
   spark(d.x, d.y, d.z, d.c, d.n);

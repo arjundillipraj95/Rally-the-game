@@ -50,7 +50,7 @@ Aim guide = arrow, circle, cone, lock-on ring, army band or none (Controls: Aimi
 
 Every move is filled in from all seven views below. The shared base is the same for every champion: white glint, a quick
 mild red flash on the one hit, a blue ring when blocked. On top, each champion has his own shapes from his weapon, in his
-weapon's accent colour (never a faction colour: those mark the teams). Numbers go in the champion's own `FEEL.hitfx` block.
+weapon's accent colour (never a faction colour: those mark the teams). Numbers go in the champion's own block in `game/src/config/hitfx.js`.
 
 | View | What to fill in |
 |---|---|
@@ -79,7 +79,7 @@ Soldiers' blows keep the plain hit (no champion shapes): Arjun 11 Dec.
 - **Feel:** wind-up 0.3 s or less; hit-stop, toned-down flash, sound and camera kick on every hit; knockbacks real, nobody sent flying; effects fill space like Unite; the player hit feels it too.
 - **Fairness:** never locked over 0.5 s (ults aside), no stun over 1 s, everything dodgeable or blockable; a perfect combo can beat their worst matchup.
 - **Readable:** the champion stands out from his soldiers; his moves read at the camera's distance.
-- **Hit look:** all seven views filled for every move; his `FEEL.hitfx` block exists; phone-size screenshots of each hit sent to Arjun.
+- **Hit look:** all seven views filled for every move; his block in `config/hitfx.js` exists (r_HIT3 checks it); phone-size screenshots of each hit sent to Arjun.
 
 ## 6. Assets
 
@@ -90,7 +90,7 @@ Soldiers' blows keep the plain hit (no champion shapes): Arjun 11 Dec.
 | 3D model | From the concept (Hunyuan 3D), finished in Blender | Claude |
 | Mount model | Blender; must not look like a toy | Claude |
 | Animations | Mixamo packs in ~/Rally/assets/mixamo, plus Blender clips; within the clip limit; free only | Claude |
-| Effects and sounds | One per move, plus hit sounds; the Hit look (section 3) filled for every move and his own `FEEL.hitfx` block | Claude |
+| Effects and sounds | One per move, plus hit sounds; the Hit look (section 3) filled for every move and his own block in `config/hitfx.js` | Claude |
 | Move icons | One per button | Claude |
 | Voice lines | About 10 champion lines, about 50 army lines | Claude writes |
 

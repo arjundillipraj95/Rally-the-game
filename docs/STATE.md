@@ -3,13 +3,20 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-11 (EAGLE2 live on main).
+Last updated: 2026-12-12 (HIT3 on launch26).
+
+## On launch26, not shipped (12 Dec, Arjun's go): HIT3
+- Every champion's hits have his own look (`config/hitfx.js`, one block each; render/hitfx.js): Devi arrow streak, Piercing
+  line flash, volley glint+dust; Sigrun steep chop, wolf claws/bite, red while raging; Hrolf wide flat sweep, shove ring+dust;
+  Otho bolt splinters (smaller from machines), Focused hammer ring. Soldiers keep the plain hit (Arjun 11 Dec).
+- Joined phones see everyone's hits: `net/hitguess.js` finds the champion who struck from the snapshot.
+- Hit sounds (`ui/hitsfx.js`): thump under a champion's hit, ting on a block, Ram whoosh + boom.
+- r_HIT3, shot_HIT3 (/tmp/hit3), crown2sim + crown2online roles off/on pass. Waiting: Arjun's look, then "ship".
 
 ## Shipped live 11 Dec evening (Arjun's "ship")
 - EAGLE2 (card): Eagle's fall staggers enemy champions 0.5 s and shoves them ~1.5 m (was .22 s); soldiers still down 1 s. r_EAGLE2.
 - Template (design 16): "Hit look" section, seven views per move (warning, attacker, receiver, onlookers, miss, after,
   crowded fight); own `FEEL.hitfx` block per champion; soldiers keep the plain hit. Claude Doc not yet updated to match.
-- Agreed, waiting for go: hit looks for Devi, Sigrun, Hrolf, Otho (weapon accent colours); joined phones see everyone's.
 
 ## Shipped live 11 Dec (with Otho): HIT2 (11 Dec: HIT1 sparks dropped as "too weird"; HIT2 after Arjun's MazeBreaker clip)
 - Titus's blows land as bold shapes (`render/hitfx.js`, `FEEL.hitfx`): sword = star glint + orange crescent, bash = glint +

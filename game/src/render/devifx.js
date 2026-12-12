@@ -22,6 +22,8 @@ import { spark, dust, shockwave, puff } from './effects.js';
 import { decal, place, drop, starburst, ringTex, glowTex, FC, setFc } from './fxkit.js';
 import { impact } from './feel.js';
 import { quality } from './quality.js';
+import { hitFx } from './hitfx.js'; // (HIT3)
+const fxHit = d => { const L = hitFx(d); if (L) { for (let i = 0; i < (L.K.dust || 0); i++) dust(d.x, d.z); if (L.K.thump) bus.emit('sfx', { name: 'thump', x: d.x, z: d.z }); } return L; };
 
 const GOLD = 0xffc23a, now = () => G.T, low = () => quality.level === 'low';
 const beamGeo = (() => { const g = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true); g.rotateX(Math.PI / 2); g.translate(0, 0, .5); return g; })();
@@ -83,7 +85,7 @@ bus.on('fxmsg', e => { if (e && e.u) setFc(e.u); // (BAL1)
     shockwave(u.x + x * .6, u.z + z * .6, 1.2 + c * .6, FC); for (let k = 0; k < (low() ? 4 : 9); k++) { const f = k / 9; puff({ x: u.x + x * len * f, y, z: u.z + z * len * f, vx: 0, vy: .5, vz: 0, life: .9, c: '#1a1a1c', s: 1.1 }); } // (FEEL5: smoke along the tail, not a gold burst)
     for (const id of String(ids || '').split(':').filter(Boolean)) {
       const o = G.units.find(v => v.id === +id); if (!o) continue;
-      const oy = (o.y || 0) + 1.3; starburst(o.x, oy, o.z, 2.8 + 1.4 * c); spark(o.x, oy, o.z, FC, low() ? 8 : 16);
+      const oy = (o.y || 0) + 1.3; if (!fxHit({ x: o.x, y: oy, z: o.z, hit: 'pierce', by: u.ti, ang: a })) { starburst(o.x, oy, o.z, 2.8 + 1.4 * c); spark(o.x, oy, o.z, FC, low() ? 8 : 16); } // (HIT3: the line flash through him)
       const r = decal(ringTex, 2.8, 2.8, { from: .5, color: col }); place(r, o.x, o.z, 0, .1);
       const p = new THREE.Mesh(pillarGeo, glow(col, .35)); scene.add(p);
       marks.push({ o, m: r, p, until: now() + (+slowT || 1.5) });
@@ -109,7 +111,7 @@ bus.on('fxmsg', e => { if (e && e.u) setFc(e.u); // (BAL1)
   } else if (e.k === 'fxboost') { // (FEEL5) her boosted arrow after an Evade: a flare at her bow in her army's colour
     const y = (u.y || 0) + 1.5; spark(u.x, y, u.z, FC, low() ? 8 : 16); shockwave(u.x, u.z, 1.8, FC);
   } else if (e.k === 'fxvhit') { // a volley arrow strikes
-    const o = u, oy = (o.y || 0) + 1.3; spark(o.x, oy, o.z, FC, low() ? 4 : 8); if (o.leader) starburst(o.x, oy, o.z, 1.8);
+    const o = u, oy = (o.y || 0) + 1.3; if (!(e.a && fxHit({ x: o.x, y: oy, z: o.z, hit: 'volley', by: e.a.ti, ang: Math.atan2(o.x - e.a.x, o.z - e.a.z) }))) { spark(o.x, oy, o.z, FC, low() ? 4 : 8); if (o.leader) starburst(o.x, oy, o.z, 1.8); } // (HIT3)
     impact(o, e.a, o.leader ? .45 : .25);
   }
 });
