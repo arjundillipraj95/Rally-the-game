@@ -138,6 +138,11 @@ All six done 4 Dec. CAM3 (nexus fade) parked until it's an issue. Later: real tw
 | V1b / V3 | Voice on relayed phones (Metered TURN, Arjun's sign-up); non-party teammates | S |
 | P0.5 | Cloudflare TURN relay: parked | S |
 
+## Parked task (Arjun 12 Dec): AUDIT after all 9 champions
+- Find every abnormality (broken, wrong, ghost, stale, useless, inconsistent, jarring, slow, crashes): soak + ghost
+  checks, screen audit, leftover sweep, Gemini outsider review, live error reporting. Card: docs/tickets/AUDIT.md.
+  Plan in detail when we get there.
+
 ## Before CrazyGames (must, Arjun 15 Nov)
 - Cheat-proof results before any ranks/rewards (every phone reports and the server compares, or server battles).
 - Online service: origin allowlist instead of CORS `*`; per-connection message rate and size caps.
