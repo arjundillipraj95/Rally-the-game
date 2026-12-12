@@ -51,10 +51,13 @@ export const UNITS = {
   inf: 100, // (C1g: 100, so the numbers players see are exact)
   hp: { foot: 1, arch: .6, champHorse: 2, champ: 4, cavMan: .8, cavHorse: 1.3, sword: 1, thrower: 3 },
   hit: { foot: .2, arrow: .1, champ: .3 }, // (C1g: the base champion hits 30)
+  vsMen: 1.4, menOnChamp: .5, // (CROWD1, Arjun 12 Dec: a champion's basic hits x1.4 on soldiers, 3 hits to a footman; a soldier's hits x.5 on a champion and his mount; specials, ults, castle shooters and machines keep their numbers)
   behind: 1.5,
 };
 // (C1d) the counter rule: a weapon's edge does `mult` damage. Spears on horses (the horse, not the rider), arrows on
 // infantry, cavalry on archers. Bot tests tune it toward 1.1 if counters win equal fights clearly over 60/40.
+// (CROWD1) at most `swing` melee soldiers strike one champion at once; the rest wait `wait` m from him, `keep` m of credit to the ones already in
+export const CROWD = { swing: 3, wait: 2.6, keep: 1.5 };
 export const COUNTER = { mult: 1.2 };
 
 // (C1e) army size by class: at the start, and what each middle and outer castle the side holds adds.

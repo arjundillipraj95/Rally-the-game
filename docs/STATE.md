@@ -5,8 +5,13 @@ Every builder updates this file as the last step of its ticket. Keep it under ~1
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
 Last updated: 2026-12-12 (HIT3 and INPUT1 on launch26).
 
-## Ready, waiting for Arjun's go to build
-- CROWD1 (card, 12 Dec): champions' basics ×1.4 on soldiers, soldiers ×0.5 on champions, max 3 soldiers swinging at a champion.
+## On launch26, not shipped (12 Dec: Arjun's "do crowd1")
+- CROWD1 (card): a champion's basic hits x1.4 on soldiers (a footman in 3 hits, 2 from behind), a soldier's blows x.5 on a
+  champion and his mount (swings, arrows, javelins, stones, cavalry charge), at most 3 melee soldiers swing at one champion
+  (the rest wait 2.6 m out). Numbers `UNITS.vsMen/menOnChamp`, `CROWD` (config/champs.js); rules `core/sim/crowd.js`.
+  Specials/ults (extra.fixed), machines, castle shooters, soldier-on-soldier unchanged. r_CROWD1, r_INPUT1, r_HIT3,
+  crown2sim off/on pass, crown2online same as before. Not checked in a live AI fight: the waiting ring (soldier.js) and
+  the 5-footmen kill times; r_CROWD1 tests the cap on the rules (the crown test setup pulls soldiers away). Waiting for "ship".
 
 ## Shipped live 12 Dec: INPUT1
 - Ram wouldn't come while Devi shot him: every arrow stunned him .12 s and a special pressed during a stun was dropped silently.

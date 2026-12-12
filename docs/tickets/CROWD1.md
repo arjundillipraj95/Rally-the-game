@@ -1,7 +1,7 @@
 # CROWD1 Soldiers vs champions: crowds kill slower, champions cut through faster
 
 Model: S · Written by the owner 12 Dec 2026 from Arjun's agreement (chat, 12 Dec)
-Status: ready
+Status: built (not shipped)
 
 ## What to build
 Arjun (12 Dec): "a crowd kills me quickly, also the time it takes for me to kill them; castles etc are fine".

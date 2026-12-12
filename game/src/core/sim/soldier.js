@@ -1,7 +1,8 @@
 // Battle rules: formations and soldiers' thinking.
 import { SOLDFX } from '../../config/soldfx.js';
 import { body } from '../body.js';
-import { CROWN2, TEAMS, CASTLE_REACH, JAVELIN, HEAVY } from '../../config.js';
+import { CROWN2, TEAMS, CASTLE_REACH, JAVELIN, HEAVY, CROWD } from '../../config.js';
+import { crowdWaits } from './crowd.js'; // (CROWD1)
 import { G, isEnemy, isEnemyTi, colorOf, activeArmies, gateOff, capOf } from '../state.js';
 import { gatePos, rnd, angDiff, turn } from '../world.js';
 import { homeAt, squadOf, armyPlaces, placeOf } from './match.js';
@@ -148,6 +149,8 @@ export function thinkSoldier(u, dt) {
     } else if (u.javelin && u.javCd <= 0 && fd > u.r + foe.r + u.reach + .3 && fd < JAVELIN.range && !foe.mounted) {
       moveToward(u, u.x, u.z, 0, dt); faceTo(u, foe.x, foe.z, dt, 8);
       if (Math.abs(angDiff(u.face, Math.atan2(foe.x - u.x, foe.z - u.z))) < .3) throwJavelin(u, foe);
+    } else if (crowdWaits(u, foe)) { // (CROWD1: three are already at him: wait in the ring, facing him, till a place opens)
+      go(u, foe.x, foe.z, speedOf(u), dt, u.r + foe.r + CROWD.wait); faceTo(u, foe.x, foe.z, dt);
     } else {
       go(u, foe.x, foe.z, speedOf(u), dt, u.r + foe.r + u.reach * .7); faceTo(u, foe.x, foe.z, dt);
       // a veteran facing an enemy captain on foot sometimes winds up a heavy blow instead

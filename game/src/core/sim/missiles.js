@@ -4,7 +4,7 @@ import { coverX } from './testudo.js'; // (SKJ2)
 import { takenX } from './eagle.js';
 import { shields, coverOf, blockedBy } from './scutum.js';
 import { FEEL, NEUTRAL, TEAMS, STATS, JAVELIN, VOLLEY, RALLY, VCHARGE } from '../../config.js';
-import { COUNTER } from '../../config.js';
+import { COUNTER, UNITS } from '../../config.js';
 import { G, isEnemyTi, colorOf } from '../state.js';
 import { groundY, inFord, rnd, angDiff } from '../world.js';
 import { nearBlockers, gateShut } from '../nav.js';
@@ -73,6 +73,7 @@ export function arrowHit(a, b) {
   if (a.volley) { const s = G.teams[a.ti]; if (s) (s.vHit || (s.vHit = new Set())).add(b.ti); }
   const frontal = Math.abs(angDiff(b.face, Math.atan2(a.x0 - b.x, a.z0 - b.z))) < 1.1;
   dmg *= inflDmg(shooter) * inflTaken(b, frontal); // (C1e: the champions' influence)
+  if (a.champ && !a.vis && !a.mach && !b.leader && !a.ult) dmg *= UNITS.vsMen; else if (!a.champ && !a.turret && b.leader) dmg *= UNITS.menOnChamp; // (CROWD1: his basic arrows and bolts x1.4 on a man; a man's arrows and javelins x.5 on a champion, castle shooters and machines as they were)
   // a shieldwall turns arrows from the front only — locked shields don't cover the sides or back
   if (b.shieldwall && frontal && !a.bolt && !a.turret && (b.kind === 'foot' || a.champ || Math.random() < .6)) { spark(b.x, b.y + 2.2, b.z, '#e8d9b0', 4); sound('thud', b.x, b.z); return; }
   b.lastHit = G.T;

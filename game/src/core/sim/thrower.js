@@ -6,7 +6,7 @@
 // ground a while; anyone of the other sides inside takes STONE.fire.dps a second and a braced line loses its brace.
 // Orders (FIX7): see throwerStep. Left to itself it throws at the biggest crowd in range (STONE.crowd men), else the
 // nearest gate, else anyone.
-import { STONE, FORT } from '../../config.js';
+import { STONE, FORT, UNITS } from '../../config.js';
 import { G, isEnemy } from '../state.js';
 import { groundY } from '../world.js';
 import { fx, sound, spark } from './util.js';
@@ -119,6 +119,7 @@ function land(st) {
 // (C4: Devi's shots use it too, with testudo = 1)
 export function hurt(b, dmg, sh, ti, cause, testudo = STONE.testudo) {
   if (b.testudo) dmg *= testudo;
+  if (b.leader && sh && !sh.leader && cause === 'stone') dmg *= UNITS.menOnChamp; // (CROWD1: a thrower's stone on a champion x.5)
   if (b.iframeT > 0 || b.execT > 0) return;
   if (b.mounted) { horseDamage(b, dmg, sh || { ti }); return; }
   if (b.leader && b.armour > 0) dmg = soak(b, dmg, true);

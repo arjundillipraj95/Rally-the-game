@@ -1,4 +1,5 @@
 // Battle rules: who is near (grid), stamina, sword swings, clashes and the blow landing.
+import { crowdWaits, crowdX } from './crowd.js'; // (CROWD1)
 import { reached } from './rewind.js';
 import { pursuitHit } from './cavalry.js'; // (C2b)
 import { SHIELD_BASH } from '../../config.js'; // (HROLF1)
@@ -94,6 +95,7 @@ function duelTell(u) {
 const guardMatches = (b, side) => (b.stickSide | 0) === -side;
 export function startSwing(u, target) {
   if (u.cd > 0 || u.stun > 0 || u.dead || u.carrying || u.guardUp) return false;
+  if (target && target.leader && crowdWaits(u, target)) return false; // (CROWD1: no place at him this tick)
   u.atkT = G.T; // (MAP5: a man who attacks is seen, bush or no bush)
   u.swing = .38; u.cd = (u.leader ? (u.mounted ? .8 : blowGap(u.ti)) : (u.gap || STATS[u.kind].cd)) * rnd(.9, 1.15) * (u.execReady ? EXEC.beatenCd : 1); // (a beaten captain swings slowly)
   u.pending = { t: .15, target };
@@ -258,6 +260,7 @@ export function hit(a, b, mult = 1, extra) {
   if (G.mode === 'conquest' && G.teams[colorOf(a.ti)].breached && lastStand(a)) dmg *= LAST.dmg; // (backs to the wall)
   if (extra && extra.fixed != null) dmg = extra.fixed; // (C3d: an ult's set damage)
   dmg *= huntedDmg(a, b) * rageDmg(a); // (HUNT1: Sigrun's blows on her prey; RAGE1: in her rage)
+  dmg *= crowdX(a, b, extra); // (CROWD1: a champion's basic blow on a man x1.4, a man's on a champion x.5)
   dmg *= takenX(b) * shieldX; // (C3d: Eagle's fall in the air, and shield-up after it; C3c)
   b.lastHit = G.T;
   const spearedHorse = spearman(a) || (a.leader && a.weapon === 'spear');

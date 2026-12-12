@@ -1,6 +1,6 @@
 // Battle rules: one step of the battle (update), driving the player's captain.
 import { recordTick } from './rewind.js';
-import { STAMINA, CROWN2, FEEL, ECON, TEAMS, DIFF, UPGRADES, CHARGE, PARRY, FORT, RIDE, MORALE, STREAK } from '../../config.js';
+import { STAMINA, CROWN2, FEEL, ECON, TEAMS, DIFF, UPGRADES, CHARGE, PARRY, FORT, RIDE, MORALE, STREAK, UNITS } from '../../config.js';
 import { G, bus, isEnemy, colorOf, ARMIES, noCastle, capOf, isC2 } from '../state.js';
 import { stance, markBraces } from '../charge.js';
 import { hitsBuildings, breakNear } from './buildfocus.js'; // (C5)
@@ -41,6 +41,7 @@ import { scutumTick, scutumPace } from './scutum.js';
 import { botFortify } from './ai26.js'; // (CASTLE9)
 import { thinkLeader } from './ai.js';
 import { aiPick, thinkSoldier } from './soldier.js';
+import { crowdTick } from './crowd.js'; // (CROWD1)
 export { archTier, footTier, throwerTier, horseMax, speedOf } from './army.js';
 import { healHorse } from './army.js'; // (for earlier files)
 export { nearestFoe } from './melee.js'; // (for earlier files)
@@ -226,6 +227,7 @@ export function update(dt, input) {
     if (n && Math.hypot(n.x - s.focus.x, n.z - s.focus.z) < 9) { s.focus.id = n.id; s.focus.x = n.x; s.focus.z = n.z; } else { s.order = 'follow'; s.focus = null; if (s.human) say('focusDone', G.teams.indexOf(s)); }
   });
   const DT = dt;
+  crowdTick(); // (CROWD1: who has a place at each champion this tick)
   for (const u of G.units) {
     if (u.dead || u.rest) continue; // (F4: a sleeping garrison's man at his spot: nothing to do)
     // (the two men in a parry live a beat in slow motion; everyone else carries on)
@@ -315,7 +317,7 @@ export function update(dt, input) {
         if (st !== 'bowl') {
           r.charge = 0; if (r.remote) r.kick.halt = 1; push(r, -r.vx * CHARGE.slowBrake, -r.vz * CHARGE.slowBrake, CHARGE.slowStun);
           push(o, Math.sin(toO) * CHARGE.kb * CHARGE.slowKb, Math.cos(toO) * CHARGE.kb * CHARGE.slowKb, .3);
-          o.hp -= CHARGE.dmg * CHARGE.slowDmg * aiDmg(r.ti) * (r.chargeX || 1);
+          o.hp -= CHARGE.dmg * CHARGE.slowDmg * aiDmg(r.ti) * (r.chargeX || 1) * (!r.leader && o.leader ? UNITS.menOnChamp : 1);
           spark(o.x, o.y + 1.2, o.z, '#fff3b0', 6); sound('clang', o.x, o.z); sound('trample', o.x, o.z);
           if (r.isMe) { fx('shake', .25); fx('buzz', 25); }
           if (r.remote || o.remote) fx('netFlush');
@@ -325,7 +327,7 @@ export function update(dt, input) {
         // moving, off balance or flanked: bowled over (once each), the charge goes on
         const side = angDiff(r.face, toO) > 0 ? 1 : -1, out = r.face + side * .9; // thrown forward and out to the side
         push(o, Math.sin(out) * CHARGE.kb + r.vx * .3, Math.cos(out) * CHARGE.kb + r.vz * .3, .9);
-        o.hp -= CHARGE.dmg * aiDmg(r.ti) * (r.chargeX || 1) * (!o.leader && behind(o, r) ? MORALE.flankX : 1); // (C2b: a cavalryman's lance) // (a flank or the back: the charge bites harder)
+        o.hp -= CHARGE.dmg * aiDmg(r.ti) * (r.chargeX || 1) * (!o.leader && behind(o, r) ? MORALE.flankX : 1) * (!r.leader && o.leader ? UNITS.menOnChamp : 1); // (C2b: a cavalryman's lance) // (a flank or the back: the charge bites harder)
         spark(o.x, o.y + 1.2, o.z, TEAMS[colorOf(o.ti)].css, 8); sound('trample', o.x, o.z); sound('hit', o.x, o.z);
         if (r.isMe) { fx('hitstop', .045); fx('shake', .3); }
         if (r.remote || o.remote) fx('netFlush');
