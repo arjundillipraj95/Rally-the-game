@@ -5,6 +5,9 @@ Every builder updates this file as the last step of its ticket. Keep it under ~1
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
 Last updated: 2026-12-12 (HIT3 and INPUT1 on launch26).
 
+## Ready, waiting for Arjun's go to build
+- CROWD1 (card, 12 Dec): champions' basics ×1.4 on soldiers, soldiers ×0.5 on champions, max 3 soldiers swinging at a champion.
+
 ## Shipped live 12 Dec: INPUT1
 - Ram wouldn't come while Devi shot him: every arrow stunned him .12 s and a special pressed during a stun was dropped silently.
   Now a champion's basic hits (arrows, light blows, from anyone) flinch but don't stun a champion (soldiers still stagger;
