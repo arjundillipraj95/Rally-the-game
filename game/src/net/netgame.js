@@ -35,7 +35,7 @@ import { freshGates } from '../core/sim/forts.js';
 import { applyChamp, champHp, champReach, paceOf } from '../champions/stats.js';
 import { unitRow, tagMen } from '../champions/army.js';
 import { orderRepair, repairSpot } from '../core/sim/fabri.js'; // (OTHO4)
-import { SLOTS, useAbility } from '../core/sim/abilities.js';
+import { SLOTS, pressAbility } from '../core/sim/abilities.js'; // (INPUT1: a joined phone's press is kept too)
 import { eagleStep, flyEagle, leapOf } from '../core/sim/eagle.js';
 import { endRam, flyRam, ramStep } from '../core/sim/ram.js';
 import { scutumPace, scutumTick, showScutum } from '../core/sim/scutum.js';
@@ -224,7 +224,7 @@ export function netHostReadInputs() {
     }
     if (typeof pr.rly === 'number' && pr.rly > (last.rly || 0)) { const q = Array.isArray(pr.abAt) && pr.abAt[3]; rallyCry(ti, q ? { x: +q[0], z: +q[1] } : null); last.rly = pr.rly; } // the rally horn
     if (typeof pr.sh === 'number' && pr.sh > (last.sh || 0)) { last.sh = pr.sh; if (SHOUTS[pr.shK | 0]) bus.emit('msg', { k: 'callout', a: Number.isFinite(pr.shX) ? [ti, pr.shK | 0, +pr.shX, +pr.shZ] : [ti, pr.shK | 0] }); } // a quick shout
-    if (Array.isArray(pr.ab)) for (let k = 0; k < 3; k++) if ((pr.ab[k] | 0) > last.ab[k]) { last.ab[k] = pr.ab[k] | 0; useAbility(ti, SLOTS[k], Array.isArray(pr.abAt) && pr.abAt[k] ? { x: +pr.abAt[k][0], z: +pr.abAt[k][1] } : null); } // (C1c: a press of a special or the ult)
+    if (Array.isArray(pr.ab)) for (let k = 0; k < 3; k++) if ((pr.ab[k] | 0) > last.ab[k]) { last.ab[k] = pr.ab[k] | 0; pressAbility(ti, SLOTS[k], Array.isArray(pr.abAt) && pr.abAt[k] ? { x: +pr.abAt[k][0], z: +pr.abAt[k][1] } : null); } // (C1c: a press of a special or the ult)
     if (Array.isArray(pr.pc) && L) pierceInput(L, pr.pc[0] | 0, +pr.pc[1], +pr.pc[2]); // (FIX9: her thumb on a drawn Piercing shot)
     if (Array.isArray(pr.rec)) for (let k = 0; k < RECRUITS.length; k++) while ((pr.rec[k] | 0) > (last.rec[k] | 0)) { last.rec[k] = (last.rec[k] | 0) + 1; recruit(ti, RECRUITS[k]); }
   }

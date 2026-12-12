@@ -100,7 +100,7 @@ function dashLen(p, a, d) {
 // held past full by `hold` s it goes by itself; her own phone's draw ends when the host's does
 function chargeLine(p) {
   const D = p && p.pdraw;
-  if (!D || p.dead || p.stun > 0 || (G.role !== 'client' && !p.pierce && performance.now() - D.T0 > 300)) { clear(); onAutoEnd(); return; }
+  if (!D || p.dead || p.stun > 0 || (G.role !== 'client' && !p.pierce && performance.now() - D.T0 > 600)) { clear(); onAutoEnd(); return; }
   const d = D.d, t = (performance.now() - D.T0) / 1000, c = Math.min(1, t / d.charge);
   if (t >= d.charge + d.hold) { clear(); onAutoEnd(); return; }
   if (c >= 1 && !aim.full) { aim.full = true; try { navigator.vibrate && navigator.vibrate(25); } catch (e) { /* none */ } }

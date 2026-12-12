@@ -3,7 +3,14 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-12 (HIT3 on launch26).
+Last updated: 2026-12-12 (HIT3 and INPUT1 on launch26).
+
+## On launch26, not shipped (12 Dec, Arjun's go): INPUT1
+- Ram wouldn't come while Devi shot him: every arrow stunned him .12 s and a special pressed during a stun was dropped silently.
+  Now a champion's basic hits (arrows, light blows, from anyone) flinch but don't stun a champion (soldiers still stagger;
+  real stuns stay); a special pressed while busy still aims and is kept 0.4 s (FEEL.input.buf), host and joined phones
+  (`pressAbility`), then "Stunned"/"Busy" (fxnotnow); a joined phone's button shows the cooldown only when the host fired it.
+  r_INPUT1 + crown2sim/crown2online roles off/on pass.
 
 ## On launch26, not shipped (12 Dec, Arjun's go): HIT3
 - Every champion's hits have his own look (`config/hitfx.js`, one block each; render/hitfx.js): Devi arrow streak, Piercing

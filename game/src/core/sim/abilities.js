@@ -3,7 +3,7 @@
 // runs while he is down). The army ult fires from the rally horn when it is full (army.js rallyCry); the others
 // from their buttons, a joined phone's presses and the bots. From the saddle a special drops him to his feet first,
 // unless it is a mounted one (def.mounted). Locked in a duel: a duel is the basic attack's.
-import { LEVELS } from '../../config.js';
+import { LEVELS, FEEL } from '../../config.js';
 import { G } from '../state.js';
 import { champOf } from '../../champions/index.js';
 import { levelOf } from '../../champions/stats.js';
@@ -53,9 +53,22 @@ export function useAbility(ti, slot, aim) {
   return true;
 }
 // the army ult, from a full horn (army.js rallyCry): true when his champion has one and fired it
+// (INPUT1, Arjun 12 Dec: a press is never thrown away) fire it, or, if he is only busy for now, keep it FEEL.input.buf s
+// and fire it the moment he is free (abilityTick). -> true fired, 'kept' waiting, false refused (cooldown, level...)
+export function pressAbility(ti, slot, aim) {
+  const why = blocked(ti, slot); if (!why) return useAbility(ti, slot, aim);
+  if (why !== 'busy') return false;
+  (G.abBuf || (G.abBuf = {}))[ti] = { slot, aim, until: G.T + FEEL.input.buf }; return 'kept';
+}
+function bufTick() {
+  const Bf = G.abBuf; if (!Bf) return;
+  for (const ti in Bf) { const q = Bf[ti], why = blocked(+ti, q.slot);
+    if (!why) { delete Bf[ti]; useAbility(+ti, q.slot, q.aim); }
+    else if (why !== 'busy' || G.T > q.until) { delete Bf[ti]; const u = G.teams[ti] && G.teams[ti].leader; if (u && why === 'busy') fx('fxmsg', { k: 'fxnotnow', u }); } }
+}
 export function useArmyUlt(ti, at) { return !!slotDef(ti, 'armyUlt') && unlocked(ti, 'armyUlt') && useAbility(ti, 'armyUlt', at); }
 export function abilityTick(dt) {
-  if (G.role === 'client') return;
+  if (G.role === 'client') return; bufTick();
   G.teams.forEach((s, ti) => { if (!s.active || !s.cds) return; for (const k of SLOTS) if (s.cds[k] > 0) s.cds[k] -= dt; chargeTick(s, ti, dt); windTick(s.leader); });
 }
 // ---------- (ULTFX1, Arjun 3 Dec) the ult's wind-up ----------

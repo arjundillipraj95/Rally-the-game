@@ -42,6 +42,7 @@ bus.on('fxmsg', d => {
   if (d.k === 'fxmarch') { if (!u) return; // (F7: stepping out of the yard: a dust puff at his feet, bigger for a captain; your own captain's horn)
     const ct = camTarget(); if (!ct || Math.hypot(u.x - ct.x, u.z - ct.z) < 45) { const n = d.heavy ? 3 : 1, f = u.face; for (let k = 0; k < n; k++) dust(u.x - Math.sin(f) * .6 + (k - 1) * .5 * Math.cos(f), u.z - Math.cos(f) * .6 - (k - 1) * .5 * Math.sin(f)); }
     if (d.heavy && u === me) sfx.horn(); return; }
+  if (d.k === 'fxnotnow') { if (u && u === me) floatText(u.x, (u.y || 0) + 3.2, u.z, u.stun > 0 ? 'Stunned' : 'Busy', '#fff'); return; } // (INPUT1: a kept press that never got its chance)
   if (d.k === 'fxopen') { if (u && d.a === me) bus.emit('fighttip', 'shield'); return; } // (your blow knocked his shield aside)
   if (!u || !FIGHT_POW[d.k]) return;
   const near = me && Math.hypot(u.x - me.x, u.z - me.z) < (d.k === 'fxbreach' ? 1e9 : d.k === 'fxrally' || d.k === 'fxrout' || d.k === 'fxcapkill' ? 40 : 22), mine = u === me;

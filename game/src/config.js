@@ -593,6 +593,9 @@ export const FEEL = {
   light: { stop: [.025, .06], near: 22, flash: [.95, .7], red: [1, .07, .05] }, // flash: FEEL1 (Arjun 26 Nov, was .55/.75: read as a white body) the red of a hit (HIT1, Arjun 11 Dec: a quick mild red instead of white; red = its colour), [3D bodies' glow, far figures' tint]
   // blows you take
   hurt: { shake: .35, buzz: 35, blockBuzz: 15, arrowShake: .25, arrowBuzz: 20 },
+  // (INPUT1, Arjun 12 Dec) a special pressed while he is briefly busy (stunned, mid-move) is kept `buf` s and fires as soon
+  // as he is free; a champion's basic hits (arrows, light blows, from anyone) flinch him but no longer lock his moves
+  input: { buf: .4 },
   // the death sequence. body: how long a fallen man lies before he is taken away (he sinks into the ground over the last
   // seconds, see render/soldiers.js); fadeOut: black this long before you're back; hold: black after the camera has moved;
   // fadeIn: back in; watch: with no way back, how long the camera stays on him; blackMax: never black longer than this;
