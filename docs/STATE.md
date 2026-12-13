@@ -55,7 +55,7 @@ Last updated: 2026-12-12 (HIT3 and INPUT1 on launch26).
   soldiers, champions first, piercing, dodgeable; net x2 during the hold then 30% slow 1.5 s. Fixed: the Bronze
   Plating Autootho freeze, the hand ballista never drawn (folded), the stretched hand-to-hip faces on Otho's model.
 - Proposal FXEFK (Effekseer for move effects): docs/tickets/FXEFK.md, step 1 a spike behind ?efk=1; not built.
-## On launch26, not shipped (8 Dec: Arjun's "build 1 to 6")
+## Shipped live (8 Dec: Arjun's "build 1 to 6"; on main, confirmed 13 Dec). Still to test: two phones for voice (V1e) and rejoin
 - V1e (card): party voice watched for life; dropped calls redial; wakes after app switch; friend dots. r_V1e. Needs a 2-phone test.
 - REJOIN1 (card): Rejoin battle on the menu while a dropped online battle runs; host gives the seat back. r_REJOIN1.
 - LOBBY2 (card): champion pick in the lobby (class filter, picture grid, one per army, main kept). Service m_pick. r_LOBBY2.
@@ -91,7 +91,7 @@ Last updated: 2026-12-12 (HIT3 and INPUT1 on launch26).
   and the new rammers (kind `ram`, 2 places, 3x on structures). Foot floor 5.3. Art via tools/models/hrolf/. r_HROLF1,
   shot_HROLF1, r_ICONS, crown2sim/online off+on, crown2sim all-Hrolf. Polish left on the card ("Not yet").
 
-## On launch26, not shipped
+## Shipped live (on main, confirmed 13 Dec)
 - HOLD1 (card, 3 Dec): Devi's hold-lock (gold ring), Sigrun's wolf lunge (hold, gold ~4.5 m, bites in passing, runs
   on), axes edge out (Sigrun, Hrolf, their men), Moves rows say what Hold does. `core/sim/wolflunge.js`. r_HOLD1,
   r_MOVES1, r_ICONS, r_FEEL5, r_STRUCT, crown2sim/online off+on pass (r_HUNT1 3 / r_RAGE1 1 fail as before).
