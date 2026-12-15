@@ -1,4 +1,7 @@
-# FXEFK: Effekseer for move effects (proposal, not built)
+# FXEFK: Effekseer for move effects (closed 15 Dec, not built)
+
+Closed by Arjun 15 Dec: the Effekseer toon sample looked cartoony (11 Dec) and he chose grounded code effects
+(HIT2/HIT3, live). Also saves ~1-1.5 MB on first load. Kept below for reference only.
 
 Owner: Opus. Status: proposal for Arjun (10 Dec: "try to use Effekseer for moves animations and effects if possible").
 Nothing is built until he says go.

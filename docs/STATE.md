@@ -3,7 +3,7 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-12 (HIT3 and INPUT1 on launch26).
+Last updated: 2026-12-15 (tidy: stale lines removed, FXEFK closed, old branches deleted).
 
 ## Shipped live 13 Dec: CROWD1
 - CROWD1 (card): a champion's basic hits x1.4 on soldiers (a footman in 3 hits, 2 from behind), a soldier's blows x.5 on a
@@ -54,12 +54,12 @@ Last updated: 2026-12-12 (HIT3 and INPUT1 on launch26).
 - OTHO9 (11 Dec, agreed with Arjun): scorpion every 0.8 s; Giant Ballista 8 s, a bolt a second, 50 champions / 20
   soldiers, champions first, piercing, dodgeable; net x2 during the hold then 30% slow 1.5 s. Fixed: the Bronze
   Plating Autootho freeze, the hand ballista never drawn (folded), the stretched hand-to-hip faces on Otho's model.
-- Proposal FXEFK (Effekseer for move effects): docs/tickets/FXEFK.md, step 1 a spike behind ?efk=1; not built.
+- FXEFK (Effekseer): closed 15 Dec, not built (toon look rejected 11 Dec; grounded code hit looks HIT2/HIT3 instead).
 ## Shipped live (8 Dec: Arjun's "build 1 to 6"; on main, confirmed 13 Dec). Still to test: two phones for voice (V1e) and rejoin
 - V1e (card): party voice watched for life; dropped calls redial; wakes after app switch; friend dots. r_V1e. Needs a 2-phone test.
 - REJOIN1 (card): Rejoin battle on the menu while a dropped online battle runs; host gives the seat back. r_REJOIN1.
 - LOBBY2 (card): champion pick in the lobby (class filter, picture grid, one per army, main kept). Service m_pick. r_LOBBY2.
-- FEEL8a: a man hit by an arrow reels away from the shot. Soldiers' fight feel: design sent to Arjun, waiting for his go.
+- FEEL8 (card): soldiers' fight feel, every army (arrows reel and stick, rippled draws, brace/charge dust, riders lean).
 - LEFT1 (card): thrower crews wear their army's figure; home buttons unsquashed (history .hrow clash, live since 28 Nov). r_LEFT1, r_SIZE1 current.
 - NET1 (card): region-first matchmaking, best-RTT host, hand-over to the lowest-ping phone. r_NET1. Service parts deploy on ship.
 - Batch 2 (Arjun's go 8 Dec): PTS1 nexus points in history/report, Points panel on the left; LOBBY3 two-step lobby
@@ -127,7 +127,7 @@ All six done 4 Dec. CAM3 (nexus fade) parked until it's an issue. Later: real tw
   r_ICONS, crown2sim/online off+on pass. The lobby pick (not built) reuses it later.
 
 ## Agreed, not built (fight feel)
-- FEEL6 Sigrun shipped (card). Next fight-feel step: each champion's soldiers (Devi's archers first).
+- FEEL6 Sigrun and FEEL8 soldiers shipped (cards). Fight feel: nothing open.
 
 ## Open decisions
 - Does the bash break a block inside duels?
@@ -158,10 +158,7 @@ All six done 4 Dec. CAM3 (nexus fade) parked until it's an issue. Later: real tw
 - GitHub secret scanning, Dependabot, branch protection on `main`.
 
 ## Open leftovers (small)
-- Devi's army stone-thrower crews wear the Roman spearman (no Chola crew figure).
 - Light far soldier figure still the old look (own ticket). r_SIZE1's drawn sizes read 0 (stale check).
-- Lobby: 60 s with a class filter and picture grid (Arjun 17 Nov), design doc still says 25 s.
-- Branches never shipped and likely stale: t/CL2 (only the Crown in menus), t/F25, t/F26 (spear reach/facing).
 
 ## Known test issues
 - Timing flakes seen 4 Dec (pass alone, different check each run): r_ULTFX1 devi, r_RIDER1 slow-rider grab, r_POSE1 Skjaldborg stagger/break count.
@@ -173,4 +170,4 @@ All six done 4 Dec. CAM3 (nexus fade) parked until it's an issue. Later: real tw
 ## Arjun's to-dos
 - Play the FEEL build on Android and report.
 - A full friends match (Gate 1).
-- Voice: party of 2 test, Metered sign-up and 2 secrets.
+- Voice: party of 2 test (V1e) and rejoin test; Metered.ca sign-up (free), then Claude writes V1b with the 2 secret names.
