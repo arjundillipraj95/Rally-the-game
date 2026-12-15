@@ -51,7 +51,10 @@ if KIND == 'otho':
         if XI in [g.group for g in v.groups]: b = round(v.co.x / .05); HEM[b] = min(HEM.get(b, 9), v.co.z)
 def hem(p):
     vs = [T.data.vertices[i] for i in p.vertices]
-    return all(XI in [g.group for g in v.groups] for v in vs) and min(v.co.z for v in vs) < HEM.get(round(sum(v.co.x for v in vs) / len(vs) / .05), -9) + .06
+    if not all(XI in [g.group for g in v.groups] for v in vs): return False
+    b = round(sum(v.co.x for v in vs) / len(vs) / .05); h = min(HEM.get(k, 9) for k in (b - 1, b, b + 1))
+    if max((vs[i].co - vs[i - 1].co).length for i in range(len(vs))) > .07: return False   # (no long slivers: they showed as flaps)
+    return max(v.co.z for v in vs) < h + .1   # (Arjun 15 Dec: a clean band, whole faces inside it, no long spikes)
 n = 0
 for p in T.data.polygons:
     u = sum(uv[i].uv.x for i in p.loop_indices) / p.loop_total; v = sum(uv[i].uv.y for i in p.loop_indices) / p.loop_total

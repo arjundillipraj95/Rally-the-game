@@ -43,8 +43,15 @@ bpy.context.view_layer.objects.active = T; T.select_set(True)
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 me = T.data
 bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bm.to_mesh(me); bm.free()
-dec = T.modifiers.new('dec', 'DECIMATE'); dec.ratio = .2 if KIND == 'otho' else .12; dec.use_collapse_triangulate = True
-bpy.ops.object.modifier_apply(modifier='dec')
+if KIND != 'otho':
+    dec = T.modifiers.new('dec', 'DECIMATE'); dec.ratio = .12; dec.use_collapse_triangulate = True
+    bpy.ops.object.modifier_apply(modifier='dec')
+else:   # (Arjun 15 Dec) the back of his cloak cut more gently: the even 0.2 cut left its hem in long jagged triangles
+    back = lambda v: .25 < v.co.z < .9 and v.co.y > 0
+    for sel, r in ((lambda v: not back(v), .16), (back, .4)):
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.object.mode_set(mode='OBJECT')
+        for v in me.vertices: v.select = sel(v)
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_mode(type='VERT'); bpy.ops.mesh.decimate(ratio=r); bpy.ops.mesh.quads_convert_to_tris(); bpy.ops.object.mode_set(mode='OBJECT')
 me.transform(Matrix.Translation(off) @ Matrix.Scale(s, 4)); me.update()
 print('tris', sum(len(p.vertices) - 2 for p in me.polygons))
 
@@ -61,17 +68,40 @@ for v in T.data.vertices:
     if KIND != 'otho': break
     x, y, z = model(v); ax = abs(x)
     if z < .28 or z > .86: continue
-    if ax < .13: c = y > (.05 if z < .75 else .07)
+    if ax < .13: c = y > (.09 if z < .42 else .05 if z < .75 else .07)   # (Arjun 15 Dec: low down, the backs of his calves are not cloak)
     else: c = ax < .26 and y > -.07 and z < .78 and armDist((ax, y, z)) > .055   # (its edges beside his arms: anything not the arm itself)
     if c: CLOAK.add(v.index)
 print('cloak (A-pose)', len(CLOAK))
+# (Arjun 15 Dec) his back and tunic under the cloak pushed in toward his spine, so in his stances they never poke
+# through the cloak as brown streaks (the cloak covers them; nothing seen changes)
+if KIND == 'otho':
+    from mathutils import kdtree   # the cloak's inner face too: every vertex within 2 cm of it (behind him) rides with it,
+    for _ in range(3):              # so its two faces never cross and show the inside as brown streaks
+        kd = kdtree.KDTree(len(CLOAK))
+        for vi in CLOAK: kd.insert(T.data.vertices[vi].co, vi)
+        kd.balance(); add = set()
+        for v in T.data.vertices:
+            if v.index in CLOAK: continue
+            x, y, z = model(v)
+            if z > .3 and y > 0 and armDist((abs(x), y, z)) > .05 and kd.find(v.co)[2] < .02 * s: add.add(v.index)
+        CLOAK |= add; print('cloak grown by', len(add))
+    nin = 0
+    for v in T.data.vertices:
+        if v.index in CLOAK: continue
+        x, y, z = model(v); ax = abs(x)
+        if .36 < z < .84 and ax < .23 and y > -.01 and armDist((ax, y, z)) > .06:
+            v.co.y = off.y + (y * .35 - .01) * s; nin += 1
+    print('body under the cloak pushed in', nin)
 def cloak_weights(obj):
     G_ = {g.name: g for g in obj.vertex_groups}
     for vi in CLOAK:
         v = obj.data.vertices[vi]; z = model(v)[2]
         for g in list(v.groups): obj.vertex_groups[g.group].remove([vi])
         t = max(0, min(1, (z - .45) / (.84 - .45)))
-        pairs = [('Spine2', .2 + .6 * t), ('Spine1', .3 - .1 * t), ('Hips', .5 - .5 * t)] if z > .45 else [('Hips', 1)]
+        if z > .45: pairs = [('Spine2', .2 + .6 * t), ('Spine1', .3 - .1 * t), ('Hips', .5 - .5 * t)]
+        else:   # (Arjun 15 Dec) low down the cloak follows his thighs a little, so a leg set back never pokes through it
+            w = .25 * max(0, min(1, (.45 - z) / .15)); x = model(v)[0]; l = w * max(0, min(1, .5 + x / .3))
+            pairs = [('Hips', 1 - w), ('LeftUpLeg', l), ('RightUpLeg', w - l)]
         for n_, w_ in pairs:
             if w_ > 0: G_[n_].add([vi], w_, 'REPLACE')
 
@@ -136,6 +166,23 @@ def setw(vi, pairs):
 # 5. Otho's cloak (found in the A-pose) rides the spine and hips; the drape round his neck the neck and spine
 cloak_weights(T)
 blue = CLOAK
+# (Arjun 15 Dec) nothing behind him hangs off an arm: auto-weights had tied cloak edges to the arms, and with the
+# crossbow raised they tore out of the cloak as long slivers
+if KIND == 'otho':
+    ARMB = {gi for gi, g in enumerate(T.vertex_groups) if any(k in g.name for k in ('Shoulder', 'Arm', 'Hand'))}; na = 0
+    for v in T.data.vertices:
+        x, y, z = mx(v), my(v), mz(v)
+        if not (.28 < z < .86 and y > .04 and abs(x) < .32): continue
+        if v.index not in CLOAK and armDist((abs(x), y, z)) < .045 and y < .03: continue   # (the arm itself)
+        gs = [(g.group, g.weight) for g in v.groups]; bad = [gi for gi, w in gs if gi in ARMB and w > 0]
+        if not bad: continue
+        keep = [(gi, w) for gi, w in gs if gi not in ARMB]; tot = sum(w for _, w in keep)
+        for gi in bad: T.vertex_groups[gi].remove([v.index])
+        if tot > 1e-3:
+            for gi, w in keep: T.vertex_groups[gi].add([v.index], w / tot, 'REPLACE')
+        else: G['Spine2'].add([v.index], 1, 'REPLACE')
+        na += 1
+    print('arm weights taken off behind him', na)
 
 # 6. legs: smooth the knee and thigh weights (the baggy trousers), then the greave rigid on the shin, sandal on the foot
 bpy.ops.object.select_all(action='DESELECT'); T.select_set(True); bpy.context.view_layer.objects.active = T

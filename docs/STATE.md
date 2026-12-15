@@ -5,6 +5,10 @@ Every builder updates this file as the last step of its ticket. Keep it under ~1
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
 Last updated: 2026-12-15 (tidy: stale lines removed, FXEFK closed, old branches deleted).
 
+## On launch26 (15 Dec), waiting for Arjun's look: OTHO10
+- OTHO10 (card): Otho rebuilt from Arjun's original GLB: clean cloak back, thin hem border, no blue boards or brown
+  tears in the crossbow stance (arm weights off the cloak). Small fold low on his right side left.
+
 ## Shipped live 13 Dec: CROWD1
 - CROWD1 (card): a champion's basic hits x1.4 on soldiers (a footman in 3 hits, 2 from behind), a soldier's blows x.5 on a
   champion and his mount (swings, arrows, javelins, stones, cavalry charge), at most 3 melee soldiers swing at one champion
