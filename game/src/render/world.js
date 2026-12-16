@@ -1,5 +1,6 @@
 // Builds the 3D scenery for a map layout: ground, hills, fences, trees, river, castles, centre fort, tall grass.
 import * as THREE from 'three';
+import { homeLookOff } from './homelook.js';
 import { TEAMS, CASTLE_R, CTRL } from '../config.js';
 import { G, noCastle } from '../core/state.js';
 import { groundY, terrainMeshY, mulberry, W, distToLine } from '../core/world.js';
@@ -41,6 +42,7 @@ const shadowy = (o, cast = true) => { o.traverse(m => { if (m.isMesh) { m.castSh
 
 export const worldGroup = () => world; // (CAM1: the see-through hole cuts only scenery)
 export function buildWorldView(L) {
+  homeLookOff(); // (HOME2: the home's eclipse and spotlight go when any world is built; seedDemo turns them back on)
   if (world) dispose(world);
   if (fort) scene.remove(fort.banner);
   world = new THREE.Group(); scene.add(world);

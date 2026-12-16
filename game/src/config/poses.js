@@ -10,7 +10,11 @@ const CARRY = { RightArm: [-.85, 0, .35], RightForeArm: [-.9, 0, 0], LeftArm: [-
 const XBOW = { RightArm: [-1.2, .8, 0], RightForeArm: [-1.0, 0, 0], LeftArm: [-.5, .3, 0], LeftForeArm: [-.6, 0, 0], Spine2: [-.04, 0, 0] };
 const XBOWSHOT = { ...XBOW, Spine: [-.1, 0, 0], RightArm: [-1.15, -.25, .25], LeftArm: [-1.35, .15, -.15] };
 const TWO = { LeftArm: [-.7, 0, -.7], LeftForeArm: [-.6, 0, 0], Spine: [.08, 0, 0] };
+// (HOME2, Arjun 16 Dec) the home stage: smug. Chin up, chest out, weight on one hip, the weapon resting on his shoulder
+const SMUG = { Head: [-.22, .2, .1], Neck: [-.06, 0, 0], Spine: [-.12, 0, 0], Spine2: [-.07, 0, 0], Hips: [0, 0, .05], RightUpLeg: [0, 0, -.1], LeftUpLeg: [0, 0, .04],
+  RightArm: [-1.4, 0, -.4], RightForeArm: [-2.0, 0, 0], LeftArm: [.75, 0, .3], LeftForeArm: [.5, 0, 0] };
 export const POSES = {
+  smug: { keys: [[0, SMUG], [1, SMUG]] },
   // (HROLF2) the rammers: both arms forward and in, gripping the ram's beam at the waist (held while they live)
   carry: { keys: [[0, CARRY], [1, CARRY]] },
   // (Arjun 10 Dec) Otho: the crossbow hold (held while he lives, out of duels), and its kick on each shot

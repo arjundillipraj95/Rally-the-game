@@ -8,6 +8,8 @@ import { startMatch, mkUnit, newTeams } from '../core/sim.js';
 import { makeLayout, gatePos, groundY, W } from '../core/world.js';
 import { renderer, scene, camera, followSun } from '../render/scene.js';
 import { buildWorldView, updateWorldView } from '../render/world.js';
+import { homeLookOn, homeLookTick } from '../render/homelook.js';
+import '../ui/home.css'; // (HOME2: the home in the style guide's look)
 import { drawSoldiers, clearProps } from '../render/soldiers.js';
 import { spawnMeadow, updateMeadow, clearMeadow } from '../render/meadow.js';
 import { hideDuelTag } from '../ui/dueltag.js';
@@ -121,7 +123,8 @@ export function seedDemo() {
   [[-1.3, -4.4, 'foot'], [0, -4.9, 'foot'], [1.3, -4.4, 'foot'], [-6.4, -4, 'arch'], [6.4, -4, 'arch']].forEach(([sp, ex, k]) => {
     const [x, z] = gatePos(t, sp0 + sp, ex0 - ex); const u = mkUnit(G.myTi, x, z, k); u.face = homeCap.face; u.demo = true;
   });
-  spawnMeadow(cx, cz, lx, lz);
+  homeCap.posefx = { name: 'smug', t: G.T, until: 1e12 }; // (HOME2: chin up, chest out, sword on his shoulder)
+  spawnMeadow(cx, cz, lx, lz); homeLookOn(); // (HOME2: the eclipse, the moonlight and his spotlight)
   partyFigs = []; setTimeout(placeParty, 0);
 }
 const _v = new THREE.Vector3();
@@ -205,7 +208,7 @@ export function demo(dt) {
   drawEffects();
   updateWorldView(dt, () => {});
   homeCamera(dt); hideDuelTag();
-  followSun(homeCap ? homeCap.x : 0, homeCap ? homeCap.z : 0, demoT);
+  followSun(homeCap ? homeCap.x : 0, homeCap ? homeCap.z : 0, demoT); homeLookTick(camera, homeCap);
   renderer.render(scene, camera);
   clearOverlay();
 }

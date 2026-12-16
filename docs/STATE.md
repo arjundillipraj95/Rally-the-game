@@ -3,10 +3,12 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-16 (GATES2).
+Last updated: 2026-12-16 (GODS1, HOME2).
 
-## On launch26 (16 Dec), waiting for Arjun's look: GATES3 (GATES2 shipped 16 Dec)
-- GATES3: every gate equally strong, 450 a plate (side gates were 300).
+## On launch26 (16 Dec), waiting for Arjun's look: GODS1, HOME2 (GATES2/3 shipped 16 Dec)
+- GODS1: the sides are the dragon gods Marina, Ash, Onyx, Skye (config TEAMS, style-guide colours); castles keep their names.
+- HOME2 (card): the home at night under the eclipse, a spotlight and a smug pose on your champion, home restyled.
+- Voice guide: Project doc claude/rally-voice-guide.md (all new text follows it).
 - GATES2 (card): every castle has 4 gates, all 6.4 m wide (riders fit); the pathfinder treats a standing gate as a wall
   for every side but its holder's, so soldiers and computers go in through a broken gate; all shut: nearest gate, as before.
 

@@ -1,0 +1,32 @@
+/* HOME2 (Arjun 16 Dec) the home in the style guide's look: night and gold, Cinzel titles, Inter labels, a lore line in
+   Cormorant. Only the home stage; the rest of the game keeps its look until it gets its own pass. */
+@font-face{font-family:Cinzel;src:url(/fonts/cinzel-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Cinzel;src:url(/fonts/cinzel-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Inter;src:url(/fonts/inter-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Inter;src:url(/fonts/inter-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Inter;src:url(/fonts/inter-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:Lore;src:url(/fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2');font-weight:500;font-style:italic;font-display:swap}
+.hstage{--hgold:#ffd27a;--hline:rgba(216,196,143,.38);--hpanel:rgba(10,12,34,.62)}
+.hstage .hlogo{font:700 clamp(30px,5.4vw,48px)/1 Cinzel,serif;font-style:normal;letter-spacing:.1em;text-shadow:none;
+  background:linear-gradient(90deg,#ffd27a,#fff3d6 45%,#cfe0ff 70%,#a9c3ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
+.hstage .hlogo span{display:inline}
+.htag{position:absolute;left:max(18px,env(safe-area-inset-left,0px));top:64px;font:italic 500 15px/1.2 Lore,serif;color:#f1e4c8;text-shadow:0 2px 8px rgba(0,0,0,.8);pointer-events:none}
+.hstage .hrank{font:700 11px Inter,sans-serif;letter-spacing:.14em;color:var(--hgold);background:var(--hpanel);border:1px solid var(--hline)}
+.hstage .hsilver{font-family:Inter,sans-serif;font-weight:700;background:var(--hpanel);border:1px solid var(--hline)}
+.hstage .hicon{border:1px solid var(--hline);background:var(--hpanel)}
+.hstage .hleft{top:auto;bottom:10px;transform:none;gap:6px}
+.hstage .hbtn{min-width:140px;padding:6px 12px;border-radius:12px;border:1px solid var(--hline);background:var(--hpanel);box-shadow:0 0 0 1px rgba(255,255,255,.04) inset}
+.hstage .hbtn b{font:700 15px Cinzel,serif;font-style:normal;letter-spacing:.06em;color:#f3ead8}
+.hstage .hbtn small{font:600 9.5px Inter,sans-serif;letter-spacing:.14em;color:#b3a78f}
+.hstage .hbtn:not(.soon){border-color:var(--hline)} .hstage .hbtn:not(.soon) b{color:#f3ead8}
+.hstage .homechamp b{font-family:Cinzel,serif;font-style:normal;font-weight:700;letter-spacing:.05em}
+.hstage .homechamp small{font-family:Inter,sans-serif;letter-spacing:.14em}
+.hstage .pedestal{border:2px dashed rgba(207,224,255,.6);background:rgba(10,12,34,.4)}
+.hstage .fmt{background:var(--hpanel);border:1px solid var(--hline)}
+.hstage .fmt button{font-family:Inter,sans-serif;font-weight:700;letter-spacing:.14em}
+.hstage .fmt button[aria-pressed="true"]{background:linear-gradient(180deg,#f2f7ff,#b9cdf5);color:#0c1430}
+.hstage .fmtrank{font-family:Inter,sans-serif}
+.hstage .go.play{font:700 30px Cinzel,serif;font-style:normal;letter-spacing:.12em;color:#1a1206;border-radius:14px;
+  background:linear-gradient(180deg,#ffe3a1,#e9b75a 55%,#c98d32);box-shadow:0 0 0 1px #fff3c9 inset,0 4px 0 #7a5016,0 0 24px rgba(255,200,100,.35)}
+.hstage .go.play small{font:700 10px Inter,sans-serif;letter-spacing:.16em;color:#3a2608;opacity:.85}
+.hstage .go.alt{font:700 12px Cinzel,serif;white-space:nowrap;font-style:normal;letter-spacing:.08em;background:var(--hpanel);border:1px solid var(--hline);box-shadow:none;color:#f3ead8}
