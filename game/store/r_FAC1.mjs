@@ -1,5 +1,5 @@
-// FAC1 (Arjun 21 Nov): the four factions (Tideseat, Emberseat, Stoneseat, Windseat) name the teams, the top bar's
-// letters (T E S W) and each side's three castles, which carry its element.
+// FAC1 (Arjun 21 Nov): the four sides (GODS1: Marina, Ash, Onyx, Skye; were Tideseat, Emberseat, Stoneseat, Windseat) name the teams, the top bar's
+// letters (M A O S) and each side's three castles, which carry its element.
 import { chromium } from 'playwright';
 import { open, frames } from './stage.mjs';
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
@@ -10,7 +10,7 @@ const o = await page.evaluate(async () => { const { G } = window.__fb, { TEAMS }
   const cs = G.holds.filter(h => h.kind === 'castle');
   return { pips: [...document.querySelectorAll('#pips .pip')].map(e => e.textContent).join(''), names: TEAMS.map(t => t.name),
     sides: [0, 1, 2, 3].map(c => cs.filter(h => h.side === c).map(h => h.name.replace('Castle ', '')).join('/')) }; });
-ok(o.names.join() === 'Tideseat,Emberseat,Stoneseat,Windseat', `factions: ${o.names}`);
-ok(o.pips === 'TESW', `top bar letters ${o.pips}`);
+ok(o.names.join() === 'Marina,Ash,Onyx,Skye', `factions: ${o.names}`);
+ok(o.pips === 'MAOS', `top bar letters ${o.pips}`);
 ok(o.sides.join() === 'Greywater/Frostgate/Mistmere,Ashford/Emberfell/Cinderhold,Thornwall/Stonebridge/Oakhelm,Highmoor/Windspire/Galecrest', `castles by faction (side = colour, as the nexus): ${o.sides.join(' | ')}`);
 await browser.close(); console.log(fails ? `${fails} FAILED` : 'ALL PASS'); process.exit(fails ? 1 : 0);

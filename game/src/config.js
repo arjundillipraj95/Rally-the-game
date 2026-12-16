@@ -5,13 +5,14 @@ import { UNITS } from './config/champs.js';
 import { HITFX } from './config/hitfx.js'; // (HIT3)
 const INF = UNITS.inf, HIT = UNITS.inf * UNITS.hit.foot, ARW = UNITS.inf * UNITS.hit.arrow; // (C1d: the baselines in hit points)
 
-// (FAC1, Arjun 21 Nov) the four factions that rose when the Crown fell, each faintly of an element: name (its letter on
-// the top bar), colour (`color`, where a colour is meant), element (`el`)
+// (GODS1, Arjun 16 Dec) the four sides are the four dragon gods, born when the Sun's light passed through the glass
+// Moon (FAC1's Tideseat/Emberseat/Stoneseat/Windseat retired): name (its letter on the top bar), colour (`color`,
+// where a colour is meant), element (`el`); colours from the style guide
 export const TEAMS = [
-  { name: 'Tideseat',  color: 'Blue',   el: 'water', hex: 0x3a5cf0, css: '#3a5cf0', pos: [-56,  56] },
-  { name: 'Emberseat', color: 'Red',    el: 'fire',  hex: 0xe0352b, css: '#e0352b', pos: [ 56, -56] },
-  { name: 'Stoneseat', color: 'Green',  el: 'earth', hex: 0x2fbf46, css: '#2fbf46', pos: [-56, -56] },
-  { name: 'Windseat',  color: 'Yellow', el: 'air',   hex: 0xf0c419, css: '#f0c419', pos: [ 56,  56] },
+  { name: 'Marina', color: 'Blue',   el: 'water', hex: 0x4a96ff, css: '#4a96ff', pos: [-56,  56] },
+  { name: 'Ash',    color: 'Red',    el: 'fire',  hex: 0xff5a43, css: '#ff5a43', pos: [ 56, -56] },
+  { name: 'Onyx',   color: 'Green',  el: 'earth', hex: 0x45c46c, css: '#45c46c', pos: [-56, -56] },
+  { name: 'Skye',   color: 'Yellow', el: 'air',   hex: 0xffd23a, css: '#ffd23a', pos: [ 56,  56] },
 ];
 
 
