@@ -7,7 +7,7 @@ const p = await b.newPage({ viewport: { width: 851, height: 393 } }); const errs
 await p.goto('http://127.0.0.1:8766/?fresh=1'); await p.waitForTimeout(6000);
 const home = await p.evaluate(async () => { const S = await import('/src/render/scene.js'), G = window.__fb.G; let spot = 0; S.scene.traverse(o => { if (o.isSpotLight) spot++; });
   const cap = G.units.find(u => u.demo && u.kind === 'captain'); return { spot, pose: cap && cap.posefx && cap.posefx.name, tag: (document.querySelector('.htag') || {}).textContent, sub: document.getElementById('playSub').textContent }; });
-ok(home.spot === 1, `home: one spotlight (${home.spot})`); ok(home.pose === 'smug', `home: the champion stands smug (${home.pose})`);
+ok(home.spot === 1, `home: one spotlight (${home.spot})`); ok(home.pose === 'crossArms', `home: Titus stands arms crossed (${home.pose})`);
 ok(/gods are bored/.test(home.tag || ''), 'home: the tagline'); ok(/0 mercy/.test(home.sub), `home: Play's line (${home.sub})`);
 await b.close();
 const b2 = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });

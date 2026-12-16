@@ -147,6 +147,7 @@ export function make(u) {
     for (let k = 0; k < Math.min(6, u.mega - 1); k++) { const p = new THREE.Mesh(new THREE.BoxGeometry(.05, .34, .07), wood); p.position.set((k % 2 ? 1 : -1) * (.09 + .03 * (k >> 1)), .02 + .07 * (k >> 1), (k % 3 - 1) * .06 - .1); p.rotation.set(.3 * (k % 3 - 1), 0, (k % 2 ? -1 : 1) * (.35 + .1 * k)); p.castShadow = true; R.bones.chest.add(p); } }
   const sc = (soldier ? SCALE * SOLDIER_SCALE : SCALE) * (u.mega ? megaScale(u.mega) : 1); // (OTHO5: the Mega grows with its count)
   R.root.scale.setScalar(sc);
+  if (own) { for (const hd of [R.bones && R.bones.hand_R, R.bones && R.bones.hand_L, R.bones && R.bones.foreArm_L]) if (hd) for (const c of hd.children) if (!c.isBone) c.userData.noFold = true; if (R.shield) R.shield.userData.noFold = true; } // (HOME2: a champion's weapon and shield stay their own pieces, so a pose can put them away)
   const fold = batchOn() ? foldGear(R, [R.shield, R.cape, R.slide]) : null; // (F17c: the spear's slide joint moves too: aimed and slid in his grip) // (F1b: his gear in one or two draws; ?f1=0 the old pieces)
   const h = { R, R2, cg, bowman, cl: own ? cl : null, fold, weapon, team, key: keyOf(u), run: 0, moveName: null, moveT: 0, hp: u.hp, blockHitT: -1, sc, mounted: !!u.mounted, U: null, legs: null };
   if (u.mounted) { // on the warhorse: the rider sits on the saddle, and the unit moves as one

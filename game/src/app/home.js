@@ -117,14 +117,13 @@ export function seedDemo() {
   }
   const [cx, cz] = gatePos(t, sp0, ex0); homeCap = mkUnit(G.myTi, cx, cz, 'captain'); homeCap.demo = true;
   const d = Math.hypot(cx, cz) || 1, lx = cx / d, lz = cz / d; // (the way he looks: back toward his castle and the camera)
-  homeCap.face = Math.atan2(lx, lz); homeCap.y = groundY(cx, cz);
+  homeCap.face = Math.atan2(lx, lz); homeCap.y = groundY(cx, cz) + .26; // (HOME2: up on his ledge)
   // his men, two ranks behind him
   // (kept clear of the two party places, 2.5 to each side of him: the rank close behind, the archers out wide)
   [[-1.3, -4.4, 'foot'], [0, -4.9, 'foot'], [1.3, -4.4, 'foot'], [-6.4, -4, 'arch'], [6.4, -4, 'arch']].forEach(([sp, ex, k]) => {
     const [x, z] = gatePos(t, sp0 + sp, ex0 - ex); const u = mkUnit(G.myTi, x, z, k); u.face = homeCap.face; u.demo = true;
   });
-  homeCap.posefx = { name: 'smug', t: G.T, until: 1e12 }; // (HOME2: chin up, chest out, sword on his shoulder)
-  spawnMeadow(cx, cz, lx, lz); homeLookOn(); // (HOME2: the eclipse, the moonlight and his spotlight)
+  clearMeadow(); homeLookOn(); // (HOME2: no meadow round him: he stands on a stone ledge under the eclipse, in his spotlight)
   partyFigs = []; setTimeout(placeParty, 0);
 }
 const _v = new THREE.Vector3();
@@ -132,16 +131,18 @@ function homeCamera(dt) {
   const c = homeCap; if (!c) { orbitCamera(demoT); return; }
   const d = Math.hypot(c.x, c.z) || 1, fx = c.x / d, fz = c.z / d, rx = -fz, rz = fx; // (from him toward the camera, and sideways)
   const wide = innerWidth / Math.max(1, innerHeight) > 1.5;
-  const want = homeView === 'champs' ? champSx : homeView === 'home' ? -2.2 : homeView === 'ward' || homeView === 'friends' ? (wide ? 1.7 : 1.3) : (wide ? -4.4 : -2.4); // (beside the sheet: right of the wardrobe, left of the setup)
+  const want = homeView === 'champs' ? champSx : homeView === 'home' ? -1.1 : homeView === 'ward' || homeView === 'friends' ? (wide ? 1.7 : 1.3) : (wide ? -4.4 : -2.4); // (beside the sheet: right of the wardrobe, left of the setup)
   homeV.sx += (want - homeV.sx) * Math.min(1, dt * 5);
   // the captain turns to face you, swaying a little in the wardrobe so the cape shows
   const sway = homeView === 'ward' || homeView === 'friends' || homeView === 'champs' ? Math.sin(demoT * .7) * .75 : Math.sin(demoT * .3) * .12;
   c.face = Math.atan2(fx, fz) + (homeView === 'champs' ? champYaw : sway); c.vx = c.vz = 0;
   if (homeView !== 'champs') champYaw *= Math.max(0, 1 - dt * 4); // (turned back to face you after)
-  const gy = groundY(c.x, c.z), dist = homeView === 'champs' ? 6.2 : homeView === 'ward' || homeView === 'friends' ? 5.2 : 6.4, ty = gy + (homeView === 'ward' || homeView === 'friends' ? 1.3 : 1.45);
+  const gy = groundY(c.x, c.z), dist = homeView === 'champs' ? 6.2 : homeView === 'ward' || homeView === 'friends' ? 5.2 : 4.8, ty = gy + (homeView === 'ward' || homeView === 'friends' ? 1.3 : 1.45);
   const tx = c.x + rx * homeV.sx, tz = c.z + rz * homeV.sx;
-  camera.position.set(tx + fx * dist, ty + 1.15, tz + fz * dist);
-  camera.lookAt(tx, ty, tz);
+  if (homeView === 'home') c.face = Math.atan2(tx + fx * dist - c.x, tz + fz * dist - c.z) + sway; // (HOME2: square to the camera, not to the slide)
+  const up = homeView === 'home' ? .55 : 1.15; // (HOME2: on the home, a little lower: looking up at him)
+  camera.position.set(tx + fx * dist, ty + up, tz + fz * dist);
+  camera.lookAt(tx, ty + (homeView === 'home' ? .25 : 0), tz);
   if (homeView === 'champs') { // (MENU2: slide until he stands in the middle of the screen's model window)
     const m = $('csModel'), r = m && m.getBoundingClientRect();
     if (r && r.width) { camera.updateMatrixWorld(); _v.set(c.x, gy + 1.2, c.z).project(camera); const px = (_v.x + 1) / 2 * innerWidth; champSx -= (px - (r.left + r.width / 2)) / innerWidth * 6 * Math.min(1, dt * 6); champSx = Math.max(-9, Math.min(9, champSx)); }
@@ -201,8 +202,20 @@ export function homeInfo() {
   const same = others.filter(m => (m.ch || '') === me), note = $('twoNote');
   note.hidden = !same.length; if (same.length) note.textContent = `${same.length + 1} × ${name}: ${same.length > 1 ? 'two of you pick' : 'one of you picks'} another in the lobby`;
 }
+// (HOME2) each champion's stance on the stage, and what they do every few seconds
+const HOME_POSE = { titus: ['crossArms', 'crossNod', 1.1], hrolf: ['hornHold', 'hornSwig', 2.2] };
+let flourishAt = 6, flourishT = -1;
+function homePose() {
+  const c = homeCap; if (!c) return;
+  const [hold, fl, dur] = HOME_POSE[(G.champs || [])[G.myTi]] || ['proud', null, 0];
+  if (fl && flourishT < 0 && demoT > flourishAt) flourishT = demoT;
+  if (flourishT >= 0 && demoT - flourishT > dur) { flourishT = -1; flourishAt = demoT + 6 + Math.random() * 3; }
+  const name = flourishT >= 0 ? fl : hold;
+  if (!c.posefx || c.posefx.name !== name) c.posefx = { name, t: G.T, until: 1e12 };
+  if (flourishT >= 0) c.posefx.t = G.T - (demoT - flourishT); // (the home's clock stands still: play the flourish on ours)
+}
 export function demo(dt) {
-  demoT += dt;
+  demoT += dt; homePose();
   drawSoldiers(G.units, dt); updateMeadow(dt);
   drawHorses([], dt);
   drawEffects();

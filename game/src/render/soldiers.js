@@ -441,7 +441,7 @@ export function stateOf(u) {
   return a;
 }
 export const ringFor = u => {
-  if (u.kind !== 'captain') return null;
+  if (u.kind !== 'captain' || u.demo) return null; // (HOME2: no battle ring on the home stage)
   if (u.ti === G.myTi) return 'me';
   if (u.ti < ARMIES) return 'c' + colorOf(u.ti); // (CAM1: every champion, in his faction's colour; CAM2: both cameras)
   if (!isFfa() && !isEnemyTi(u.ti, G.myTi)) return 'ally';

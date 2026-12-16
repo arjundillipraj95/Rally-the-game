@@ -13,8 +13,22 @@ const TWO = { LeftArm: [-.7, 0, -.7], LeftForeArm: [-.6, 0, 0], Spine: [.08, 0, 
 // (HOME2, Arjun 16 Dec) the home stage: smug. Chin up, chest out, weight on one hip, the weapon resting on his shoulder
 const SMUG = { Head: [-.22, .2, .1], Neck: [-.06, 0, 0], Spine: [-.12, 0, 0], Spine2: [-.07, 0, 0], Hips: [0, 0, .05], RightUpLeg: [0, 0, -.1], LeftUpLeg: [0, 0, .04],
   RightArm: [-1.4, 0, -.4], RightForeArm: [-2.0, 0, 0], LeftArm: [.75, 0, .3], LeftForeArm: [.5, 0, 0] };
+// (HOME2) each champion's stance on the home stage, and the little thing they do every few seconds
+const CROSS = { Hips: [0, .55, 0], RightArm: [-.8, .2, 0], RightForeArm: [-.3, 1.6, 0], LeftArm: [-.8, -.2, 0], LeftForeArm: [-.3, -1.6, 0], Head: [-.18, 0, 0], Spine: [-.1, 0, 0],
+  LeftUpLeg: [0, 0, -.12], RightUpLeg: [0, 0, .12] };
+const NOD = { ...CROSS, Head: [.05, 0, 0] };
+const PROUD = { Head: [-.2, .12, .06], Neck: [-.05, 0, 0], Spine: [-.12, 0, 0], Spine2: [-.06, 0, 0] };
+const HORNHOLD = { RightArm: [-1.3, 0, -.35], RightForeArm: [-1.1, 0, 0], Spine: [-.16, 0, 0], Spine2: [-.08, 0, 0], Head: [-.12, .15, .1], LeftArm: [.1, 0, .25] };
 export const POSES = {
   smug: { keys: [[0, SMUG], [1, SMUG]] },
+  // (HOME2) everyone else for now: chin up, chest out (their own stances come next: Devi, Sigrun, Otho)
+  proud: { keys: [[0, PROUD], [1, PROUD]] },
+  // Titus: upright, arms crossed, chin up, sword and shield put away; now and then a slow, unimpressed nod
+  crossArms: { hide: true, keys: [[0, CROSS], [1, CROSS]] },
+  crossNod: { hide: true, keys: [[0, CROSS], [.35, NOD], [.6, NOD], [1.1, CROSS]] },
+  // Hrolf: the horn at his belly, belly out; now and then a long swig
+  hornHold: { prop: 'horn', keys: [[0, HORNHOLD], [1, HORNHOLD]] },
+  hornSwig: { prop: 'horn', keys: [[0, HORNHOLD], [.3, LIFT], [.7, CHUG], [1.7, CHUG], [2.2, HORNHOLD]] },
   // (HROLF2) the rammers: both arms forward and in, gripping the ram's beam at the waist (held while they live)
   carry: { keys: [[0, CARRY], [1, CARRY]] },
   // (Arjun 10 Dec) Otho: the crossbow hold (held while he lives, out of duels), and its kick on each shot

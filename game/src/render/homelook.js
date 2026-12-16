@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { scene, nightLook } from './scene.js';
 
 const GODS = ['#ff5a43', '#4a96ff', '#45c46c', '#ffd23a'];
-let sky = null, spot = null, cone = null, pool = null, on = false;
+let sky = null, spot = null, cone = null, pool = null, ledge = null, on = false;
 
 // the eclipse, drawn once: moon in the upper middle, corona round it, four rays fanning down; transparent around it
 function eclipseTexture() {
@@ -51,7 +51,7 @@ function glowTexture() {
 function build() {
   sky = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: eclipseTexture(), transparent: true, depthWrite: false, fog: false }));
   sky.renderOrder = -5; // (behind everything nearer than it: his castle stands in front of it) sky.frustumCulled = false;
-  spot = new THREE.SpotLight(0xfff1d6, 60, 16, .36, .55, 1.3); spot.castShadow = false;
+  spot = new THREE.SpotLight(0xfff1d6, 70, 16, .28, .5, 1.3); spot.castShadow = false;
   // the beam you can see: an open cone, brightest at the top
   const cg = new THREE.CylinderGeometry(.15, 2.1, 8, 32, 1, true); cg.translate(0, -4, 0);
   const cols = []; const p = cg.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 - (p.getY(i) + 8) / 8; cols.push(k, k, k); }
@@ -59,14 +59,19 @@ function build() {
   cone = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ color: 0xfff1d6, vertexColors: true, transparent: true, opacity: .06, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
   pool = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.4), new THREE.MeshBasicMaterial({ map: glowTexture(), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false }));
   pool.rotation.x = -Math.PI / 2;
+  // the stone ledge he stands on: a low, rough slab of dark rock
+  const lg = new THREE.CylinderGeometry(2.6, 3.1, .5, 18, 1); const lp = lg.attributes.position;
+  for (let i = 0; i < lp.count; i++) { const a = Math.atan2(lp.getZ(i), lp.getX(i)), r = 1 + .08 * Math.sin(a * 5) + .05 * Math.sin(a * 11); lp.setX(i, lp.getX(i) * r); lp.setZ(i, lp.getZ(i) * r); if (lp.getY(i) > 0) lp.setY(i, lp.getY(i) + .04 * Math.sin(a * 7)); }
+  lg.computeVertexNormals();
+  ledge = new THREE.Mesh(lg, new THREE.MeshStandardMaterial({ color: 0x3a3646, roughness: .95 })); ledge.receiveShadow = true;
 }
 export function homeLookOn() {
   if (!sky) build();
-  if (!on) { scene.add(sky, spot, spot.target, cone, pool); on = true; }
+  if (!on) { scene.add(sky, spot, spot.target, cone, pool, ledge); on = true; }
   nightLook(1); // (the valley by moonlight: the fill stays up so he reads)
 }
 export function homeLookOff() {
-  if (!on) return; scene.remove(sky, spot, spot.target, cone, pool); on = false;
+  if (!on) return; scene.remove(sky, spot, spot.target, cone, pool, ledge); on = false;
 }
 const _d = new THREE.Vector3();
 // each frame on the home: the eclipse hangs far behind him, square to the camera; the spotlight stays over his head
@@ -74,8 +79,8 @@ export function homeLookTick(camera, cap) {
   if (!on || !cap) return;
   const y = cap.y || 0;
   _d.set(cap.x - camera.position.x, 0, cap.z - camera.position.z).normalize();
-  const D = 75, h = y + 2, R = 12; sky.position.set(cap.x + _d.x * D - _d.z * R, h, cap.z + _d.z * D + _d.x * R); // (a little to his right: the moon over the middle of the screen)
-  sky.scale.set(89, 67, 1); sky.lookAt(camera.position.x, h, camera.position.z);
+  const D = 30, h = y + 1.5, R = 3; sky.position.set(cap.x + _d.x * D - _d.z * R, h, cap.z + _d.z * D + _d.x * R); // (a little to his right: the moon over the middle of the screen)
+  sky.scale.set(36, 27, 1); sky.lookAt(camera.position.x, h, camera.position.z);
   spot.position.set(cap.x, y + 8.5, cap.z); spot.target.position.set(cap.x, y, cap.z); spot.target.updateMatrixWorld();
-  cone.position.set(cap.x, y + 8.5, cap.z); pool.position.set(cap.x, y + .04, cap.z);
+  cone.position.set(cap.x, y + 8.5, cap.z); pool.position.set(cap.x, y + .28, cap.z); ledge.position.set(cap.x, y + .02, cap.z);
 }

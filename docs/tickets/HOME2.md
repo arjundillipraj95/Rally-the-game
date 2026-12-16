@@ -14,4 +14,12 @@ Done:
   Text from the voice guide: "The gods are bored. Go entertain them.", "Fighting tonight", "12 players. 4 gods. 0 mercy."
 - Test: store/r_HOME2.mjs. crown2sim runs a full match.
 
-Open: the rest of the game keeps the old look until each screen gets its pass. The pose is one for every champion.
+Second pass (Arjun 16 Dec): camera closer and lower, him square to it; a dark stone ledge, no meadow (flowers, sheep);
+no battle ring on the home captain (`ringFor`: demo); eclipse closer (the Moon a halo behind his head); spotlight tighter.
+Per-champion stances (`HOME_POSE` in app/home.js, poses in config/poses.js), each with a flourish every 6–9 s:
+Titus `crossArms` (arms crossed, sword and shield put away via the pose's `hide`) and a slow nod; Hrolf `hornHold`
+(horn at his side, belly out) and a long swig. Others `proud` for now. To make `hide` work, a champion's hand
+pieces are no longer folded into his batched mesh (render/heroload.js: `noFold`; a few more draws per champion).
+
+Next (fresh chat): Devi bow on her shoulder, hand on hip, checks an arrow; Sigrun leans on her axe, spins it onto her
+shoulder; Otho inspects his hand ballista. No mounts on the home. Rest of the game keeps the old look for now.

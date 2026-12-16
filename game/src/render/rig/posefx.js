@@ -27,10 +27,18 @@ function prop(R, on) {
   if (!R.horn || !!R.propOn === on) return; R.propOn = on; R.horn.visible = on;
   for (const c of R.bones.hand_R.children) if (!c.isBone && c !== R.horn) { if (on) { c.userData.wasVis = c.visible; c.visible = false; } else if (c.userData.wasVis != null) c.visible = c.userData.wasVis; }
 }
+// (HOME2) a pose with `hide`: both hands empty (sword, shield, bow put away) while it lasts, e.g. arms crossed
+function empty(R, on) {
+  if (!on && !R.hidOn) return; R.hidOn = on;
+  for (const hd of [R.bones.hand_R, R.bones.hand_L, R.bones.foreArm_L]) if (hd) for (const c of hd.children) { if (c.isBone || c === R.horn) continue;
+    c.traverse(m => { if (!m.isMesh) return; // (mesh by mesh, every frame: the gear code shows and hides their groups)
+      if (on) { if (m.userData.hidVis == null) m.userData.hidVis = m.visible; m.visible = false; }
+      else if (m.userData.hidVis != null) { m.visible = m.userData.hidVis; m.userData.hidVis = null; } }); }
+}
 export function poseFx(R, u, T, top) {
-  const P = u.posefx; if (!P || !R.mx) { if (R.propOn) prop(R, false); return; }
-  const turns = poseAt(P, T); if (!turns) { u.posefx = null; prop(R, false); return; }
-  prop(R, POSES[P.name].prop === 'horn');
+  const P = u.posefx; if (!P || !R.mx) { if (R.propOn) prop(R, false); if (R.hidOn) empty(R, false); return; }
+  const turns = poseAt(P, T); if (!turns) { u.posefx = null; prop(R, false); empty(R, false); return; }
+  prop(R, POSES[P.name].prop === 'horn'); empty(R, !!POSES[P.name].hide);
   if (!turns.size) return;
   top.updateMatrixWorld(true); top.getWorldQuaternion(_r);
   for (const [n, v] of turns) {
