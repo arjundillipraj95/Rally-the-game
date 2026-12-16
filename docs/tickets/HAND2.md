@@ -36,6 +36,9 @@ Status: built (not shipped)
    - Change r_HAND1's battle check from "hands as the model holds them" to "hands at Titus's battle grip", because HAND2 changes that on purpose.
    - Add shot_HAND2: before and after close-ups of every weapon hand in battle, plus 851x393 views.
 
+## Follow-up (Arjun 16 Dec, "do it")
+Weapons fitted to each champion's own hand: each handle turned along the knuckle line, placed in the hole the closed hand leaves, and the hand closed only as far as the handle is thick (render/rig/gripfit.js). Otho's crossbow stock hangs from his right fist. r_HAND2 measures the gap between each handle and the hand's skin.
+
 ## Done when
 store/r_HAND2.mjs passes:
 - each of the five champion bodies has 30 bones

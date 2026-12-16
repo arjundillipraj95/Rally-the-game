@@ -3,6 +3,7 @@
 // Each bone turns about its own x axis (+ closes). Bodies without the bones are left as they are.
 import * as THREE from 'three';
 import { HAND_SHAPES, BATTLE_HANDS } from '../../config/hands.js';
+import { fitGrip } from './gripfit.js';
 const PARTS = ['Fingers1', 'Fingers2', 'Thumb1', 'Thumb2'], X = new THREE.Vector3(1, 0, 0), _q = new THREE.Quaternion();
 const SIDES = { R: 'Right', L: 'Left' };
 
@@ -12,7 +13,7 @@ export function setHands(R, shapes) {
   if (!shapes && !R.handsOn) return;
   R.handsOn = !!shapes;
   for (const s of ['R', 'L']) {
-    const want = shapes && HAND_SHAPES[typeof shapes === 'string' ? shapes : shapes[s]];
+    const nm = shapes && (typeof shapes === 'string' ? shapes : shapes[s]), want = Array.isArray(nm) ? nm : nm && HAND_SHAPES[nm]; // (HAND2: or the turns themselves, a fitted grip)
     PARTS.forEach((p, i) => {
       const b = R.mx[SIDES[s] + p]; if (!b) return;
       const u = b.userData; if (!u.q0) { u.q0 = b.quaternion.clone(); if (u.curl == null) u.curl = 0; }
@@ -36,14 +37,29 @@ export function gripCentre(R, side, shape) {
   return new THREE.Vector3().crossVectors(n, a).multiplyScalar(b.lengthSq()).add(new THREE.Vector3().crossVectors(b, n).multiplyScalar(a.lengthSq())).multiplyScalar(1 / (2 * nn)).add(T);
 }
 // HAND2: a piece hung on a hand socket moved so its origin (its grip) sits where the hand closes round it; `with` move along.
-// slide = false: not along the socket's z (a sword or axe keeps its reach: it moves across its handle, not along it)
-function seat(R, side, sock, piece, shape, withIt = [], slide = true) {
+// turn = true: a sword, axe or tool, its handle along its socket's z: turned (about its grip) so the handle lies along the
+// knuckles' line, the way a fist holds a handle; its blade keeps to the side it pointed. Not slid along the handle either.
+const _r = new THREE.Quaternion(), _sq = new THREE.Quaternion(), _sqi = new THREE.Quaternion();
+function seat(R, side, sock, piece, shape, withIt = [], turn = false) {
   const C = gripCentre(R, side, shape); if (!C) return;
-  sock.updateMatrix(); const d = C.sub(piece.position.clone().applyMatrix4(sock.matrix)).applyQuaternion(sock.quaternion.clone().invert()).multiplyScalar(1 / sock.scale.x);
-  if (!slide) d.z = 0;
+  sock.updateMatrix(); _sq.copy(sock.quaternion); _sqi.copy(_sq).invert(); const k = 1 / sock.scale.x;
+  const Cs = C.clone().sub(sock.position).applyQuaternion(_sqi).multiplyScalar(k); // (where it closes, in the socket's space)
+  if (turn) {
+    const f1 = R.mx[SIDES[side] + 'Fingers1'], kn = new THREE.Vector3(1, 0, 0).applyQuaternion(f1.userData.q0 || f1.quaternion).applyQuaternion(_sqi), ax = new THREE.Vector3(0, 0, 1).applyQuaternion(piece.quaternion);
+    const at = piece.position.clone(); if (kn.dot(ax) < 0) kn.negate();
+    _r.setFromUnitVectors(ax.normalize(), kn.normalize()); piece.userData.gripTurn = 2 * Math.acos(Math.min(1, Math.abs(_r.w)));
+    for (const o of [piece, ...withIt]) { o.position.sub(at).applyQuaternion(_r).add(at); o.quaternion.premultiply(_r); }
+  }
+  const d = Cs.sub(piece.position); if (turn) { const ax = new THREE.Vector3(0, 0, 1).applyQuaternion(piece.quaternion); d.addScaledVector(ax, -d.dot(ax)); }
   for (const o of [piece, ...withIt]) o.position.add(d);
-  (R.held || (R.held = [])).push({ side, piece, shape, slide }); // (what sits where, for the checks)
+  // then fitted to his own skin: the handle through the hole his hand leaves, the hand shut only as far as it is thick
+  const memo = FITS.get(R.S) || (FITS.set(R.S, new Map()), FITS.get(R.S)), key = side + (R.held ? R.held.length : 0);
+  if (!memo.has(key)) memo.set(key, shape === 'hold' && turn ? fitGrip(R, side, piece, turn ? new THREE.Vector3(0, 0, 1).applyQuaternion(piece.quaternion).applyQuaternion(_sq).normalize() : null, gripCentre(R, side, shape)) : null);
+  const F = memo.get(key);
+  if (F) { const m = F.move.clone().applyQuaternion(_sqi).multiplyScalar(k); for (const o of [piece, ...withIt]) o.position.add(m); (R.gripShape || (R.gripShape = {}))[side] = F.shape; }
+  (R.held || (R.held = [])).push({ side, piece, shape, turn, fit: F }); // (what sits where, for the checks)
 }
+const FITS = new WeakMap(); // (per body, hand and piece: worked out once)
 // HAND2: a champion's battle hands (config BATTLE_HANDS), and what he holds seated in them: his sword or axe (and the marks
 // its swoosh follows), her bow, Otho's duel tools, Hrolf's horn. Otho's crossbow is placed by its own aim (heroes.js).
 export function gripHands(R, cl, cg) {
@@ -51,14 +67,21 @@ export function gripHands(R, cl, cg) {
   R.battleHands = B;
   const hr = R.bones.hand_R, hl = R.bones.hand_L, marks = hr.children.filter(c => /^blade_/.test(c.name));
   const weapon = hr.children.find(c => !c.isBone && !/^blade_/.test(c.name) && c !== R.horn && c !== R.xbow && !(cg && (c === cg.arrow || (cg.tools || []).includes(c))));
-  if (weapon && weapon.visible) seat(R, 'R', hr, weapon, B.R, marks, false);
+  if (weapon && weapon.visible) seat(R, 'R', hr, weapon, B.R, marks, true);
   if (R.horn) seat(R, 'R', hr, R.horn, 'wrap');
   if (cg && cg.bow && cg.bow !== R.xbow) seat(R, 'L', hl, cg.bow, B.L);
-  if (cg && cg.tools) cg.tools.forEach(t => seat(R, t.parent === hl ? 'L' : 'R', t.parent, t, 'grip'));
+  if (cg && cg.tools) cg.tools.forEach(t => seat(R, t.parent === hl ? 'L' : 'R', t.parent, t, 'hold', [], true));
 }
 // HAND2: the shapes his hands take now: a pose's own, hand by hand, over his battle hands (his duel ones in a duel)
 export function handsNow(R, u, pose) {
-  const B = R.battleHands, base = B ? (u && u.duelId && B.duel ? B.duel : B) : null;
+  const B = R.battleHands, b0 = B ? (u && u.duelId && B.duel ? B.duel : B) : null, G = R.gripShape;
+  const base = b0 && G ? { R: b0.R === 'hold' && G.R ? G.R : b0.R, L: b0.L === 'hold' && G.L ? G.L : b0.L } : b0; // (HAND2: a hold, as fitted to what he holds)
   if (!pose) return base; if (typeof pose === 'string') return pose;
   return base ? { R: pose.R || base.R, L: pose.L || base.L } : pose;
+}
+// HAND2: where a hand closes round a handle now, in the world (Otho's crossbow stock goes there); null without hand bones
+export function gripWorld(R, side) {
+  if (!R.mx || !R.mx[SIDES[side] + 'Fingers1']) return null;
+  const at = (R.gripAt || (R.gripAt = {}))[side] || (R.gripAt[side] = gripCentre(R, side, 'hold')); if (!at) return null;
+  return R.mx[SIDES[side] + 'Hand'].localToWorld(at.clone());
 }

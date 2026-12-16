@@ -24,10 +24,10 @@ const b2 = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }
 const q = await open(b2, 851, 393, { q: '?crown2=1' }); q.on('pageerror', e => errs.push(e.message));
 await q.click('#segMode button[data-v="crown"]'); await q.click('#goBtn'); await frames(q, 30);
 const bat = await q.evaluate(async parts => {
-  const { HAND_SHAPES } = await import('/src/config/hands.js'), G = window.__fb.G; let n = 0, worst = 0;
+  const { HAND_SHAPES } = await import('/src/config/hands.js'), H = await import('/src/render/rig/hands.js'), G = window.__fb.G; let n = 0, worst = 0;
   for (const u of G.units) { const L = window.__live.get(u), R = L && L.R; if (!R || !R.mx || !R.mx.RightFingers1 || u.posefx || !R.battleHands) continue; n++;
-    const sh = u.duelId && R.battleHands.duel ? R.battleHands.duel : R.battleHands;
-    parts.forEach((nm, i) => { const bn = R.mx[nm], d = bn.userData.q0.clone().invert().multiply(bn.quaternion); worst = Math.max(worst, Math.abs(2 * Math.atan2(d.x, d.w) - (HAND_SHAPES[sh[i < 4 ? 'R' : 'L']][i % 4] - bn.userData.curl))); }); }
+    const sh = H.handsNow(R, u, null); // (HAND2: a hold as fitted)
+    parts.forEach((nm, i) => { const bn = R.mx[nm], d = bn.userData.q0.clone().invert().multiply(bn.quaternion); worst = Math.max(worst, Math.abs(2 * Math.atan2(d.x, d.w) - ((w => Array.isArray(w) ? w : HAND_SHAPES[w])(sh[i < 4 ? "R" : "L"])[i % 4] - bn.userData.curl))); }); }
   return { n, worst };
 }, PARTS);
 ok(bat.n >= 1, `battle: champions with hand bones on the field (${bat.n})`);
