@@ -18,6 +18,7 @@ import { champOf, CHAMPS } from '../champions/index.js';
 import { warHorse, cloneHorse } from './warhorse.js';
 import { tierLook, archerQuiver } from './rig/tierlook.js';
 import { loadChampGear, champGear, champHorse, horseNamed, archerBow } from './rig/champgear.js';
+import { gripHands } from './rig/hands.js'; // (HAND2)
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { legsOf, isWolf } from './herohorse.js';
 import { wolfRig } from './wolf.js';
@@ -136,7 +137,7 @@ export function make(u) {
   const bowman = !!ab && archerBow(R, champOf(u.ti).look); // (ARCH2: every clip archer: the bow in the left fist, the bow clips)
   if (own && cl.doubleSide) R.root.traverse(o => { if (o.isSkinnedMesh) o.material.side = THREE.DoubleSide; }); // (Arjun 10 Dec: Otho's cloak seen from inside too)
   if (own && cl.cloakBand) cloakBand(R.root, cl.cloakBand); // (Arjun 10 Dec: his cloak in its own colour, the faction's only a border)
-  const cg = own ? champGear(R, cl) : null; // (C4i: her bow and arrows, her clip names)
+  const cg = own ? champGear(R, cl) : null; if (own) gripHands(R, cl, cg); // (C4i: her bow and arrows, her clip names) (HAND2: held in a closed grip)
   let R2 = null; if (rm) { // (HROLF1) the second man beside the first, the ram at their hands between them; he moves as the first does (heroes.js)
     R2 = rigClip(rm, { team, weapon: 'sword', pack: { noShield: true, noHelmet: true, swordRaw: new THREE.Group() } }); R2.root.position.set(RAMMERS.gap, 0, 0); R.root.add(R2.root);
     const log = SRC.champShields.ram_hrolf ? SRC.champShields.ram_hrolf.clone(true) : null; if (log) { log.position.set(RAMMERS.gap / 2, RAMMERS.y, 0); log.scale.setScalar(RAMMERS.s); R.root.add(log); R.ramLog = log; }

@@ -30,8 +30,8 @@ export const POSES = {
   crossArms: { hide: true, lift: .3, aim: CROSSAIM, aimYaw: -.5, hands: 'grip', keys: [[0, CROSS], [1, CROSS]] },
   crossNod: { hide: true, lift: .3, aim: CROSSAIM, aimYaw: -.5, hands: 'grip', keys: [[0, CROSS], [.35, NOD], [.6, NOD], [1.1, CROSS]] },
   // Hrolf: the horn at his belly, belly out; now and then a long swig
-  hornHold: { prop: 'horn', keys: [[0, HORNHOLD], [1, HORNHOLD]] },
-  hornSwig: { prop: 'horn', keys: [[0, HORNHOLD], [.3, LIFT], [.7, CHUG], [1.7, CHUG], [2.2, HORNHOLD]] },
+  hornHold: { prop: 'horn', hands: { R: 'wrap' }, keys: [[0, HORNHOLD], [1, HORNHOLD]] },
+  hornSwig: { prop: 'horn', hands: { R: 'wrap' }, keys: [[0, HORNHOLD], [.3, LIFT], [.7, CHUG], [1.7, CHUG], [2.2, HORNHOLD]] },
   // (HROLF2) the rammers: both arms forward and in, gripping the ram's beam at the waist (held while they live)
   carry: { keys: [[0, CARRY], [1, CARRY]] },
   // (Arjun 10 Dec) Otho: the crossbow hold (held while he lives, out of duels), and its kick on each shot
@@ -44,11 +44,11 @@ export const POSES = {
   // a roar: chest out, head back, both arms flung wide (Berserkergang; Sigrun after the Hunt's kill)
   roar: { keys: [[0, {}], [.18, ROAR], [1, ROAR], [1.3, {}]] },
   // Last Round's wind-up (.75 s): the horn up to his lips, then tipped back and chugged; prop: the horn in his fist
-  chug: { prop: 'horn', keys: [[0, {}], [.2, LIFT], [.6, CHUG], [.8, CHUG]] },
+  chug: { prop: 'horn', hands: { R: 'wrap' }, keys: [[0, {}], [.2, LIFT], [.6, CHUG], [.8, CHUG]] },
   // ...and the belch: forward over his belly, arms out
   belch: { keys: [[0, CHUG], [.12, { Spine: [.3, 0, 0], Spine2: [.15, 0, 0], Head: [.2, 0, 0], RightArm: [-.3, 0, -.6], LeftArm: [-.3, 0, .6] }], [.7, { Spine: [.3, 0, 0], Spine2: [.15, 0, 0], Head: [.2, 0, 0], RightArm: [-.3, 0, -.6], LeftArm: [-.3, 0, .6] }], [1, {}]] },
   // A Round for the Table: the horn raised high for the toast
-  toast: { prop: 'horn', keys: [[0, {}], [.25, { RightArm: [-3.1, 0, -.35], RightForeArm: [.2, 0, 0], Spine: [-.12, 0, 0], Head: [-.25, 0, 0] }], [1.1, { RightArm: [-3.1, 0, -.35], RightForeArm: [.2, 0, 0], Spine: [-.12, 0, 0], Head: [-.25, 0, 0] }], [1.4, {}]] },
+  toast: { prop: 'horn', hands: { R: 'wrap' }, keys: [[0, {}], [.25, { RightArm: [-3.1, 0, -.35], RightForeArm: [.2, 0, 0], Spine: [-.12, 0, 0], Head: [-.25, 0, 0] }], [1.1, { RightArm: [-3.1, 0, -.35], RightForeArm: [.2, 0, 0], Spine: [-.12, 0, 0], Head: [-.25, 0, 0] }], [1.4, {}]] },
   // Tiger's volley: feet wide, leaning back into the draw (held with `until`)
   volleyBrace: { keys: [[0, {}], [.25, BRACE], [.3, BRACE]] },
   // Ram of Cassius (act 'ram', while it lasts): bent lower into it, the scutum driven out at arm's length

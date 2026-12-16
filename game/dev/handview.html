@@ -22,11 +22,14 @@ window.paintJ = () => { const CC = { Fingers1: [0, 1, 0], Fingers2: [0, .3, 1], 
     for (let i = 0; i < J.count; i++) { let c = [.85, .85, .85], left = 1; for (let k = 0; k < 4; k++) { const n = sk.bones[[J.getX(i),J.getY(i),J.getZ(i),J.getW(i)][k]].name.replace(/^(Right|Left)/, ''), w = [W.getX(i),W.getY(i),W.getZ(i),W.getW(i)][k]; if (CC[n]) { left -= w; c = c.map((x, m) => x - .85 * w + CC[n][m] * w); } } col.set(c, i * 3); }
     o.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3)); o.material = new THREE.MeshLambertMaterial({ vertexColors: true }); }); };
 window.curl = (side, f1, f2, t1, t2) => { const X = new THREE.Vector3(1, 0, 0); [['Fingers1', f1], ['Fingers2', f2], ['Thumb1', t1], ['Thumb2', t2]].forEach(([n, a]) => { const b = bones[side + n]; b.userData.r0 ||= b.quaternion.clone(); b.quaternion.copy(b.userData.r0).multiply(new THREE.Quaternion().setFromAxisAngle(X, a)); }); };
+// (HAND2) the middle of the skin the hand's bones carry, posed as it is now
+const handMid = () => { const m = new THREE.Vector3(), v = new THREE.Vector3(); let n = 0; g.scene.traverse(o => { if (!o.isSkinnedMesh) return; const sk = o.skeleton, J = o.geometry.attributes.skinIndex, W = o.geometry.attributes.skinWeight;
+  for (let i = 0; i < J.count; i++) { let w = 0; const jj = [J.getX(i), J.getY(i), J.getZ(i), J.getW(i)], ww = [W.getX(i), W.getY(i), W.getZ(i), W.getW(i)]; for (let k = 0; k < 4; k++) if (new RegExp('^' + side + '(Hand|Fingers|Thumb)').test(sk.bones[jj[k]].name)) w += ww[k]; if (w > .5) { o.getVertexPosition(i, v); o.localToWorld(v); m.add(v); n++; } } }); return m.multiplyScalar(1 / Math.max(1, n)); };
 window.shoot = (pose) => {
   if (pose) pose(bones, THREE); g.scene.updateMatrixWorld(true);
-  const h = bones[side + 'Hand'].getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(...(window.OFF || [0, 0, 0])));
+  const h = (window.OFF === 'auto' ? handMid() : bones[side + 'Hand'].getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(...(window.OFF || [0, 0, 0])))); // (HAND2: 'auto' centres on the hand's own skin)
   const views = (window.V || [[0, 0, 1], [0, 1, .01], [side === 'Right' ? -1 : 1, 0, 0]]);
-  views.forEach((v, i) => { const cam = new THREE.OrthographicCamera(-.11, .11, .11, -.11, .01, 10); cam.position.copy(h).add(new THREE.Vector3(...v).normalize().multiplyScalar(.5)); if (Math.abs(v[1]) > .9) cam.up.set(0, 0, -1); cam.lookAt(h);
+  views.forEach((v, i) => { const cam = new THREE.OrthographicCamera(-(window.HALF || .11), window.HALF || .11, window.HALF || .11, -(window.HALF || .11), .01, 10); cam.position.copy(h).add(new THREE.Vector3(...v).normalize().multiplyScalar(.5)); if (Math.abs(v[1]) > .9) cam.up.set(0, 0, -1); cam.lookAt(h);
     const X = (i % 4) * 300, Y = 300 - Math.floor(i / 4) * 300; r.setViewport(X, Y, 300, 300); r.setScissor(X, Y, 300, 300); r.render(sc, cam); });
   return c.toDataURL('image/png'); };
 window.ready = true;

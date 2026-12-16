@@ -1,5 +1,5 @@
 // HAND1: Titus has hand bones (four a hand); on the home his crossed arms close his hands to the pose's shape;
-// in battle his hands stay as the model holds them (no pose, no shape); nothing errors.
+// in battle his hands take his battle shapes (HAND2: config/hands.js BATTLE_HANDS); nothing errors.
 import { chromium } from 'playwright';
 import { open, frames } from './stage.mjs';
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
@@ -23,13 +23,14 @@ await b.close();
 const b2 = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
 const q = await open(b2, 851, 393, { q: '?crown2=1' }); q.on('pageerror', e => errs.push(e.message));
 await q.click('#segMode button[data-v="crown"]'); await q.click('#goBtn'); await frames(q, 30);
-const bat = await q.evaluate(parts => {
-  const G = window.__fb.G; let n = 0, moved = 0;
-  for (const u of G.units) { const L = window.__live.get(u), R = L && L.R; if (!R || !R.mx || !R.mx.RightFingers1) continue; n++;
-    for (const nm of parts) { const bn = R.mx[nm], q0 = R.rest[R.list.indexOf(bn)].q; if (bn.quaternion.angleTo(q0) > .01) moved++; } }
-  return { n, moved };
+const bat = await q.evaluate(async parts => {
+  const { HAND_SHAPES } = await import('/src/config/hands.js'), G = window.__fb.G; let n = 0, worst = 0;
+  for (const u of G.units) { const L = window.__live.get(u), R = L && L.R; if (!R || !R.mx || !R.mx.RightFingers1 || u.posefx || !R.battleHands) continue; n++;
+    const sh = u.duelId && R.battleHands.duel ? R.battleHands.duel : R.battleHands;
+    parts.forEach((nm, i) => { const bn = R.mx[nm], d = bn.userData.q0.clone().invert().multiply(bn.quaternion); worst = Math.max(worst, Math.abs(2 * Math.atan2(d.x, d.w) - (HAND_SHAPES[sh[i < 4 ? 'R' : 'L']][i % 4] - bn.userData.curl))); }); }
+  return { n, worst };
 }, PARTS);
 ok(bat.n >= 1, `battle: champions with hand bones on the field (${bat.n})`);
-ok(bat.moved === 0, `battle: their hands as the model holds them (${bat.moved} bones turned)`);
+ok(bat.worst < .01, `battle: their hands at their battle shapes (HAND2; worst ${bat.worst.toFixed(4)} rad off)`);
 ok(!errs.length, 'no errors' + (errs.length ? ': ' + errs[0] : ''));
 console.log(fails ? `${fails} FAILED` : 'ALL PASS'); await b2.close(); process.exit(fails ? 1 : 0);
