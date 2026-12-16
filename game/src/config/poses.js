@@ -27,8 +27,8 @@ export const POSES = {
   // (HOME2) everyone else for now: chin up, chest out (their own stances come next: Devi, Sigrun, Otho)
   proud: { keys: [[0, PROUD], [1, PROUD]] },
   // Titus: upright, arms crossed, chin up, sword and shield put away; now and then a slow, unimpressed nod
-  crossArms: { hide: true, lift: .3, aim: CROSSAIM, aimYaw: -.5, keys: [[0, CROSS], [1, CROSS]] },
-  crossNod: { hide: true, lift: .3, aim: CROSSAIM, aimYaw: -.5, keys: [[0, CROSS], [.35, NOD], [.6, NOD], [1.1, CROSS]] },
+  crossArms: { hide: true, lift: .3, aim: CROSSAIM, aimYaw: -.5, hands: 'grip', keys: [[0, CROSS], [1, CROSS]] },
+  crossNod: { hide: true, lift: .3, aim: CROSSAIM, aimYaw: -.5, hands: 'grip', keys: [[0, CROSS], [.35, NOD], [.6, NOD], [1.1, CROSS]] },
   // Hrolf: the horn at his belly, belly out; now and then a long swig
   hornHold: { prop: 'horn', keys: [[0, HORNHOLD], [1, HORNHOLD]] },
   hornSwig: { prop: 'horn', keys: [[0, HORNHOLD], [.3, LIFT], [.7, CHUG], [1.7, CHUG], [2.2, HORNHOLD]] },

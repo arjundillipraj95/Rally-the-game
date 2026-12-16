@@ -1,0 +1,33 @@
+<!-- HAND1 (dev): one body on its own, for store/shot_HAND.mjs (looking at and colouring its hands). Not part of the game. -->
+<!doctype html><html><body style="margin:0;background:#222"><canvas id=c width=1200 height=600></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+const q = new URLSearchParams(location.search), file = q.get('f') || 'titus_anim', side = q.get('s') || 'Right';
+const r = new THREE.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true }); r.setScissorTest(true);
+const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2.2)); const dl = new THREE.DirectionalLight(0xffffff, 1.5); dl.position.set(1, 2, 3); sc.add(dl);
+const g = await new GLTFLoader().loadAsync('/models/' + file + '.glb'); sc.add(g.scene); g.scene.updateMatrixWorld(true);
+window.G = g; const bones = {}; g.scene.traverse(o => { if (o.isBone) bones[o.name] = o; }); window.B = bones;
+// paint: fn(local [along, fwd, up] from the hand joint, in metres) -> [r,g,b] or null
+window.paint = (fn) => { g.scene.traverse(o => { if (!o.isSkinnedMesh) return;
+  const sk = o.skeleton, hi = sk.bones.findIndex(b => b.name === side + 'Hand'), fi = sk.bones.findIndex(b => b.name === side + 'ForeArm');
+  const H = new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[hi].clone().invert()), F = new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[fi].clone().invert());
+  const a = H.clone().sub(F).normalize(), f = new THREE.Vector3(0, 0, 1), u = new THREE.Vector3(); f.addScaledVector(a, -f.dot(a)).normalize(); u.crossVectors(a, f); if (u.y < 0) u.negate();
+  const P = o.geometry.attributes.position, J = o.geometry.attributes.skinIndex, W = o.geometry.attributes.skinWeight, col = new Float32Array(P.count * 3), v = new THREE.Vector3();
+  for (let i = 0; i < P.count; i++) { let hw = 0; for (let k = 0; k < 4; k++) if ([J.getX(i),J.getY(i),J.getZ(i),J.getW(i)][k] === hi) hw += [W.getX(i),W.getY(i),W.getZ(i),W.getW(i)][k];
+    v.fromBufferAttribute(P, i).sub(H); const c = (v.length() < .17 && v.dot(a) > -.03) ? fn([v.dot(a), v.dot(f), v.dot(u)], hw) : null; const cc = c || [.5, .5, .5]; col.set(cc, i * 3); }
+  o.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3)); o.material = new THREE.MeshLambertMaterial({ vertexColors: true }); }); };
+window.paintJ = () => { const CC = { Fingers1: [0, 1, 0], Fingers2: [0, .3, 1], Thumb1: [1, 0, 0], Thumb2: [1, .6, 0] };
+  g.scene.traverse(o => { if (!o.isSkinnedMesh) return; const sk = o.skeleton, J = o.geometry.attributes.skinIndex, W = o.geometry.attributes.skinWeight, col = new Float32Array(J.count * 3);
+    for (let i = 0; i < J.count; i++) { let c = [.85, .85, .85], left = 1; for (let k = 0; k < 4; k++) { const n = sk.bones[[J.getX(i),J.getY(i),J.getZ(i),J.getW(i)][k]].name.replace(/^(Right|Left)/, ''), w = [W.getX(i),W.getY(i),W.getZ(i),W.getW(i)][k]; if (CC[n]) { left -= w; c = c.map((x, m) => x - .85 * w + CC[n][m] * w); } } col.set(c, i * 3); }
+    o.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3)); o.material = new THREE.MeshLambertMaterial({ vertexColors: true }); }); };
+window.curl = (side, f1, f2, t1, t2) => { const X = new THREE.Vector3(1, 0, 0); [['Fingers1', f1], ['Fingers2', f2], ['Thumb1', t1], ['Thumb2', t2]].forEach(([n, a]) => { const b = bones[side + n]; b.userData.r0 ||= b.quaternion.clone(); b.quaternion.copy(b.userData.r0).multiply(new THREE.Quaternion().setFromAxisAngle(X, a)); }); };
+window.shoot = (pose) => {
+  if (pose) pose(bones, THREE); g.scene.updateMatrixWorld(true);
+  const h = bones[side + 'Hand'].getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(...(window.OFF || [0, 0, 0])));
+  const views = (window.V || [[0, 0, 1], [0, 1, .01], [side === 'Right' ? -1 : 1, 0, 0]]);
+  views.forEach((v, i) => { const cam = new THREE.OrthographicCamera(-.11, .11, .11, -.11, .01, 10); cam.position.copy(h).add(new THREE.Vector3(...v).normalize().multiplyScalar(.5)); if (Math.abs(v[1]) > .9) cam.up.set(0, 0, -1); cam.lookAt(h);
+    const X = (i % 4) * 300, Y = 300 - Math.floor(i / 4) * 300; r.setViewport(X, Y, 300, 300); r.setScissor(X, Y, 300, 300); r.render(sc, cam); });
+  return c.toDataURL('image/png'); };
+window.ready = true;
+</script></body></html>

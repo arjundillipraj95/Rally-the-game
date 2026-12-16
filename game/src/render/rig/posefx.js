@@ -5,6 +5,7 @@
 // side on every phone: unit.posefx = { name, t: G.T, until? } (until: hold the last key to then). Runs after the clips.
 import * as THREE from 'three';
 import { POSES } from '../../config/poses.js';
+import { setHands } from './hands.js';
 const _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), _r = new THREE.Quaternion(), _a = new THREE.Vector3(), acc = new Map();
 const AX = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
 const ORDER = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'RightShoulder', 'RightArm', 'RightForeArm', 'RightHand', 'LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand',
@@ -36,9 +37,9 @@ function empty(R, on) {
       else if (m.userData.hidVis != null) { m.visible = m.userData.hidVis; m.userData.hidVis = null; } }); }
 }
 export function poseFx(R, u, T, top) {
-  const P = u.posefx; if (!P || !R.mx) { if (R.propOn) prop(R, false); if (R.hidOn) empty(R, false); return; }
-  const turns = poseAt(P, T); if (!turns) { u.posefx = null; prop(R, false); empty(R, false); return; }
-  prop(R, POSES[P.name].prop === 'horn'); empty(R, !!POSES[P.name].hide);
+  const P = u.posefx; if (!P || !R.mx) { if (R.propOn) prop(R, false); if (R.hidOn) empty(R, false); setHands(R, null); return; }
+  const turns = poseAt(P, T); if (!turns) { u.posefx = null; prop(R, false); empty(R, false); setHands(R, null); return; }
+  prop(R, POSES[P.name].prop === 'horn'); empty(R, !!POSES[P.name].hide); setHands(R, POSES[P.name].hands || null); // (HAND1)
   const D = POSES[P.name]; if (!turns.size && !D.aim) return;
   top.updateMatrixWorld(true); top.getWorldQuaternion(_r);
   for (const [n, v] of turns) {
