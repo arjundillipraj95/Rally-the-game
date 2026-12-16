@@ -39,7 +39,7 @@ export function poseFx(R, u, T, top) {
   const P = u.posefx; if (!P || !R.mx) { if (R.propOn) prop(R, false); if (R.hidOn) empty(R, false); return; }
   const turns = poseAt(P, T); if (!turns) { u.posefx = null; prop(R, false); empty(R, false); return; }
   prop(R, POSES[P.name].prop === 'horn'); empty(R, !!POSES[P.name].hide);
-  if (!turns.size) return;
+  const D = POSES[P.name]; if (!turns.size && !D.aim) return;
   top.updateMatrixWorld(true); top.getWorldQuaternion(_r);
   for (const [n, v] of turns) {
     const bone = R.mx[n]; if (!bone || !bone.parent) continue;
@@ -50,6 +50,21 @@ export function poseFx(R, u, T, top) {
       bone.quaternion.premultiply(_q.premultiply(_p.clone().invert()).multiply(_p));
     }
     bone.updateMatrixWorld(true);
+  }
+  if (D.aim) aimBones(R, D.aim, top);
+}
+// (HOME2) a pose's `aim`: some bones pointed straight along a direction in the champion's own frame (x his left, y up,
+// z ahead), whatever the clip had: e.g. arms crossed. Parents first (the upper arm, then the forearm).
+const _w = new THREE.Vector3(), _c = new THREE.Vector3(), _t = new THREE.Vector3(), _bw = new THREE.Quaternion(), _aq = new THREE.Quaternion();
+function aimBones(R, aim, top) {
+  top.getWorldQuaternion(_r);
+  for (const n of ['RightArm', 'LeftArm', 'RightForeArm', 'LeftForeArm', 'RightHand', 'LeftHand']) {
+    const d = aim[n], bone = R.mx[n]; if (!d || !bone || !bone.parent) continue;
+    const kid = bone.children.find(c => c.isBone); if (!kid) continue;
+    bone.updateWorldMatrix(true, true); bone.getWorldPosition(_w); kid.getWorldPosition(_c); _c.sub(_w).normalize();
+    _t.set(d[0], d[1], d[2]).normalize().applyQuaternion(_r);
+    _aq.setFromUnitVectors(_c, _t); bone.getWorldQuaternion(_bw); bone.parent.getWorldQuaternion(_p);
+    bone.quaternion.copy(_p.invert().multiply(_aq.multiply(_bw))); bone.updateMatrixWorld(true);
   }
 }
 export const posing = u => !!(u && u.posefx);
