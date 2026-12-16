@@ -30,7 +30,7 @@ export function applyFort(c) {
 // The Crown's castle gates: shut against the castle's enemies (its own side walks through, see integrate), open when
 // broken, at level 0, or when nobody holds the castle. (CASTLE1) A gate is layers: fortify adds one to every gate,
 // damage never heals (no mending), and every layer is CASTLE26.plates plates, each paying the side that knocks it off.
-export const plateHp = gi => (gi === 0 || gi === 3 ? CASTLE26.plate.big : CASTLE26.plate.small); // (the lane gate and the middle castle's back gate are the big ones)
+export const plateHp = () => CASTLE26.plate; // (GATES3: every gate as strong as every other)
 export const layerHp = (gi, n = 0) => plateHp(gi) * CASTLE26.layerPlates[Math.min(n, CASTLE26.layerPlates.length - 1)]; // (the layer level n+1 adds)
 export const gateHp = (gi, lv = 0) => { let t = 0; for (let n = 0; n < (lv | 0); n++) t += layerHp(gi, n); return t; }; // (a fresh gate at level lv)
 export const GATES = [0, 1, 2, 3]; // (GATE1: up to four gates a castle: the middle castle's back gate is the fourth)

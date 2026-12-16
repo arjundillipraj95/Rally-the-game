@@ -5,7 +5,8 @@ Every builder updates this file as the last step of its ticket. Keep it under ~1
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
 Last updated: 2026-12-16 (GATES2).
 
-## On launch26 (16 Dec), waiting for Arjun's look: GATES2
+## On launch26 (16 Dec), waiting for Arjun's look: GATES3 (GATES2 shipped 16 Dec)
+- GATES3: every gate equally strong, 450 a plate (side gates were 300).
 - GATES2 (card): every castle has 4 gates, all 6.4 m wide (riders fit); the pathfinder treats a standing gate as a wall
   for every side but its holder's, so soldiers and computers go in through a broken gate; all shut: nearest gate, as before.
 

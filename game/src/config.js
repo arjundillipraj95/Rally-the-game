@@ -140,7 +140,7 @@ export const CROWN26 = {
 // every army of the side that broke it. archers/every: the wall archers by level and their seconds between shots.
 // shield: seconds after a capture that nobody can take it (the banner rising). Starting numbers: CASTLE10 tunes them.
 export const CASTLE26 = {
-  fortCost: [100, 170, 250], plate: { big: 450, small: 300 }, layerPlates: [3, 2, 2], plateGold: 30, // (CASTLE10: each level adds layerPlates plates; level 1, 2, 3 = 1x, 1.67x, 2.33x the gate)
+  fortCost: [100, 170, 250], plate: 450, layerPlates: [3, 2, 2], plateGold: 30, // (CASTLE10: each level adds layerPlates plates; level 1, 2, 3 = 1x, 1.67x, 2.33x the gate)
   archers: [0, 2, 3, 4], every: [0, 1.8, 1.8, 1.8], shield: 45, neutralLv: 0,
   // (CASTLE11, Arjun 26 Nov) a broken gate silences the ballista and the wall archers on the towers beside it (within
   // nearR m of the gate); at level III, Repair puts one bar (plate) back on the most damaged gate for `cost` gold

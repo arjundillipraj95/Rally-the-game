@@ -1,6 +1,6 @@
 # GATES2: four wide gates on every castle; soldiers use a broken gate
 
-Status: on launch26 (16 Dec), waiting for Arjun's look.
+Status: shipped to main 16 Dec. GATES3 (equal gate health) on launch26.
 
 Arjun 16 Dec: gates bigger and equal on all four sides (a mounted champion couldn't get through the narrow ones);
 soldiers and computers walked to a standing gate and hit it instead of going in through a broken one.
@@ -17,3 +17,6 @@ Done:
 Tests: r_GATES2 (new), r_GATE1, r_CASTLE10, r_CASTLE11, r_AI3 pass; crown2sim full match runs. r_CASTLE1 ("level 3:
 nothing more to buy") and r_CASTLE3 fail the same before this change.
 Open: the screenshot script (store/shot_GATES2.mjs) renders blank here; check on the test site.
+
+GATES3 (16 Dec, Arjun): every gate equally strong: `CASTLE26.plate` 450 for all (the lane gate's, unchanged); side gates were 300.
+r_CASTLE10 passes 3 of 4 runs; its level-1 timing (>= 19 s) was already flaky (16–29 s run to run).
