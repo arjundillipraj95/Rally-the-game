@@ -2,7 +2,7 @@
 import { CROWN, FORT, CASTLE26 } from '../../config.js';
 import { G, isEnemyTi, colorOf, activeArmies, noCastle } from '../state.js';
 import { groundY, rnd, angDiff } from '../world.js';
-import { nearObstacles, setPalSeg } from '../nav.js';
+import { nearObstacles, setPalSeg, setCastleGateNav } from '../nav.js';
 import { fx, say, sound, spark } from './util.js';
 import { aiDmg, nearestFoe } from './melee.js';
 import { shoot } from './missiles.js';
@@ -95,6 +95,7 @@ export function applyCastleGates() {
     const open = gi => empty || !st || ((st.broken >> gi) & 1);
     for (const o of cw.obs) if (o.cgate != null) o.off = open(o.gi);
     for (const b of cw.blk) if (b.cgate != null) b.off = open(b.gi);
+    for (let gi = 0; gi < cw.gates.length; gi++) setCastleGateNav(cw.hid, gi, open(gi) ? -2 : h.owner); // (GATES2: the pathfinder walks the men to an open gate)
   }
 }
 function hitCastleGate(u, w) {

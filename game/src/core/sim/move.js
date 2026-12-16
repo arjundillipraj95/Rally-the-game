@@ -1,7 +1,7 @@
 // Battle rules: paths, moving, falling.
 import { G, bus, isEnemyTi, colorOf } from '../state.js';
 import { deepWater, groundY, inRiver, onBridge, clamp, turn, W, onIce } from '../world.js';
-import { nearObstacles, gateShut, los, findPath, openGoal, walkable } from '../nav.js';
+import { nearObstacles, gateShut, los, findPath, openGoal, walkable, navStamp } from '../nav.js';
 import { duelBounds } from './duel.js';
 import { peakSd } from '../world/map26.js';
 
@@ -12,20 +12,22 @@ import { peakSd } from '../world/map26.js';
 let pathBudget = 0;
 export const setPathBudget = n => { pathBudget = n; }; // (update sets it each step: an imported binding can't be assigned)
 function nav(u, gx, gz) {
-  const P = u.nav || (u.nav = { next: 0, direct: true, pts: null, i: 0, gx: 1e9, gz: 1e9, repath: 0, skipT: 0 });
-  if (G.T >= P.next) { P.next = G.T + .25 + Math.random() * .15; const [ox, oz] = openGoal(gx, gz, u.x, u.z); P.direct = los(u.x, u.z, ox, oz); P.ox = ox; P.oz = oz; }
+  const P = u.nav || (u.nav = { next: 0, direct: true, pts: null, i: 0, gx: 1e9, gz: 1e9, repath: 0, skipT: 0, ep: 0 });
+  const side = (G.ALLY && G.ALLY[colorOf(u.ti)]) ?? -1; // (GATES2: a shut castle gate is a wall for every side but its holder's)
+  if (P.ep !== navStamp()) { P.ep = navStamp(); P.next = 0; P.repath = 0; } // (a gate broke or shut: look again now)
+  if (G.T >= P.next) { P.next = G.T + .25 + Math.random() * .15; const [ox, oz] = openGoal(gx, gz, u.x, u.z, side); P.direct = los(u.x, u.z, ox, oz, side); P.ox = ox; P.oz = oz; }
   if (P.direct) { P.pts = null; return [gx, gz]; }
   const ox = P.ox, oz = P.oz;
   if ((G.T > P.repath || Math.hypot(ox - P.gx, oz - P.gz) > 4) && pathBudget > 0) {
     pathBudget--;
     // pressed into a wall: step out to the path's first open cell before heading on
-    P.pts = findPath(u.x, u.z, ox, oz); P.i = walkable(u.x, u.z) ? 1 : 0; P.gx = ox; P.gz = oz;
+    P.pts = findPath(u.x, u.z, ox, oz, 6000, side); P.i = walkable(u.x, u.z) ? 1 : 0; P.gx = ox; P.gz = oz;
     P.repath = G.T + (P.pts ? 2 + Math.random() : 1.5 + Math.random()); // a failed search waits before trying again
   }
   if (!P.pts || P.pts.length < 2) return [gx, gz];
   const pts = P.pts;
   while (P.i < pts.length - 1 && Math.hypot(pts[P.i][0] - u.x, pts[P.i][1] - u.z) < (P.i ? 1.3 : .5)) P.i++;
-  if (P.i < pts.length - 1 && G.T >= P.skipT) { P.skipT = G.T + .3; if (los(u.x, u.z, pts[P.i + 1][0], pts[P.i + 1][1])) P.i++; }
+  if (P.i < pts.length - 1 && G.T >= P.skipT) { P.skipT = G.T + .3; if (los(u.x, u.z, pts[P.i + 1][0], pts[P.i + 1][1], side)) P.i++; }
   const p = pts[Math.min(P.i, pts.length - 1)];
   return P.i >= pts.length - 1 ? [gx, gz] : [p[0], p[1]];
 }

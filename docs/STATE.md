@@ -3,7 +3,11 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-15 (tidy: stale lines removed, FXEFK closed, old branches deleted).
+Last updated: 2026-12-16 (GATES2).
+
+## On launch26 (16 Dec), waiting for Arjun's look: GATES2
+- GATES2 (card): every castle has 4 gates, all 6.4 m wide (riders fit); the pathfinder treats a standing gate as a wall
+  for every side but its holder's, so soldiers and computers go in through a broken gate; all shut: nearest gate, as before.
 
 ## On launch26 (15 Dec), waiting for Arjun's look: OTHO10
 - OTHO10 (card): Otho rebuilt from Arjun's original GLB: clean cloak back, thin hem border, no blue boards or brown

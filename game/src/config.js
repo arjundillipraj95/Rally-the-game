@@ -51,7 +51,7 @@ export const CROWN = {
   carrierSlow: .85, wallR: 17.5, gateHp: 1000, // (the arena's wall and its four gates)
   lateJoin: 120, // (a friend, or the next searcher, can still take over a computer captain in its first two minutes)
   tower: { build: 4, hp: 260, max: 2, reach: 2.2, volley: 3, every: 4.6, range: 22, arrow: 12, jitter: .45 }, // (a watchtower, once built, looses 3 arrows at the nearest enemy every 4.6 s, twice an archer's reload: from above, so a plain shield doesn't stop them (a shield wall does); a lone soldier lasts about three volleys)
-  cgateW: 6.4, cgateSmall: 2.6, // (castle gateways' widths: the lane gate, the rest. CASTLE1: gate health, fortify and archers are CASTLE26's)
+  cgateW: 6.4, // (every castle gateway's width, GATES2: a rider with a soldier each side fits. CASTLE1: gate health, fortify and archers are CASTLE26's)
 };
 // The Crown (the mountain). A terraced
 // round mountain, the same for every side: four homes on the rim, two lanes each (home, castle, open

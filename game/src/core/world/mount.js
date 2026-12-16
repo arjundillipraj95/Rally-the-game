@@ -24,13 +24,13 @@ export function mountY(x, z) {
   }
   return H.top + .15;
 }
-// a castle on the mountain: the crown castles' keep, towers and curtain wall (gates at the angles given,
-// the first the wide one), in the same shape the Crown's castle code already knows
-export function mountCastle(L, h, gates, R0, wide = [0]) {
+// a castle on the mountain: the crown castles' keep, towers and curtain wall (gates at the angles given, every one as wide, GATES2;
+// the first is the lane gate), in the same shape the Crown's castle code already knows
+export function mountCastle(L, h, gates, R0) {
   const { x, z } = h;
   L.towers.push({ x, z, r: 2.6, h: h.keepTower ? 11 : 8, kind: 'keep' }); L.obstacles.push({ x, z, r: 2.9, keep: true }); L.blockers.push({ x, z, r: 2.9, h: 9 });
   for (let t = 0; t < 4; t++) { const b = (h.towerA0 || 0) + t * Math.PI / 2, tx = x + Math.cos(b) * (R0 - 1.6), tz = z + Math.sin(b) * (R0 - 1.6); L.towers.push({ x: tx, z: tz, r: 1, h: 5, kind: 'keep', small: true }); L.obstacles.push({ x: tx, z: tz, r: 1.2, keep: true }); }
-  const halfs = gates.map((_, k) => (wide.includes(k) ? CROWN.cgateW : CROWN.cgateSmall) / 2 / R0), n = Math.ceil(Math.PI * 2 * R0 / 1.1);
+  const halfs = gates.map(() => CROWN.cgateW / 2 / R0), n = Math.ceil(Math.PI * 2 * R0 / 1.1);
   const cw = { hid: L.holds.indexOf(h), x, z, r: R0, gate: gates[0], gates, obs: [], blk: [] };
   for (let i = 0; i < n; i++) {
     const a = i / n * Math.PI * 2, wx = x + Math.cos(a) * R0, wz = z + Math.sin(a) * R0, gi = gates.findIndex((ga, k) => Math.abs(angDiff(a, ga)) < halfs[k]), isGate = gi >= 0;

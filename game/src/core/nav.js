@@ -7,6 +7,9 @@ import { peakSd } from './world/map26.js';
 const CS = 1.5, INFL = .55, BS = 6; // cell size, unit radius, obstacle bucket size
 let HALF = 122, N = Math.ceil(HALF * 2 / CS), BN = Math.ceil(HALF * 2 / BS); // half-extent, cells per side, buckets per side (MAP: the new mountain is bigger)
 let blocked = new Uint8Array(N * N), buckets = [], blockBuckets = [], gateCells = [], gatesOpen = true, palCells = {}, palOn = {};
+// (GATES2) castle gates, per side: cgAt = which gate a cell is in (-1 none); cgOpen[g] = -2 open to all, else the
+// alliance it still opens for (its holder); navSide = the side a path or line is being found for (null: ignore gates)
+let cgAt = new Int16Array(N * N).fill(-1), cgIdx = {}, cgOpen = [], navSide = null, navEpoch = 0;
 
 const ci = x => Math.max(0, Math.min(N - 1, Math.floor((x + HALF) / CS)));
 const cx = i => -HALF + (i + .5) * CS;
@@ -28,7 +31,7 @@ export function buildNav(L) {
   blocked = new Uint8Array(N * N);
   buckets = Array.from({ length: BN * BN }, () => []);
   blockBuckets = Array.from({ length: BN * BN }, () => []);
-  gateCells = []; palCells = {}; palOn = {};
+  gateCells = []; palCells = {}; palOn = {}; cgAt = new Int16Array(N * N).fill(-1); cgIdx = {}; cgOpen = []; navEpoch++;
   const mark = (o, list) => {
     const e = extent(o) + INFL, i0 = ci(o.x - e), i1 = ci(o.x + e), j0 = ci(o.z - e), j1 = ci(o.z + e);
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (inside(o, cx(i), cx(j), INFL)) { if (list) list.push(j * N + i); else blocked[j * N + i]++; }
@@ -37,7 +40,8 @@ export function buildNav(L) {
   for (const o of L.obstacles) {
     bucket(o, buckets);
     if (o.gate) { const list = []; mark(o, list); gateCells.push(...list); }
-    else if (o.pal) { const list = []; mark(o, list); (palCells[o.segKey] = palCells[o.segKey] || []).push(...list); } // (a palisade section: walkable until it's built, again once it's broken)
+    else if (o.pal) { const list = []; mark(o, list); (palCells[o.segKey] = palCells[o.segKey] || []).push(...list);
+      if (o.cgate != null) { let g = cgIdx[o.segKey]; if (g == null) { g = cgIdx[o.segKey] = cgOpen.length; cgOpen.push(-2); } for (const c of list) cgAt[c] = g; } } // (a palisade section: walkable until it's built, again once it's broken)
     else if (o.box || o.r >= .7) mark(o, null); // columns, palms and posts are small enough to slip past
   }
   for (const b of L.blockers) bucket(b, blockBuckets);
@@ -60,6 +64,11 @@ export function setPalSeg(key, on) {
   if (!!palOn[key] === on) return; palOn[key] = on;
   for (const c of palCells[key] || []) blocked[c] += on ? 1 : -1;
 }
+// (GATES2) a castle gate, for the pathfinder: open = -2 (broken, level 0, nobody holds it), else the holder's alliance
+export function setCastleGateNav(hid, gi, open) {
+  const g = cgIdx['cg' + hid + ':' + gi]; if (g == null || cgOpen[g] === open) return; cgOpen[g] = open; navEpoch++;
+}
+export const navStamp = () => navEpoch; // (bumped when a gate opens or shuts: cached paths are found again)
 // Timed gates (the Colosseum): shut gates block the grid and stop units.
 export function syncGates() {
   const open = G.layout && G.layout.gates.length ? arenaGatesOpen(G.T) : true;
@@ -71,20 +80,22 @@ export const gateShut = o => !!o.gate && !gatesOpen;
 
 export const nearObstacles = (x, z) => buckets[bi(z) * BN + bi(x)] || [];
 export const nearBlockers = (x, z) => blockBuckets[bi(z) * BN + bi(x)] || [];
-const free = (i, j) => i >= 0 && j >= 0 && i < N && j < N && !blocked[j * N + i];
-export const walkable = (x, z) => free(ci(x), ci(z));
+const free = (i, j) => { if (i < 0 || j < 0 || i >= N || j >= N) return false; const c = j * N + i; if (blocked[c]) return false;
+  if (navSide === null) return true; const g = cgAt[c]; return g < 0 || cgOpen[g] === -2 || cgOpen[g] === navSide; };
+export const walkable = (x, z, side = null) => { navSide = side; const ok = free(ci(x), ci(z)); navSide = null; return ok; };
 
 // Straight-line check across the grid.
-export function los(x0, z0, x1, z1) {
+export function los(x0, z0, x1, z1, side = null) { navSide = side; const ok = losIn(x0, z0, x1, z1); navSide = null; return ok; }
+function losIn(x0, z0, x1, z1) {
   const d = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(d / (CS * .5));
   for (let k = 1; k <= n; k++) { const t = k / n; if (!free(ci(x0 + (x1 - x0) * t), ci(z0 + (z1 - z0) * t))) return false; }
   return true;
 }
 // If the goal sits inside something (a castle, a wall), back off toward (fx,fz) until it's open ground.
-export function openGoal(gx, gz, fx, fz) {
-  if (walkable(gx, gz)) return [gx, gz];
+export function openGoal(gx, gz, fx, fz, side = null) {
+  if (walkable(gx, gz, side)) return [gx, gz];
   const d = Math.hypot(fx - gx, fz - gz) || 1, ux = (fx - gx) / d, uz = (fz - gz) / d;
-  for (let s = CS * .5; s < Math.min(d, 16); s += CS * .5) { const x = gx + ux * s, z = gz + uz * s; if (walkable(x, z)) return [x, z]; }
+  for (let s = CS * .5; s < Math.min(d, 16); s += CS * .5) { const x = gx + ux * s, z = gz + uz * s; if (walkable(x, z, side)) return [x, z]; }
   return [gx, gz];
 }
 
@@ -105,7 +116,13 @@ function pop() {
   heap.a[i] = la; heap.f[i] = lf; return top;
 }
 const DIRS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
-export function findPath(x0, z0, x1, z1, maxNodes = 6000) {
+// (GATES2) side: a shut gate is a wall unless it opens for that side; no way round (every gate shut): the old search,
+// gates open, so the men still go to the nearest gate and break it
+export function findPath(x0, z0, x1, z1, maxNodes = 6000, side = null) {
+  if (side !== null) { navSide = side; const p = search(x0, z0, x1, z1, maxNodes); navSide = null; if (p) return p; }
+  return search(x0, z0, x1, z1, maxNodes);
+}
+function search(x0, z0, x1, z1, maxNodes) {
   let si = ci(x0), sj = ci(z0); const ti = ci(x1), tj = ci(z1);
   if (!free(ti, tj)) return null;
   if (!free(si, sj)) { // standing in a blocked cell (pushed against a wall): start from the nearest open cell on our side
@@ -113,7 +130,7 @@ export function findPath(x0, z0, x1, z1, maxNodes = 6000) {
     for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) {
       if (!free(si + di, sj + dj)) continue;
       const d = Math.hypot(cx(si + di) - x0, cx(sj + dj) - z0);
-      if (d < bd && los(x0, z0, cx(si + di), cx(sj + dj)) !== null) { bd = d; best = [si + di, sj + dj]; }
+      if (d < bd && losIn(x0, z0, cx(si + di), cx(sj + dj)) !== null) { bd = d; best = [si + di, sj + dj]; }
     }
     if (!best) return null; [si, sj] = best;
   }
@@ -139,7 +156,7 @@ export function findPath(x0, z0, x1, z1, maxNodes = 6000) {
   pts.reverse();
   // string-pull: keep only corners the straight line can't cut
   const out = [pts[0]]; let k = 0;
-  while (k < pts.length - 1) { let far = k + 1; while (far + 1 < pts.length && los(pts[k][0], pts[k][1], pts[far + 1][0], pts[far + 1][1])) far++; out.push(pts[far]); k = far; }
+  while (k < pts.length - 1) { let far = k + 1; while (far + 1 < pts.length && losIn(pts[k][0], pts[k][1], pts[far + 1][0], pts[far + 1][1])) far++; out.push(pts[far]); k = far; }
   out[out.length - 1] = [x1, z1];
   return out;
 }

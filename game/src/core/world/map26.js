@@ -53,12 +53,12 @@ export function mount26Places(L, box, trees) {
     // the nexus (the Banner Falls), between the base and the middle castle: placed only, its rules come with castles
     { const [x, z] = P(a, K.nexus * R); L.nexus.push({ c, x, z, r: 2.2, a });
       L.obstacles.push({ x, z, r: 1.4, keep: true, nexus: c }); L.blockers.push({ x, z, r: 1.4, h: 6 }); }
-    // the three castles: lane gates both ways and one toward the summit; the middle one also a broad back gate to its peak
+    // the three castles: four gates each (GATES2): lane gates both ways, one toward the summit, one out the back
     for (const k of [-1, 0, 1]) {
       const ca = a + k * th, [x, z] = P(ca, laneR), tan = ca + Q;
       const h = { x, z, kind: 'castle', name: `Castle ${NAMES[c % 4][k + 1]}`, r: 8.5, px: x - Math.cos(ca) * 4, pz: z - Math.sin(ca) * 4, towerA0: ca + Math.PI / 4, lane: true, side: c, slot: SLOT[k], mid: k === 0 };
       L.holds.push(h);
-      mountCastle(L, h, k === 0 ? [ca + Math.PI, tan, tan + Math.PI, ca] : [tan, tan + Math.PI, ca + Math.PI], cR, k === 0 ? [0, 3] : [0]);
+      mountCastle(L, h, k === 0 ? [ca + Math.PI, tan, tan + Math.PI, ca] : [tan, tan + Math.PI, ca + Math.PI, ca], cR); // (GATES2: four gates on every castle, all wide)
     }
     // (MAP15) no walls between the middle castle and its peak: the base and nexus are reached round the castle too
     // the jungle's camps: in each half a buff camp (left: war drum, right: swift) and two gold camps
