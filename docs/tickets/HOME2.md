@@ -17,7 +17,7 @@ Done:
 Second pass (Arjun 16 Dec): camera closer and lower, him square to it; a dark stone ledge, no meadow (flowers, sheep);
 no battle ring on the home captain (`ringFor`: demo); eclipse closer (the Moon a halo behind his head); spotlight tighter.
 Per-champion stances (`HOME_POSE` in app/home.js, poses in config/poses.js), each with a flourish every 6–9 s:
-Titus `crossArms` (arms crossed by pointing the arm bones, the pose's `aim`; sword and shield put away via `hide`) and a slow nod; Hrolf `hornHold`
+Titus `crossArms` (arms crossed by pointing the arm bones, the pose's `aim`, in a frame turned with his hips (`aimYaw`) so the forearms land on his chest and not inside it; sword and shield put away via `hide`) and a slow nod; Hrolf `hornHold`
 (horn at his side, belly out) and a long swig. Others `proud` for now. To make `hide` work, a champion's hand
 pieces are no longer folded into his batched mesh (render/heroload.js: `noFold`; a few more draws per champion).
 

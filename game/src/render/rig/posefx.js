@@ -51,16 +51,17 @@ export function poseFx(R, u, T, top) {
     }
     bone.updateMatrixWorld(true);
   }
-  if (D.aim) aimBones(R, D.aim, top);
+  if (D.aim) aimBones(R, D.aim, top, D.aimYaw || 0);
 }
 // (HOME2) a pose's `aim`: some bones pointed straight along a direction in the champion's own frame (x his left, y up,
 // z ahead), whatever the clip had: e.g. arms crossed. Parents first (the upper arm, then the forearm).
-const _w = new THREE.Vector3(), _c = new THREE.Vector3(), _t = new THREE.Vector3(), _bw = new THREE.Quaternion(), _aq = new THREE.Quaternion();
-function aimBones(R, aim, top) {
-  top.getWorldQuaternion(_r);
-  for (const n of ['RightUpLeg', 'LeftUpLeg', 'RightLeg', 'LeftLeg', 'RightFoot', 'LeftFoot', 'RightArm', 'LeftArm', 'RightForeArm', 'LeftForeArm', 'RightHand', 'LeftHand']) {
-    const d = aim[n], bone = R.mx[n]; if (!d || !bone || !bone.parent) continue;
-    const kid = bone.children.find(c => c.isBone); if (!kid) continue;
+const _yq = new THREE.Quaternion(), _Y = new THREE.Vector3(0, 1, 0), _w = new THREE.Vector3(), _c = new THREE.Vector3(), _t = new THREE.Vector3(), _bw = new THREE.Quaternion(), _aq = new THREE.Quaternion();
+const NEXT = { RightUpLeg: 'RightLeg', LeftUpLeg: 'LeftLeg', RightLeg: 'RightFoot', LeftLeg: 'LeftFoot', RightFoot: 'RightToeBase', LeftFoot: 'LeftToeBase',
+  RightArm: 'RightForeArm', LeftArm: 'LeftForeArm', RightForeArm: 'RightHand', LeftForeArm: 'LeftHand' }; // (each bone aims at its next joint)
+function aimBones(R, aim, top, yaw) { // yaw: the frame turned with his hips, so the arms stay on his chest
+  top.getWorldQuaternion(_r); if (yaw) _r.multiply(_yq.setFromAxisAngle(_Y, yaw));
+  for (const n of Object.keys(NEXT)) {
+    const d = aim[n], bone = R.mx[n], kid = R.mx[NEXT[n]]; if (!d || !bone || !kid || !bone.parent) continue;
     bone.updateWorldMatrix(true, true); bone.getWorldPosition(_w); kid.getWorldPosition(_c); _c.sub(_w).normalize();
     _t.set(d[0], d[1], d[2]).normalize().applyQuaternion(_r);
     _aq.setFromUnitVectors(_c, _t); bone.getWorldQuaternion(_bw); bone.parent.getWorldQuaternion(_p);

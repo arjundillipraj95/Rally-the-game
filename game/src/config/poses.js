@@ -14,10 +14,10 @@ const TWO = { LeftArm: [-.7, 0, -.7], LeftForeArm: [-.6, 0, 0], Spine: [.08, 0, 
 const SMUG = { Head: [-.22, .2, .1], Neck: [-.06, 0, 0], Spine: [-.12, 0, 0], Spine2: [-.07, 0, 0], Hips: [0, 0, .05], RightUpLeg: [0, 0, -.1], LeftUpLeg: [0, 0, .04],
   RightArm: [-1.4, 0, -.4], RightForeArm: [-2.0, 0, 0], LeftArm: [.75, 0, .3], LeftForeArm: [.5, 0, 0] };
 // (HOME2) each champion's stance on the home stage, and the little thing they do every few seconds
-const CROSS = { Hips: [0, .55, 0], Head: [-.18, 0, 0], Spine: [-.1, 0, 0] };
+const CROSS = { Hips: [0, .55, 0], Head: [-.18, 0, 0], Spine: [-.1, 0, 0], LeftHand: [0, -1.3, 0], RightHand: [0, 1.3, 0] };
 // the arms themselves, pointed (x his left, y up, z ahead): upper arms down and a little forward, forearms folded across
 // his chest, the right over the left
-const CROSSAIM = { RightArm: [.04, -.8, .48], LeftArm: [-.04, -.82, .44], RightForeArm: [.92, .28, .3], LeftForeArm: [-.94, .1, .24], RightHand: [.85, .3, -.1], LeftHand: [-.85, .15, -.15],
+const CROSSAIM = { RightArm: [.28, -.68, .68], LeftArm: [-.28, -.7, .64], RightForeArm: [.95, .18, .24], LeftForeArm: [-.96, .14, .12],
   RightUpLeg: [-.1, -1, .02], LeftUpLeg: [.1, -1, .02], RightLeg: [-.04, -1, -.04], LeftLeg: [.04, -1, -.04], RightFoot: [-.12, -.25, 1], LeftFoot: [.12, -.25, 1] }; // (both forearms out in front of the breastplate, right over left; legs straight)
 const NOD = { ...CROSS, Head: [.05, 0, 0] };
 const PROUD = { Head: [-.2, .12, .06], Neck: [-.05, 0, 0], Spine: [-.12, 0, 0], Spine2: [-.06, 0, 0] };
@@ -27,8 +27,8 @@ export const POSES = {
   // (HOME2) everyone else for now: chin up, chest out (their own stances come next: Devi, Sigrun, Otho)
   proud: { keys: [[0, PROUD], [1, PROUD]] },
   // Titus: upright, arms crossed, chin up, sword and shield put away; now and then a slow, unimpressed nod
-  crossArms: { hide: true, lift: .3, aim: CROSSAIM, keys: [[0, CROSS], [1, CROSS]] },
-  crossNod: { hide: true, lift: .3, aim: CROSSAIM, keys: [[0, CROSS], [.35, NOD], [.6, NOD], [1.1, CROSS]] },
+  crossArms: { hide: true, lift: .3, aim: CROSSAIM, aimYaw: -.5, keys: [[0, CROSS], [1, CROSS]] },
+  crossNod: { hide: true, lift: .3, aim: CROSSAIM, aimYaw: -.5, keys: [[0, CROSS], [.35, NOD], [.6, NOD], [1.1, CROSS]] },
   // Hrolf: the horn at his belly, belly out; now and then a long swig
   hornHold: { prop: 'horn', keys: [[0, HORNHOLD], [1, HORNHOLD]] },
   hornSwig: { prop: 'horn', keys: [[0, HORNHOLD], [.3, LIFT], [.7, CHUG], [1.7, CHUG], [2.2, HORNHOLD]] },
