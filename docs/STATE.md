@@ -5,7 +5,7 @@ Every builder updates this file as the last step of its ticket. Keep it under ~1
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
 Last updated: 2026-12-16 (GODS1, HOME2, HAND1, HAND2).
 
-## On launch26 (16 Dec), waiting for Arjun's look: GODS1, HOME2, HAND1, HAND2 (GATES2/3 shipped 16 Dec)
+## Shipped to main 16 Dec: GODS1, HOME2, HAND1, HAND2, GATES2/3
 - GODS1: the sides are the dragon gods Marina, Ash, Onyx, Skye (config TEAMS, style-guide colours); castles keep their names.
 - HOME2 (card): the home at night under the eclipse, on a stone ledge in a spotlight; Titus arms crossed, Hrolf with his horn; home restyled. Next: Devi, Sigrun, Otho stances.
 - HAND1 (card): hand bones (fingers as one + thumb, 30-bone skeleton) via tools/models/hands.mjs; shapes in config/hands.js; Titus done.

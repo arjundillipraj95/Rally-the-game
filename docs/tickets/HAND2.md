@@ -1,7 +1,7 @@
 # HAND2 Working hands for Hrolf, Devi, Sigrun and Otho; real grips in battle
 
 Model: O · Written by the owner 16 Dec 2026 from Arjun's HAND2 brief (chat); no design rev (tech/art)
-Status: built (not shipped)
+Status: shipped (16 Dec)
 
 ## What to build
 1. **Hand bones on four bodies.** Add HANDS entries for hrolf, devi, sigrun and otho in tools/models/hands.mjs, measuring each hand on its own with shot_HAND (PAINT=J, curl tests, OFF). Back up each `_anim.glb` before running the tool. What the 16 Dec close-ups show:
