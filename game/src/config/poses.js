@@ -17,8 +17,8 @@ const SMUG = { Head: [-.22, .2, .1], Neck: [-.06, 0, 0], Spine: [-.12, 0, 0], Sp
 const CROSS = { Hips: [0, .55, 0], Head: [-.18, 0, 0], Spine: [-.1, 0, 0] };
 // the arms themselves, pointed (x his left, y up, z ahead): upper arms down and a little forward, forearms folded across
 // his chest, the right over the left
-const CROSSAIM = { RightArm: [.05, -.85, .3], LeftArm: [-.05, -.85, .28], RightForeArm: [.96, .22, .06], LeftForeArm: [-.96, .14, .02], RightHand: [.9, .25, -.2], LeftHand: [-.9, .2, -.25],
-  RightUpLeg: [-.1, -1, .02], LeftUpLeg: [.1, -1, .02], RightLeg: [-.04, -1, -.04], LeftLeg: [.04, -1, -.04] }; // (legs straight: he stands, he doesn't crouch)
+const CROSSAIM = { RightArm: [.04, -.8, .48], LeftArm: [-.04, -.82, .44], RightForeArm: [.92, .28, .3], LeftForeArm: [-.94, .1, .24], RightHand: [.85, .3, -.1], LeftHand: [-.85, .15, -.15],
+  RightUpLeg: [-.1, -1, .02], LeftUpLeg: [.1, -1, .02], RightLeg: [-.04, -1, -.04], LeftLeg: [.04, -1, -.04], RightFoot: [-.12, -.25, 1], LeftFoot: [.12, -.25, 1] }; // (both forearms out in front of the breastplate, right over left; legs straight)
 const NOD = { ...CROSS, Head: [.05, 0, 0] };
 const PROUD = { Head: [-.2, .12, .06], Neck: [-.05, 0, 0], Spine: [-.12, 0, 0], Spine2: [-.06, 0, 0] };
 const HORNHOLD = { RightArm: [-1.3, 0, -.35], RightForeArm: [-1.1, 0, 0], Spine: [-.16, 0, 0], Spine2: [-.08, 0, 0], Head: [-.12, .15, .1], LeftArm: [.1, 0, .25] };

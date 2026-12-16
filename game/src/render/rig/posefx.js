@@ -58,7 +58,7 @@ export function poseFx(R, u, T, top) {
 const _w = new THREE.Vector3(), _c = new THREE.Vector3(), _t = new THREE.Vector3(), _bw = new THREE.Quaternion(), _aq = new THREE.Quaternion();
 function aimBones(R, aim, top) {
   top.getWorldQuaternion(_r);
-  for (const n of ['RightUpLeg', 'LeftUpLeg', 'RightLeg', 'LeftLeg', 'RightArm', 'LeftArm', 'RightForeArm', 'LeftForeArm', 'RightHand', 'LeftHand']) {
+  for (const n of ['RightUpLeg', 'LeftUpLeg', 'RightLeg', 'LeftLeg', 'RightFoot', 'LeftFoot', 'RightArm', 'LeftArm', 'RightForeArm', 'LeftForeArm', 'RightHand', 'LeftHand']) {
     const d = aim[n], bone = R.mx[n]; if (!d || !bone || !bone.parent) continue;
     const kid = bone.children.find(c => c.isBone); if (!kid) continue;
     bone.updateWorldMatrix(true, true); bone.getWorldPosition(_w); kid.getWorldPosition(_c); _c.sub(_w).normalize();
