@@ -57,12 +57,13 @@ export function poseFx(R, u, T, top) {
 // z ahead), whatever the clip had: e.g. arms crossed. Parents first (the upper arm, then the forearm).
 const _yq = new THREE.Quaternion(), _Y = new THREE.Vector3(0, 1, 0), _w = new THREE.Vector3(), _c = new THREE.Vector3(), _t = new THREE.Vector3(), _bw = new THREE.Quaternion(), _aq = new THREE.Quaternion();
 const NEXT = { RightUpLeg: 'RightLeg', LeftUpLeg: 'LeftLeg', RightLeg: 'RightFoot', LeftLeg: 'LeftFoot', RightFoot: 'RightToeBase', LeftFoot: 'LeftToeBase',
-  RightArm: 'RightForeArm', LeftArm: 'LeftForeArm', RightForeArm: 'RightHand', LeftForeArm: 'LeftHand' }; // (each bone aims at its next joint)
+  RightArm: 'RightForeArm', LeftArm: 'LeftForeArm', RightForeArm: 'RightHand', LeftForeArm: 'LeftHand', RightHand: '', LeftHand: '', RightToeBase: '', LeftToeBase: '' }; // (each bone aims at its next joint; the ends, along their own length)
 function aimBones(R, aim, top, yaw) { // yaw: the frame turned with his hips, so the arms stay on his chest
   top.getWorldQuaternion(_r); if (yaw) _r.multiply(_yq.setFromAxisAngle(_Y, yaw));
   for (const n of Object.keys(NEXT)) {
-    const d = aim[n], bone = R.mx[n], kid = R.mx[NEXT[n]]; if (!d || !bone || !kid || !bone.parent) continue;
-    bone.updateWorldMatrix(true, true); bone.getWorldPosition(_w); kid.getWorldPosition(_c); _c.sub(_w).normalize();
+    const d = aim[n], bone = R.mx[n], kid = R.mx[NEXT[n]]; if (!d || !bone || !bone.parent || (NEXT[n] && !kid)) continue;
+    bone.updateWorldMatrix(true, true);
+    if (kid) { bone.getWorldPosition(_w); kid.getWorldPosition(_c); _c.sub(_w).normalize(); } else bone.getWorldQuaternion(_bw), _c.set(0, 1, 0).applyQuaternion(_bw);
     _t.set(d[0], d[1], d[2]).normalize().applyQuaternion(_r);
     _aq.setFromUnitVectors(_c, _t); bone.getWorldQuaternion(_bw); bone.parent.getWorldQuaternion(_p);
     bone.quaternion.copy(_p.invert().multiply(_aq.multiply(_bw))); bone.updateMatrixWorld(true);

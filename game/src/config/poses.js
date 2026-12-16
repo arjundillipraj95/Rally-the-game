@@ -14,11 +14,11 @@ const TWO = { LeftArm: [-.7, 0, -.7], LeftForeArm: [-.6, 0, 0], Spine: [.08, 0, 
 const SMUG = { Head: [-.22, .2, .1], Neck: [-.06, 0, 0], Spine: [-.12, 0, 0], Spine2: [-.07, 0, 0], Hips: [0, 0, .05], RightUpLeg: [0, 0, -.1], LeftUpLeg: [0, 0, .04],
   RightArm: [-1.4, 0, -.4], RightForeArm: [-2.0, 0, 0], LeftArm: [.75, 0, .3], LeftForeArm: [.5, 0, 0] };
 // (HOME2) each champion's stance on the home stage, and the little thing they do every few seconds
-const CROSS = { Hips: [0, .55, 0], Neck: [0, -.15, 0], Head: [-.15, -.35, 0], Spine: [-.1, 0, 0], Spine2: [-.06, 0, 0], LeftHand: [0, -1.3, 0], RightHand: [0, 1.3, 0] };
+const CROSS = { Hips: [0, .55, 0], Neck: [0, -.15, 0], Head: [-.15, -.35, 0], Spine: [-.1, 0, 0], Spine2: [-.06, 0, 0], LeftHand: [0, 0, 0], RightHand: [0, 0, 0] };
 // the arms themselves, pointed (x his left, y up, z ahead): upper arms down and a little forward, forearms folded across
 // his chest, the left over the right
-const CROSSAIM = { RightArm: [.28, -.68, .68], LeftArm: [-.28, -.7, .64], RightForeArm: [.95, .18, .24], LeftForeArm: [-.96, .14, .12],
-  RightUpLeg: [-.13, -1, .02], LeftUpLeg: [.13, -1, .02], RightLeg: [-.04, -1, -.04], LeftLeg: [.04, -1, -.04], RightFoot: [-.18, -.25, 1], LeftFoot: [.18, -.25, 1] }; // (both forearms out in front of the breastplate, left over right; legs straight, toes a little out)
+const CROSSAIM = { RightArm: [.55, -.56, .62], LeftArm: [-.5, -.62, .6], RightForeArm: [.95, .1, .3], LeftForeArm: [-.97, .2, .04], RightHand: [.75, -.4, -.5], LeftHand: [-.75, -.4, -.5],
+  RightUpLeg: [-.1, -1, .02], LeftUpLeg: [.1, -1, .02], RightLeg: [-.1, -1, -.03], LeftLeg: [.1, -1, -.03], RightFoot: [-.18, -.25, 1], LeftFoot: [.18, -.25, 1], RightToeBase: [-.18, -.06, 1], LeftToeBase: [.18, -.06, 1] }; // (both forearms out in front of the breastplate, left over right; legs straight, toes a little out)
 const NOD = { ...CROSS, Head: [.08, -.35, 0] };
 const PROUD = { Head: [-.2, .12, .06], Neck: [-.05, 0, 0], Spine: [-.12, 0, 0], Spine2: [-.06, 0, 0] };
 const HORNHOLD = { RightArm: [-1.3, 0, -.35], RightForeArm: [-1.1, 0, 0], Spine: [-.16, 0, 0], Spine2: [-.08, 0, 0], Head: [-.12, .15, .1], LeftArm: [.1, 0, .25] };
