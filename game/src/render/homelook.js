@@ -77,7 +77,7 @@ const _d = new THREE.Vector3();
 // each frame on the home: the eclipse hangs far behind him, square to the camera; the spotlight stays over his head
 export function homeLookTick(camera, cap) {
   if (!on || !cap) return;
-  const y = cap.y || 0;
+  const y = cap.baseY ?? cap.y ?? 0; // (the ledge's height, whatever his stance lifts him by)
   _d.set(cap.x - camera.position.x, 0, cap.z - camera.position.z).normalize();
   const D = 30, h = y + 1.5, R = 3; sky.position.set(cap.x + _d.x * D - _d.z * R, h, cap.z + _d.z * D + _d.x * R); // (a little to his right: the moon over the middle of the screen)
   sky.scale.set(36, 27, 1); sky.lookAt(camera.position.x, h, camera.position.z);

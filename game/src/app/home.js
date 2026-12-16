@@ -9,6 +9,7 @@ import { makeLayout, gatePos, groundY, W } from '../core/world.js';
 import { renderer, scene, camera, followSun } from '../render/scene.js';
 import { buildWorldView, updateWorldView } from '../render/world.js';
 import { homeLookOn, homeLookTick } from '../render/homelook.js';
+import { POSES } from '../config/poses.js';
 import '../ui/home.css'; // (HOME2: the home in the style guide's look)
 import { drawSoldiers, clearProps } from '../render/soldiers.js';
 import { spawnMeadow, updateMeadow, clearMeadow } from '../render/meadow.js';
@@ -117,7 +118,7 @@ export function seedDemo() {
   }
   const [cx, cz] = gatePos(t, sp0, ex0); homeCap = mkUnit(G.myTi, cx, cz, 'captain'); homeCap.demo = true;
   const d = Math.hypot(cx, cz) || 1, lx = cx / d, lz = cz / d; // (the way he looks: back toward his castle and the camera)
-  homeCap.face = Math.atan2(lx, lz); homeCap.y = groundY(cx, cz) + .26; // (HOME2: up on his ledge)
+  homeCap.face = Math.atan2(lx, lz); homeCap.y = groundY(cx, cz) + .26; homeCap.baseY = homeCap.y; // (HOME2: up on his ledge)
   // his men, two ranks behind him
   // (kept clear of the two party places, 2.5 to each side of him: the rank close behind, the archers out wide)
   [[-1.3, -4.4, 'foot'], [0, -4.9, 'foot'], [1.3, -4.4, 'foot'], [-6.4, -4, 'arch'], [6.4, -4, 'arch']].forEach(([sp, ex, k]) => {
@@ -212,6 +213,7 @@ function homePose() {
   if (flourishT >= 0 && demoT - flourishT > dur) { flourishT = -1; flourishAt = demoT + 6 + Math.random() * 3; }
   const name = flourishT >= 0 ? fl : hold;
   if (!c.posefx || c.posefx.name !== name) c.posefx = { name, t: G.T, until: 1e12 };
+  c.y = c.baseY + ((POSES[name] || {}).lift || 0); // (a stance that straightens his legs stands him taller)
   if (flourishT >= 0) c.posefx.t = G.T - (demoT - flourishT); // (the home's clock stands still: play the flourish on ours)
 }
 export function demo(dt) {
