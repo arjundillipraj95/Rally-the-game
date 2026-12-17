@@ -248,7 +248,7 @@ const HROLF2 = new Set(['hrolf']);
 // (Arjun 10 Dec) Otho holds his hand ballista like a crossbow (both hands, chest high), each shot a kick; not in a duel
 const _xm = new THREE.Matrix4(), _xq = new THREE.Quaternion(), _xp = new THREE.Quaternion(), _xf = new THREE.Vector3(), _xu = new THREE.Vector3(0, 1, 0), _xx = new THREE.Vector3();
 function aimXbow(o, face, R) {
-  _xf.set(Math.sin(face), -.08, Math.cos(face)).normalize(); _xx.crossVectors(_xu, _xf).normalize(); const up = new THREE.Vector3().crossVectors(_xf, _xx);
+  const A = R.xbAim; _xf.set(Math.sin(face + (A ? A[0] : 0)), A ? A[1] : -.08, Math.cos(face + (A ? A[0] : 0))).normalize(); _xx.crossVectors(_xu, _xf).normalize(); const up = new THREE.Vector3().crossVectors(_xf, _xx); if (A) { up.applyAxisAngle(_xf, A[2]); _xx.crossVectors(up, _xf); } // (HOME3: a pose's xbow [yaw, pitch, cant] in his frame)
   _xm.makeBasis(_xx, up, _xf); _xq.setFromRotationMatrix(_xm); o.parent.updateWorldMatrix(true, false); o.parent.getWorldQuaternion(_xp);
   o.quaternion.copy(_xp.invert().multiply(_xq));
   // (HAND2) its stock in his right fist (OTHO9's place out in front of him, if he has no hand bones)

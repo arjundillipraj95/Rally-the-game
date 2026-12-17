@@ -54,7 +54,8 @@ sky.renderOrder = -10; sky.frustumCulled = false;
 scene.add(sky);
 
 export const view = { W: 0, H: 0, DPR: 1 };
-export function applyPixelRatio() { renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.cfg.pixelRatio) * (quality.scale || 1)); } // (F14: scale drops mid-fight while a visible step waits)
+export const sharp = { on: false }; // (HOME3: the home stage draws at the phone's own sharpness, up to 2x; battles at their rung)
+export function applyPixelRatio() { renderer.setPixelRatio(sharp.on ? Math.min(window.devicePixelRatio || 1, 2) : Math.min(window.devicePixelRatio || 1, quality.cfg.pixelRatio) * (quality.scale || 1)); } // (F14: scale drops mid-fight while a visible step waits)
 export function resize() {
   view.W = innerWidth; view.H = innerHeight; view.DPR = Math.min(window.devicePixelRatio || 1, 2);
   applyPixelRatio();

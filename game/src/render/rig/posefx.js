@@ -24,7 +24,11 @@ export function poseAt(P, T) {
   return acc;
 }
 // a pose's prop ('horn') in his fist instead of his weapon, while the pose lasts
-function prop(R, on) {
+const _m4 = new THREE.Matrix4();
+function prop(R, on, D) {
+  if (R.horn) { const h = R.horn, u = h.userData; if (!u.q0) u.q0 = h.quaternion.clone(), u.p0 = h.position.clone(), u.s0 = h.scale.x; h.position.copy(u.p0); h.scale.setScalar(u.s0 * (on && D && D.propScale || 1)); if (on && D && D.propShift) h.position.add(_v1.set(...D.propShift)); // (HOME3: a pose's own turn (`propBasis`: where its x, y, z go in the hand), size (`propScale`) and place (`propShift`, in the socket) of the horn in his fist)
+    const B = on && D && D.propBasis; if (B && !D.propQ) D.propQ = new THREE.Quaternion().setFromRotationMatrix(_m4.makeBasis(...B.map(v => new THREE.Vector3(...v))));
+    h.quaternion.copy(B ? D.propQ : u.q0); }
   if (!R.horn || !!R.propOn === on) return; R.propOn = on; R.horn.visible = on;
   for (const c of R.bones.hand_R.children) if (!c.isBone && c !== R.horn) { if (on) { c.userData.wasVis = c.visible; c.visible = false; } else if (c.userData.wasVis != null) c.visible = c.userData.wasVis; }
 }
@@ -37,10 +41,11 @@ function empty(R, on) {
       else if (m.userData.hidVis != null) { m.visible = m.userData.hidVis; m.userData.hidVis = null; } }); }
 }
 export function poseFx(R, u, T, top) {
-  const P = u.posefx; if (!P || !R.mx) { if (R.propOn) prop(R, false); if (R.hidOn) empty(R, false); setHands(R, handsNow(R, u, null)); return; } // (HAND2: his battle hands)
-  const turns = poseAt(P, T); if (!turns) { u.posefx = null; prop(R, false); empty(R, false); setHands(R, handsNow(R, u, null)); return; }
-  prop(R, POSES[P.name].prop === 'horn'); empty(R, !!POSES[P.name].hide); setHands(R, handsNow(R, u, POSES[P.name].hands)); // (HAND1) (HAND2: over his battle hands)
-  const D = POSES[P.name]; if (!turns.size && !D.aim) return;
+  const P = u.posefx; if (!P || !R.mx) { if (R.propOn) prop(R, false); if (R.hidOn) empty(R, false); if (R.twirlOn) twirl(R, null, 0); R.xbAim = null; setHands(R, handsNow(R, u, null)); return; } // (HAND2: his battle hands)
+  const turns = poseAt(P, T); if (!turns) { u.posefx = null; prop(R, false); empty(R, false); twirl(R, null, 0); R.xbAim = null; setHands(R, handsNow(R, u, null)); return; }
+  prop(R, POSES[P.name].prop === 'horn', POSES[P.name]); empty(R, !!POSES[P.name].hide); setHands(R, handsNow(R, u, POSES[P.name].hands)); // (HAND1) (HAND2: over his battle hands)
+  const D = POSES[P.name]; R.xbAim = D.xbow || null; // (HOME3: where Otho's crossbow points during this pose)
+  if (!turns.size && !D.aim && !D.aimKeys && !D.twirl) return;
   top.updateMatrixWorld(true); top.getWorldQuaternion(_r);
   for (const [n, v] of turns) {
     const bone = R.mx[n]; if (!bone || !bone.parent) continue;
@@ -52,11 +57,35 @@ export function poseFx(R, u, T, top) {
     }
     bone.updateMatrixWorld(true);
   }
-  if (D.aim) aimBones(R, D.aim, top, D.aimYaw || 0);
+  if (D.aim || D.aimKeys) aimBones(R, D.aimKeys ? aimAt(D.aimKeys, T - P.t, P) : D.aim, top, D.aimYaw || 0);
+  twirl(R, D.twirl, T - P.t);
+}
+// (HOME3) `aimKeys`: the aim itself in keys [time s, { Bone: [x, y, z] }], eased between like the turns (a bone in only
+// one of the two keys keeps that key's way); held at the last key like the turns
+const aimNow = {};
+function aimAt(K, t, P) {
+  const end = K[K.length - 1][0]; if (t > end) t = end; if (t < 0) t = 0;
+  let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++;
+  const [t0, a] = K[i], [t1, b] = K[Math.min(i + 1, K.length - 1)], k = t1 > t0 ? ease(Math.min(1, Math.max(0, (t - t0) / (t1 - t0)))) : 1;
+  for (const n in aimNow) delete aimNow[n];
+  for (const n of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[n] || b[n], y = b[n] || a[n]; aimNow[n] = x.map((v, j) => v + ((y[j] ?? v) - v) * k); }
+  return aimNow;
+}
+// (HOME3) `twirl: [from s, to s, turns]`: the weapon in his right fist rolls about its handle that many times (eased),
+// then sits as it was. Its swoosh marks turn with it.
+const _tq = new THREE.Quaternion(), _tz = new THREE.Vector3(0, 0, 1);
+function twirl(R, W, t) {
+  const hr = R.bones && R.bones.hand_R; if (!hr || (!W && !R.twirlOn)) return; R.twirlOn = !!W; // (only a pose with a twirl touches the pieces)
+  const w = R.twirlW || (R.twirlW = hr.children.filter(c => !c.isBone && c !== R.horn && c !== R.xbow && (c.visible || /^blade_/.test(c.name))));
+  for (const o of w) { if (!o.userData.tq0) o.userData.tq0 = o.quaternion.clone(), o.userData.tp0 = o.position.clone(); o.quaternion.copy(o.userData.tq0); o.position.copy(o.userData.tp0); }
+  if (!W || t <= W[0] || t >= W[1] || !w.length) return;
+  const main = w.find(o => !/^blade_/.test(o.name)) || w[0], at = main.userData.tp0, ax = _tz.set(0, 0, 1).applyQuaternion(main.userData.tq0);
+  _tq.setFromAxisAngle(ax, ease((t - W[0]) / (W[1] - W[0])) * W[2] * Math.PI * 2);
+  for (const o of w) { o.position.sub(at).applyQuaternion(_tq).add(at); o.quaternion.premultiply(_tq); }
 }
 // (HOME2) a pose's `aim`: some bones pointed straight along a direction in the champion's own frame (x his left, y up,
 // z ahead), whatever the clip had: e.g. arms crossed. Parents first (the upper arm, then the forearm).
-const _yq = new THREE.Quaternion(), _Y = new THREE.Vector3(0, 1, 0), _w = new THREE.Vector3(), _c = new THREE.Vector3(), _t = new THREE.Vector3(), _bw = new THREE.Quaternion(), _aq = new THREE.Quaternion();
+const _sq = new THREE.Quaternion(), _x = new THREE.Vector3(), _u = new THREE.Vector3(), _yq = new THREE.Quaternion(), _Y = new THREE.Vector3(0, 1, 0), _w = new THREE.Vector3(), _c = new THREE.Vector3(), _t = new THREE.Vector3(), _bw = new THREE.Quaternion(), _aq = new THREE.Quaternion();
 const NEXT = { RightUpLeg: 'RightLeg', LeftUpLeg: 'LeftLeg', RightLeg: 'RightFoot', LeftLeg: 'LeftFoot', RightFoot: 'RightToeBase', LeftFoot: 'LeftToeBase',
   RightArm: 'RightForeArm', LeftArm: 'LeftForeArm', RightForeArm: 'RightHand', LeftForeArm: 'LeftHand', RightHand: '', LeftHand: '', RightToeBase: '', LeftToeBase: '' }; // (each bone aims at its next joint; the ends, along their own length)
 function aimBones(R, aim, top, yaw) { // yaw: the frame turned with his hips, so the arms stay on his chest
@@ -67,7 +96,26 @@ function aimBones(R, aim, top, yaw) { // yaw: the frame turned with his hips, so
     if (kid) { bone.getWorldPosition(_w); kid.getWorldPosition(_c); _c.sub(_w).normalize(); } else bone.getWorldQuaternion(_bw), _c.set(0, 1, 0).applyQuaternion(_bw);
     _t.set(d[0], d[1], d[2]).normalize().applyQuaternion(_r);
     _aq.setFromUnitVectors(_c, _t); bone.getWorldQuaternion(_bw); bone.parent.getWorldQuaternion(_p);
-    bone.quaternion.copy(_p.invert().multiply(_aq.multiply(_bw))); bone.updateMatrixWorld(true);
+    if (d.length === 12 && hold(R, n, bone, d)) { bone.updateMatrixWorld(true); continue; }
+    if (d.length > 3) { // (HOME3: [way, then where his own x should face], e.g. a hand's knuckle line: turned about the way to it)
+      _bw.premultiply(_aq); _x.set(1, 0, 0).applyQuaternion(_bw); _u.set(d[3], d[4], d[5]).applyQuaternion(_r);
+      _x.addScaledVector(_t, -_x.dot(_t)).normalize(); _u.addScaledVector(_t, -_u.dot(_t)).normalize();
+      _aq.setFromAxisAngle(_t, Math.atan2(_w.crossVectors(_x, _u).dot(_t), _x.dot(_u))); bone.quaternion.copy(_p.invert().multiply(_aq.multiply(_bw)));
+    } else bone.quaternion.copy(_p.invert().multiply(_aq.multiply(_bw)));
+    bone.updateMatrixWorld(true);
   }
+}
+// (HOME3) a hand turned by what it holds: 12 numbers [a line of the held piece, where it should point, a second line of
+// it, where that should face], the lines in the hand socket's space (where the piece hangs), the ways in his frame
+const _m1 = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _q1 = new THREE.Quaternion(), _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3();
+function frame(m, a, b) { _v1.copy(a).normalize(); _v3.crossVectors(_v1, b).normalize(); _v2.crossVectors(_v3, _v1); return m.makeBasis(_v1, _v2, _v3); }
+function hold(R, n, bone, d) {
+  const sock = R.bones && R.bones[n === 'RightHand' ? 'hand_R' : 'hand_L']; if (!sock) return false;
+  sock.updateWorldMatrix(true, false); bone.getWorldQuaternion(_bw); const rel = sock.getWorldQuaternion(_sq).premultiply(_bw.clone().invert()); // (the socket in the bone's frame)
+  frame(_m1, new THREE.Vector3(d[0], d[1], d[2]), new THREE.Vector3(d[6], d[7], d[8]));
+  frame(_m2, new THREE.Vector3(d[3], d[4], d[5]).applyQuaternion(_r), new THREE.Vector3(d[9], d[10], d[11]).applyQuaternion(_r));
+  _q1.setFromRotationMatrix(_m2.multiply(_m1.transpose())); // (the socket's way in the world)
+  bone.parent.getWorldQuaternion(_p); bone.quaternion.copy(_p.invert().multiply(_q1.multiply(rel.invert())));
+  return true;
 }
 export const posing = u => !!(u && u.posefx);

@@ -10,6 +10,8 @@ import { renderer, scene, camera, followSun } from '../render/scene.js';
 import { buildWorldView, updateWorldView } from '../render/world.js';
 import { homeLookOn, homeLookTick } from '../render/homelook.js';
 import { POSES } from '../config/poses.js';
+import { heroDbg } from '../render/heroes.js';
+import { tagMen } from '../champions/army.js';
 import '../ui/home.css'; // (HOME2: the home in the style guide's look)
 import { drawSoldiers, clearProps } from '../render/soldiers.js';
 import { spawnMeadow, updateMeadow, clearMeadow } from '../render/meadow.js';
@@ -119,10 +121,11 @@ export function seedDemo() {
   const [cx, cz] = gatePos(t, sp0, ex0); homeCap = mkUnit(G.myTi, cx, cz, 'captain'); homeCap.demo = true;
   const d = Math.hypot(cx, cz) || 1, lx = cx / d, lz = cz / d; // (the way he looks: back toward his castle and the camera)
   homeCap.face = Math.atan2(lx, lz); homeCap.y = groundY(cx, cz) + .26; homeCap.baseY = homeCap.y; // (HOME2: up on his ledge)
-  // his men, two ranks behind him
-  // (kept clear of the two party places, 2.5 to each side of him: the rank close behind, the archers out wide)
-  [[-1.3, -4.4, 'foot'], [0, -4.9, 'foot'], [1.3, -4.4, 'foot'], [-6.4, -4, 'arch'], [6.4, -4, 'arch']].forEach(([sp, ex, k]) => {
-    const [x, z] = gatePos(t, sp0 + sp, ex0 - ex); const u = mkUnit(G.myTi, x, z, k); u.face = homeCap.face; u.demo = true;
+  // his own men, a rank in the dark behind him (HOME3: his first recruits, Otho's Autootho; none out wide, where they
+  // showed through the menu panels)
+  const kind = (champDef(myChamp()).recruits || ['foot'])[0];
+  [[-1.3, -5.2], [0, -5.7], [1.3, -5.2]].forEach(([sp, ex]) => {
+    const [x, z] = gatePos(t, sp0 + sp, ex0 - ex); const u = tagMen(mkUnit(G.myTi, x, z, kind)); u.face = homeCap.face; u.demo = true;
   });
   clearMeadow(); homeLookOn(); // (HOME2: no meadow round him: he stands on a stone ledge under the eclipse, in his spotlight)
   partyFigs = []; setTimeout(placeParty, 0);
@@ -143,6 +146,7 @@ function homeCamera(dt) {
   if (homeView === 'home') c.face = Math.atan2(tx + fx * dist - c.x, tz + fz * dist - c.z) + sway; // (HOME2: square to the camera, not to the slide)
   const up = homeView === 'home' ? .55 : 1.15; // (HOME2: on the home, a little lower: looking up at him)
   camera.position.set(tx + fx * dist, ty + up, tz + fz * dist);
+  const dv = import.meta.env.DEV && window.__homeCam; if (dv) { const a = c.face + (+dv || dv.a || 0), r = dv.r || 5.6, h = dv.h || 1.3; camera.position.set(c.x + Math.sin(a) * r, gy + h + .4, c.z + Math.cos(a) * r); camera.lookAt(c.x, gy + h, c.z); } // (dev: the checks look from his sides)
   camera.lookAt(tx, ty + (homeView === 'home' ? .25 : 0), tz);
   if (homeView === 'champs') { // (MENU2: slide until he stands in the middle of the screen's model window)
     const m = $('csModel'), r = m && m.getBoundingClientRect();
@@ -203,18 +207,30 @@ export function homeInfo() {
   const same = others.filter(m => (m.ch || '') === me), note = $('twoNote');
   note.hidden = !same.length; if (same.length) note.textContent = `${same.length + 1} × ${name}: ${same.length > 1 ? 'two of you pick' : 'one of you picks'} another in the lobby`;
 }
-// (HOME2) each champion's stance on the stage, and what they do every few seconds
-const HOME_POSE = { titus: ['crossArms', 'crossNod', 1.1], hrolf: ['hornHold', 'hornSwig', 2.2] };
-let flourishAt = 6, flourishT = -1;
+// (HOME2) each champion's stance on the stage, and what they do every few seconds: [hold, flourish, seconds]
+// (HOME3: Devi, Sigrun, Otho; Hrolf's swig re-made; each pose's `sfx` fires on its beat)
+const HOME_POSE = { titus: ['crossArms', 'crossNod', 1.1], hrolf: ['hornHold', 'hornSwig', 2.4], devi: ['bowRest', 'arrowSight', 2.2], sigrun: ['axeShoulder', 'axeTurn', 1.6], otho: ['tinker', 'tinkerWind', 2.4] };
+let flourishAt = 6, flourishT = -1, sfxDone = 0;
 function homePose() {
   const c = homeCap; if (!c) return;
   const [hold, fl, dur] = HOME_POSE[(G.champs || [])[G.myTi]] || ['proud', null, 0];
-  if (fl && flourishT < 0 && demoT > flourishAt) flourishT = demoT;
+  if (fl && flourishT < 0 && demoT > flourishAt) { flourishT = demoT; sfxDone = 0; }
   if (flourishT >= 0 && demoT - flourishT > dur) { flourishT = -1; flourishAt = demoT + 6 + Math.random() * 3; }
-  const name = flourishT >= 0 ? fl : hold;
+  let name = flourishT >= 0 ? fl : hold;
+  const dev = import.meta.env.DEV && window.__homePose; if (dev) name = dev.name; // (dev: a pose held at a moment, for the checks)
   if (!c.posefx || c.posefx.name !== name) c.posefx = { name, t: G.T, until: 1e12 };
-  c.y = c.baseY + ((POSES[name] || {}).lift || 0); // (a stance that straightens his legs stands him taller)
-  if (flourishT >= 0) c.posefx.t = G.T - (demoT - flourishT); // (the home's clock stands still: play the flourish on ours)
+  if (dev) c.posefx.t = G.T - dev.at;
+  else if (flourishT >= 0) { c.posefx.t = G.T - (demoT - flourishT); // (the home's clock stands still: play the flourish on ours)
+    const cues = (POSES[name] || {}).sfx || []; while (sfxDone < cues.length && demoT - flourishT >= cues[sfxDone][0]) { const n = cues[sfxDone++][1]; if (sfx[n]) sfx[n](c.x, c.z); } }
+  onLedge(c);
+}
+// (HOME3) his feet on the stone: the figure set so his lowest toe sits on the ledge's top, whatever the pose does to his
+// legs (the ledge: homelook.js, its top LEDGE_TOP over baseY)
+const LEDGE_TOP = .26;
+function onLedge(c) {
+  const h = heroDbg(c), m = h && h.R && h.R.mx; if (!m || !m.LeftToeBase) { c.y = c.baseY + ((POSES[c.posefx.name] || {}).lift || 0); return; }
+  const low = Math.min(m.LeftToeBase.getWorldPosition(_v).y, m.RightToeBase.getWorldPosition(_v).y);
+  c.y = Math.min(c.baseY + .8, Math.max(c.baseY, c.y + (c.baseY + LEDGE_TOP - low)));
 }
 export function demo(dt) {
   demoT += dt; homePose();

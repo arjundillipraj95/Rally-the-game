@@ -3,7 +3,7 @@
 // your champion, like a pick. On only while the home stage shows: seedDemo turns it on after building the valley,
 // buildWorldView (every battle) turns it off.
 import * as THREE from 'three';
-import { scene, nightLook } from './scene.js';
+import { scene, nightLook, sharp, applyPixelRatio } from './scene.js';
 
 const GODS = ['#ff5a43', '#4a96ff', '#45c46c', '#ffd23a'];
 let sky = null, spot = null, cone = null, pool = null, ledge = null, on = false;
@@ -69,8 +69,10 @@ export function homeLookOn() {
   if (!sky) build();
   if (!on) { scene.add(sky, spot, spot.target, cone, pool, ledge); on = true; }
   nightLook(1); // (the valley by moonlight: the fill stays up so he reads)
+  sharp.on = true; applyPixelRatio(); // (HOME3: your champion sharp, not at the battle's resolution)
 }
 export function homeLookOff() {
+  if (sharp.on) { sharp.on = false; applyPixelRatio(); } // (HOME3: back to the battle's rung)
   if (!on) return; scene.remove(sky, spot, spot.target, cone, pool, ledge); on = false;
 }
 const _d = new THREE.Vector3();

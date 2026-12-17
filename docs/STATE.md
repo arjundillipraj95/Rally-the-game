@@ -3,7 +3,15 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-16 (GODS1, HOME2, HAND1, HAND2).
+Last updated: 2026-12-17 (HOME3).
+
+## On launch26 (17 Dec), waiting for Arjun's look and "ship": HOME3
+- HOME3 (card): home stances Devi (bow planted, sights an arrow), Sigrun (axe on shoulder, lazy turn), Otho (tinkers, winds
+  his crossbow, never looks at you); Hrolf's horn held by its mouth, the swig tips it up at his lips (home only; battle chug
+  unchanged). Legs pointed straight, feet fitted to the ledge (`onLedge`, home.js); poses aim by `aimKeys`, a hand turned by
+  what it holds (12-number aim), `twirl`, horn `propBasis/Shift/Scale`, Otho's `xbow` (posefx.js). Home men his own first
+  recruits (Otho's Autootho), none out wide; home draws at min(dpr, 2) (`sharp`, scene.js). r_HOME3, shot_HOME3.
+  Motion sheets per the rally-motion skill in the card. r_HOME2 needs a fresh vite (second module copy otherwise).
 
 ## Shipped to main 16 Dec: GODS1, HOME2, HAND1, HAND2, GATES2/3
 - GODS1: the sides are the dragon gods Marina, Ash, Onyx, Skye (config TEAMS, style-guide colours); castles keep their names.
