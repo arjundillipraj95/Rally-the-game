@@ -14,11 +14,10 @@ const TWO = { LeftArm: [-.7, 0, -.7], LeftForeArm: [-.6, 0, 0], Spine: [.08, 0, 
 const SMUG = { Head: [-.22, .2, .1], Neck: [-.06, 0, 0], Spine: [-.12, 0, 0], Spine2: [-.07, 0, 0], Hips: [0, 0, .05], RightUpLeg: [0, 0, -.1], LeftUpLeg: [0, 0, .04],
   RightArm: [-1.4, 0, -.4], RightForeArm: [-2.0, 0, 0], LeftArm: [.75, 0, .3], LeftForeArm: [.5, 0, 0] };
 // (HOME2) each champion's stance on the home stage, and the little thing they do every few seconds
-const CROSS = { Hips: [0, .55, 0], Neck: [0, -.15, 0], Head: [-.15, -.35, 0], Spine: [-.1, 0, 0], Spine2: [-.06, 0, 0], LeftHand: [0, 0, 0], RightHand: [0, 0, 0] };
+const CROSS = { Hips: [0, .15, 0], Neck: [0, -.05, 0], Head: [-.15, -.1, 0], Spine: [-.1, 0, 0], Spine2: [-.06, 0, 0], LeftHand: [0, 0, 0], RightHand: [0, 0, 0] };
 // the arms themselves, pointed (x his left, y up, z ahead): upper arms down and a little forward, forearms folded across
 // his chest, the left over the right
-const CROSSAIM = { RightArm: [.55, -.56, .62], LeftArm: [-.5, -.62, .6], RightForeArm: [.95, .1, .3], LeftForeArm: [-.97, .2, .04], RightHand: [.75, -.4, -.5], LeftHand: [-.75, -.4, -.5],
-  RightUpLeg: [-.1, -1, .02], LeftUpLeg: [.1, -1, .02], RightLeg: [-.1, -1, -.03], LeftLeg: [.1, -1, -.03], RightFoot: [-.18, -.25, 1], LeftFoot: [.18, -.25, 1], RightToeBase: [-.18, -.06, 1], LeftToeBase: [.18, -.06, 1] }; // (both forearms out in front of the breastplate, left over right; legs straight, toes a little out)
+const CROSSAIM = { RightArm: [.55, -.56, .62], LeftArm: [-.5, -.62, .6], RightForeArm: [.95, .1, .3], LeftForeArm: [-.97, .2, .04], RightHand: [.75, -.4, -.5], LeftHand: [-.75, -.4, -.5] }; // (both forearms out in front of the breastplate, left over right; HOME3: legs from the bind pose, `square`)
 const NOD = { ...CROSS, Head: [.08, -.35, 0] };
 const PROUD = { Head: [-.2, .12, .06], Neck: [-.05, 0, 0], Spine: [-.12, 0, 0], Spine2: [-.06, 0, 0] };
 const HORNHOLD = { RightArm: [-1.3, 0, -.35], RightForeArm: [-1.1, 0, 0], Spine: [-.16, 0, 0], Spine2: [-.08, 0, 0], Head: [-.12, .15, .1], LeftArm: [.1, 0, .25] };
@@ -29,7 +28,7 @@ const HORNHOLD = { RightArm: [-1.3, 0, -.35], RightForeArm: [-1.1, 0, 0], Spine:
 const Q = Math.PI / 2; // (the figure's own frame is a quarter turn from his facing: this puts z ahead, x his left)
 const LEGS = (sR = .1, sL = .1, kR = 0, kL = 0) => ({ RightUpLeg: [-sR, -1, .02 + kR], LeftUpLeg: [sL, -1, .02 + kL], RightLeg: [-sR * .6, -1, -.03 - kR * .6], LeftLeg: [sL * .6, -1, -.03 - kL * .6],
   RightFoot: [-.18, -.25, 1], LeftFoot: [.18, -.25, 1], RightToeBase: [-.18, -.06, 1], LeftToeBase: [.18, -.06, 1] }); // (spread each side, a loose knee forward)
-const H_LEGS = LEGS(.16, .16), D_LEGS = LEGS(.03, .2, 0, .12), S_LEGS = LEGS(.05, .24, 0, .14), O_LEGS = LEGS(.1, .12, .04, 0);
+const H_LEGS = {}, D_LEGS = {}, S_LEGS = {}, O_LEGS = {}; // (legs: the bind pose, `square` in posefx.js)
 // Hrolf: the horn cradled at his belly, its mouth up by his chest (the horn turned in his fist so its mouth comes out of
 // the top of the fist: `propBasis`); the swig raises the fist over his face, the mouth down to his lips, the tip up
 const HB = [[1, 0, 0], [0, -1, 0], [0, 0, -1]], RIM = [-.34, 0, .94], FLAT = [0, -1, 0], HSH = [.091, .023, -.284], HAX = [.65, 0, -.76], MOUTH = [-.04, -.2, .18], MB = [-.1, -.72, .3]; // (HAX: from its mouth to its tip; MOUTH, MB: his fist at his lips, at his belly, from his head) // (RIM: from his fist to the horn's mouth, FLAT: the side of its curve, in the hand socket; HSH: held near the mouth)
@@ -38,7 +37,7 @@ const HORN_UP = { ...HORN_A, RightArm: [-.25, -.5, .85], RightForeArm: [.3, .9, 
 const HORN_TIP = { ...HORN_A, RightArm: [-.2, -.35, .9], RightForeArm: [.35, .85, -.1], RightHand: [...HAX, -.6, .7, .4, ...FLAT, 0, 0, 1] };
 // Devi: the bow upright at her left side, its lower tip on the stone (the bow lies along the hand's own (.11, .32, .94));
 // an arrow low in her right hand, pointing down (it lies along the hand's -x)
-const DSH = { R: [.011, -.102, .066], L: [-.008, -.024, -.07] }; // (her arrow slid into her pinch; her bow slid down in her fist, its tip to the stone)
+const DSH = { R: [.011, -.102, .066], L: [-.016, -.047, -.139] }; // (her arrow slid into her pinch; her bow slid down in her fist, its tip to the stone)
 const BOWV = [-.22, 1, .06], ARW = [-.99, -.15, -.02];
 const BOWREST = { ...D_LEGS, LeftArm: [.3, -1, .04], LeftForeArm: [.2, -1, .2], LeftHand: [.11, .32, .94, ...BOWV, .96, .21, -.18, .3, 0, 1], RightArm: [.03, -1, .02], RightForeArm: [.06, -1, .1], RightHand: [...ARW, .05, -1, .25, -.06, .27, .96, -1, 0, 0] };
 const SIGHT = { ...BOWREST, RightArm: [-.35, -.65, .45], RightForeArm: [.15, .9, .4], RightHand: [...ARW, -.85, .08, .5, -.06, .27, .96, 0, 1, 0] };
@@ -68,8 +67,8 @@ export const POSES = {
   // (HOME2) everyone else for now: chin up, chest out (their own stances come next: Devi, Sigrun, Otho)
   proud: { keys: [[0, PROUD], [1, PROUD]] },
   // Titus: upright, arms crossed, chin up, sword and shield put away; now and then a slow, unimpressed nod
-  crossArms: { hide: true, lift: .3, aim: CROSSAIM, aimYaw: -.5, hands: 'grip', keys: [[0, CROSS], [1, CROSS]] },
-  crossNod: { hide: true, lift: .3, aim: CROSSAIM, aimYaw: -.5, hands: 'grip', keys: [[0, CROSS], [.35, NOD], [.6, NOD], [1.1, CROSS]] },
+  crossArms: { square: true, hide: true, lift: .3, aim: CROSSAIM, aimYaw: .15, hands: 'grip', keys: [[0, CROSS], [1, CROSS]] },
+  crossNod: { square: true, hide: true, lift: .3, aim: CROSSAIM, aimYaw: .15, hands: 'grip', keys: [[0, CROSS], [.35, NOD], [.6, NOD], [1.1, CROSS]] },
   // Hrolf: the horn at his belly, belly out; now and then a long swig
   // (HOME3: re-made: mouth up at his belly; the swig takes the rim to his lips, the head following the horn)
   hornHold: { square: true, prop: 'horn', propBasis: HB, propShift: HSH, propScale: .55, hands: { R: 'wrap' }, aim: HORN_A, keys: [[0, { Head: [-.1, .1, .05] }], [1, { Head: [-.1, .1, .05] }]] },

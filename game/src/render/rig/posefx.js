@@ -47,7 +47,7 @@ export function poseFx(R, u, T, top) {
   const D = POSES[P.name]; R.xbAim = D.xbow || null; // (HOME3: where Otho's crossbow points during this pose)
   if (!turns.size && !D.aim && !D.aimKeys && !D.twirl && !D.shift) return;
   top.updateMatrixWorld(true); top.getWorldQuaternion(_r);
-  if (D.square) { square(R, 'Hips', 'LeftUpLeg', 'RightUpLeg', 'Spine'); square(R, 'Spine2', 'LeftArm', 'RightArm', 'Neck'); } // (HOME3: hips and chest set square to him, over the battle idle's twist)
+  if (D.square) { square(R, 'Hips', 'LeftUpLeg', 'RightUpLeg', 'Spine'); square(R, 'Spine2', 'LeftArm', 'RightArm', 'Neck'); restLegs(R); } // (HOME3: hips and chest set square, legs as the model stands in its bind pose to him, over the battle idle's twist)
   for (const [n, v] of turns) {
     const bone = R.mx[n]; if (!bone || !bone.parent) continue;
     bone.parent.updateWorldMatrix(true, false); bone.parent.getWorldQuaternion(_p);
@@ -124,6 +124,15 @@ function square(R, n, l, r, up) {
   frame(_m1, _sx, _sy); frame(_m2, new THREE.Vector3(1, 0, 0).applyQuaternion(_r), new THREE.Vector3(0, 1, 0).applyQuaternion(_r));
   _q1.setFromRotationMatrix(_m2.multiply(_m1.transpose())); bone.getWorldQuaternion(_bw); bone.parent.getWorldQuaternion(_p);
   bone.quaternion.copy(_p.invert().multiply(_q1.multiply(_bw))); bone.updateMatrixWorld(true);
+}
+// (HOME3) his legs as the model was built standing (its bind pose: straight, feet flat), over the battle idle's crouch
+const LEGB = ['UpLeg', 'Leg', 'Foot', 'ToeBase'].flatMap(n => ['Left' + n, 'Right' + n]);
+function restLegs(R) {
+  if (!R.legRest) { R.legRest = {}; let sk = null; R.root.traverse(o => { if (!sk && o.isSkinnedMesh && o.skeleton.bones.includes(R.mx.LeftUpLeg)) sk = o.skeleton; }); if (!sk) return;
+    const bind = b => { const i = sk.bones.indexOf(b); return i < 0 ? null : new THREE.Matrix4().copy(sk.boneInverses[i]).invert(); };
+    for (const n of LEGB) { const b = R.mx[n], w = b && bind(b), pw = b && bind(b.parent); if (!w || !pw) continue; const q = new THREE.Quaternion(); pw.invert().multiply(w).decompose(_v1, q, _v2); R.legRest[n] = q; } }
+  for (const n in R.legRest) R.mx[n].quaternion.copy(R.legRest[n]);
+  R.mx.Hips.updateMatrixWorld(true);
 }
 // (HOME3) a hand turned by what it holds: 12 numbers [a line of the held piece, where it should point, a second line of
 // it, where that should face], the lines in the hand socket's space (where the piece hangs), the ways in his frame
