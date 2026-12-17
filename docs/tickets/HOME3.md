@@ -1,7 +1,7 @@
 # HOME3 Home stances for Devi, Sigrun and Otho, and the home fixes from Arjun's 17 Dec screenshots
 
 Model: O · Written by the owner 17 Dec 2026 from Arjun's HOME3 brief (chat); no design rev (art)
-Status: built on launch26 (17 Dec, Arjun's go), waiting for his look and "ship". Changes from the sheets: Hrolf's horn is gripped by its mouth and drawn at .55 of its battle size on the home (it was 1.6 m); Devi sights the arrow pointing to her right so it reads from the front; no "ahh" sound (only the gulp). 17 Dec fix after Arjun's look: legs were knock-kneed (the battle idle twists the hips; now squared), and hands now close on what they hold (pieces slid into the fist, Otho's left hand and Hrolf's drinking fist placed by a two-bone reach); r_HOME3 checks every fist against its piece.
+Status: shipped to main 18 Dec (Arjun's "ship"). Changes from the sheets: Hrolf's horn is gripped by its mouth and drawn at .55 of its battle size on the home (it was 1.6 m); Devi sights the arrow pointing to her right so it reads from the front; no "ahh" sound (only the gulp). 17 Dec fix after Arjun's look: legs were knock-kneed (the battle idle twists the hips; now squared), and hands now close on what they hold (pieces slid into the fist, Otho's left hand and Hrolf's drinking fist placed by a two-bone reach); r_HOME3 checks every fist against its piece.
 
 ## What to build
 Each stance shows who the champion is at a glance, on the ledge in the spotlight, readable at 851x393. Subtle, no big

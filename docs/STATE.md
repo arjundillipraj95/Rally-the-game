@@ -5,7 +5,7 @@ Every builder updates this file as the last step of its ticket. Keep it under ~1
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
 Last updated: 2026-12-17 (HOME3).
 
-## On launch26 (17 Dec), waiting for Arjun's look and "ship": HOME3
+## Shipped to main 18 Dec: HOME3
 - HOME3 (card): home stances Devi (bow planted, sights an arrow), Sigrun (axe on shoulder, lazy turn), Otho (tinkers, winds
   his crossbow, never looks at you); Hrolf's horn held by its mouth, the swig tips it up at his lips (home only; battle chug
   unchanged). Legs pointed straight, feet fitted to the ledge (`onLedge`, home.js); poses aim by `aimKeys`, a hand turned by
