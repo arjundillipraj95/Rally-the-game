@@ -6,7 +6,7 @@
 // SPLIT2: loading and making a figure are in heroload.js, horses in herohorse.js, distant figures in herofar.js.
 import { SOLDFX } from '../config/soldfx.js';
 import * as THREE from 'three';
-import { poseFx } from './rig/posefx.js'; // (POSE1)
+import { poseFx, reachFx } from './rig/posefx.js'; // (POSE1)
 import { gripWorld } from './rig/hands.js'; // (HAND2)
 import { champOf } from '../champions/index.js';
 import { POSES as BODY } from '../config/poses.js';
@@ -228,7 +228,7 @@ function clipHero(u, a, h, dt, sp, blocking, hurt, P, rate, tag) {
   tick(R, dt, { P: code ? h.cur : h.U ? P : null, code, ride: !!h.U, reel: a });
   crossbowPose(u, h); hrolfPose(u, h); // (HROLF2) (Arjun 10 Dec: Otho's crossbow hold)
   poseFx(R, u, G.T, R.root); // (POSE1: a move's own pose, over the clips)
-  if (R.xbow && R.xbow.visible) aimXbow(R.xbow, u.face || 0, R); // (Arjun 10 Dec: Otho's crossbow points where he faces, level)
+  if (R.xbow && R.xbow.visible) { aimXbow(R.xbow, u.face || 0, R); reachFx(R, u, G.T, 'xbow'); } // (Arjun 10 Dec: Otho's crossbow points where he faces, level; HOME3: his other hand on it)
   if (!code) bashBody(R, h, T); // (FEEL1: the bash driven with his body)
   if (h.sky) { h.skyK = Math.min(1, (h.skyK || 0) + dt * 3); } else if (h.skyK) h.skyK = Math.max(0, h.skyK - dt * 3);
   if (h.skyK && R.mx) { R.mx.Spine.rotateX(ANIM.skyLean[0] * h.skyK); R.mx.Spine2.rotateX(ANIM.skyLean[1] * h.skyK); } // (eased in and out)
@@ -253,7 +253,7 @@ function aimXbow(o, face, R) {
   o.quaternion.copy(_xp.invert().multiply(_xq));
   // (HAND2) its stock in his right fist (OTHO9's place out in front of him, if he has no hand bones)
   const g = gripWorld(R, 'R'), w = g ? g.addScaledVector(_xx, XBOW_GRIP[0]).addScaledVector(up, XBOW_GRIP[1]).addScaledVector(_xf, XBOW_GRIP[2]) : o.parent.getWorldPosition(new THREE.Vector3()).addScaledVector(_xx, -XBOW_OUT[0]).addScaledVector(_xf, XBOW_OUT[1]); if (!g) w.y += XBOW_OUT[2];
-  o.position.copy(o.parent.worldToLocal(w));
+  o.position.copy(o.parent.worldToLocal(w)); if (A && A[3] != null) o.position.add(new THREE.Vector3(A[3], A[4], A[5])); // (HOME3: and slid in his fist)
 }
 const XBOW_OUT = [.12, .28, -.04], XBOW_GRIP = [0, .06, .19]; // (m: to his right, forward, up from his right hand) (HAND2: from his fist to the crossbow's middle: across, up, along it)
 function crossbowPose(u, h) {

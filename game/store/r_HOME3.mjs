@@ -23,7 +23,13 @@ const MEASURE = async () => {
   const bow = R.bones.hand_L.children.find(c => !c.isBone && c.visible && /bow/i.test(JSON.stringify(c.userData) + c.name) ) || R.bones.hand_L.children.filter(c => !c.isBone && c.visible).pop();
   const ctr = o => { const v = new V(); o.traverse(m => { if (m.isMesh) { m.geometry.computeBoundingBox(); m.geometry.boundingBox.getCenter(v); v.applyMatrix4(m.matrixWorld); } }); return v; };
   const horn = R.horn && R.horn.visible ? { rim: ctr(R.horn.getObjectByName('rim')), tip: ctr(R.horn.getObjectByName('tip')) } : null, head = w(R.mx.Head), f = new V(Math.sin(me.face), 0, Math.cos(me.face));
-  return { name, hands, toe: +((toe - top) * 100).toFixed(1), held, bowLow: bow ? +((low(bow) - top) * 100).toFixed(1) : null,
+  // each hand against what it holds: from the middle of his closed fist (its shape now) to the piece's surface (cm)
+  const surf = (o, g) => { let best = 1e9; const A = new V(), B = new V(), q = new V(); o.traverse(m => { if (!m.isMesh || !m.visible) return; const P = m.geometry.attributes.position, I = m.geometry.index, n = I ? I.count : P.count, at = k => I ? I.getX(k) : k;
+    for (let t = 0; t < n; t += 3) for (let e = 0; e < 3; e++) { A.fromBufferAttribute(P, at(t + e)).applyMatrix4(m.matrixWorld); B.fromBufferAttribute(P, at(t + (e + 1) % 3)).applyMatrix4(m.matrixWorld); for (let k = 0; k <= 8; k++) best = Math.min(best, q.lerpVectors(A, B, k / 8).distanceTo(g)); } }); return +(best * 100).toFixed(1); };
+  const fist = {}; for (const s of ['R', 'L']) { const sh = now[s]; if (typeof sh !== 'string' || sh === 'relaxed' || sh === 'open') continue; const gc = H.gripCentre(R, s, sh); if (!gc) continue; const g = R.mx[S[s] + 'Hand'].localToWorld(gc.clone());
+    const what = s === 'L' && R.xbow && R.xbow.visible ? [R.xbow] : s === 'R' && R.horn && R.horn.visible ? [R.horn] : [...R.bones['hand_' + s].children.filter(c => !c.isBone && c.visible && !/^blade/.test(c.name) && c !== R.horn), ...(s === 'R' && R.xbow ? [R.xbow] : [])];
+    if (what.length) fist[s] = Math.min(...what.map(o => surf(o, g))); }
+  return { name, hands, fist, toe: +((toe - top) * 100).toFixed(1), held, bowLow: bow ? +((low(bow) - top) * 100).toFixed(1) : null,
     hornUp: horn ? +((horn.rim.y - horn.tip.y) * 100).toFixed(1) : null, lips: horn ? +(horn.rim.distanceTo(head.clone().addScaledVector(f, .12).add(new V(0, -.05, 0))) * 100).toFixed(1) : null };
 };
 for (const [c, [hold, fl, kind]] of Object.entries(WANT)) {
@@ -39,6 +45,8 @@ for (const [c, [hold, fl, kind]] of Object.entries(WANT)) {
     const m = await p.evaluate(MEASURE);
     ok(m.name === nm && m.hands < .01, `${c} ${nm}@${at}: hands at the pose's shapes (worst ${m.hands.toFixed(4)} rad off)`);
     ok(Math.abs(m.toe) <= 3, `${c} ${nm}@${at}: lowest toe on the ledge (${m.toe} cm from its top)`);
+    const lim = c === 'hrolf' ? 9 : c === 'sigrun' ? 32 : 4; // (Hrolf's horn is thick; Sigrun's left fist is behind her shield's boss, as in battle)
+    ok(Object.values(m.fist).every(d => d <= lim) && Object.keys(m.fist).length, `${c} ${nm}@${at}: each closed hand on what it holds (${JSON.stringify(m.fist)} cm)`);
     ok(m.held.every(d => d <= 3), `${c} ${nm}@${at}: what is held sits in the closed hand (${m.held.join(', ') || 'no fitted handle'} cm from the fit)`);
     if (c === 'devi' && nm === hold) ok(m.bowLow != null && m.bowLow > -4 && m.bowLow < 8, `devi: her bow's lower tip on the stone (${m.bowLow} cm from its top)`);
     if (c === 'hrolf' && nm === hold) ok(m.hornUp > 30, `hrolf: the horn's mouth up, over its tip (${m.hornUp} cm)`);

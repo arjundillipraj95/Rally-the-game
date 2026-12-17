@@ -5,7 +5,7 @@
 // side on every phone: unit.posefx = { name, t: G.T, until? } (until: hold the last key to then). Runs after the clips.
 import * as THREE from 'three';
 import { POSES } from '../../config/poses.js';
-import { setHands, handsNow } from './hands.js';
+import { setHands, handsNow, gripWorld } from './hands.js';
 const _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), _r = new THREE.Quaternion(), _a = new THREE.Vector3(), acc = new Map();
 const AX = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
 const ORDER = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'RightShoulder', 'RightArm', 'RightForeArm', 'RightHand', 'LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand',
@@ -41,12 +41,13 @@ function empty(R, on) {
       else if (m.userData.hidVis != null) { m.visible = m.userData.hidVis; m.userData.hidVis = null; } }); }
 }
 export function poseFx(R, u, T, top) {
-  const P = u.posefx; if (!P || !R.mx) { if (R.propOn) prop(R, false); if (R.hidOn) empty(R, false); if (R.twirlOn) twirl(R, null, 0); R.xbAim = null; setHands(R, handsNow(R, u, null)); return; } // (HAND2: his battle hands)
-  const turns = poseAt(P, T); if (!turns) { u.posefx = null; prop(R, false); empty(R, false); twirl(R, null, 0); R.xbAim = null; setHands(R, handsNow(R, u, null)); return; }
+  const P = u.posefx; if (!P || !R.mx) { if (R.propOn) prop(R, false); if (R.hidOn) empty(R, false); if (R.twirlOn) twirl(R, null, 0); if (R.slideOn) slide(R, null); R.xbAim = null; setHands(R, handsNow(R, u, null)); return; } // (HAND2: his battle hands)
+  const turns = poseAt(P, T); if (!turns) { u.posefx = null; prop(R, false); empty(R, false); twirl(R, null, 0); slide(R, null); R.xbAim = null; setHands(R, handsNow(R, u, null)); return; }
   prop(R, POSES[P.name].prop === 'horn', POSES[P.name]); empty(R, !!POSES[P.name].hide); setHands(R, handsNow(R, u, POSES[P.name].hands)); // (HAND1) (HAND2: over his battle hands)
   const D = POSES[P.name]; R.xbAim = D.xbow || null; // (HOME3: where Otho's crossbow points during this pose)
-  if (!turns.size && !D.aim && !D.aimKeys && !D.twirl) return;
+  if (!turns.size && !D.aim && !D.aimKeys && !D.twirl && !D.shift) return;
   top.updateMatrixWorld(true); top.getWorldQuaternion(_r);
+  if (D.square) { square(R, 'Hips', 'LeftUpLeg', 'RightUpLeg', 'Spine'); square(R, 'Spine2', 'LeftArm', 'RightArm', 'Neck'); } // (HOME3: hips and chest set square to him, over the battle idle's twist)
   for (const [n, v] of turns) {
     const bone = R.mx[n]; if (!bone || !bone.parent) continue;
     bone.parent.updateWorldMatrix(true, false); bone.parent.getWorldQuaternion(_p);
@@ -58,7 +59,15 @@ export function poseFx(R, u, T, top) {
     bone.updateMatrixWorld(true);
   }
   if (D.aim || D.aimKeys) aimBones(R, D.aimKeys ? aimAt(D.aimKeys, T - P.t, P) : D.aim, top, D.aimYaw || 0);
-  twirl(R, D.twirl, T - P.t);
+  twirl(R, D.twirl, T - P.t); slide(R, D.shift); reachFx(R, u, T, 'head');
+}
+// (HOME3) `shift: { R: [x, y, z], L: ... }`: what his hand holds slid in his fist for this pose (in the hand socket's
+// space), so a piece held some other way in battle sits in the closed hand; back where it was after
+function slide(R, S) {
+  if (!S && !R.slideOn) return; R.slideOn = !!S;
+  for (const sd of ['R', 'L']) { const so = R.bones && R.bones['hand_' + sd]; if (!so) continue;
+    for (const o of so.children) { if (o.isBone || o === R.horn) continue; const u = o.userData; if (!u.sp0) u.sp0 = o.position.clone();
+      if (!u.tp0 || !R.twirlOn) o.position.copy(u.sp0); if (S && S[sd]) o.position.add(_v3.set(...S[sd])); } }
 }
 // (HOME3) `aimKeys`: the aim itself in keys [time s, { Bone: [x, y, z] }], eased between like the turns (a bone in only
 // one of the two keys keeps that key's way); held at the last key like the turns
@@ -105,6 +114,17 @@ function aimBones(R, aim, top, yaw) { // yaw: the frame turned with his hips, so
     bone.updateMatrixWorld(true);
   }
 }
+// (HOME3) a bone set square to his frame: the line from its right mark to its left along his x, the way to its up mark
+// along his y
+const _sx = new THREE.Vector3(), _sy = new THREE.Vector3();
+function square(R, n, l, r, up) {
+  const bone = R.mx[n]; if (!bone || !bone.parent) return; bone.updateWorldMatrix(true, true);
+  if (!R.mx[l] || !R.mx[r] || !R.mx[up]) return;
+  _sx.copy(R.mx[l].getWorldPosition(_v1)).sub(R.mx[r].getWorldPosition(_v2)); _sy.copy(R.mx[up].getWorldPosition(_v1)).sub(bone.getWorldPosition(_v2));
+  frame(_m1, _sx, _sy); frame(_m2, new THREE.Vector3(1, 0, 0).applyQuaternion(_r), new THREE.Vector3(0, 1, 0).applyQuaternion(_r));
+  _q1.setFromRotationMatrix(_m2.multiply(_m1.transpose())); bone.getWorldQuaternion(_bw); bone.parent.getWorldQuaternion(_p);
+  bone.quaternion.copy(_p.invert().multiply(_q1.multiply(_bw))); bone.updateMatrixWorld(true);
+}
 // (HOME3) a hand turned by what it holds: 12 numbers [a line of the held piece, where it should point, a second line of
 // it, where that should face], the lines in the hand socket's space (where the piece hangs), the ways in his frame
 const _m1 = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _q1 = new THREE.Quaternion(), _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3();
@@ -117,5 +137,32 @@ function hold(R, n, bone, d) {
   _q1.setFromRotationMatrix(_m2.multiply(_m1.transpose())); // (the socket's way in the world)
   bone.parent.getWorldQuaternion(_p); bone.quaternion.copy(_p.invert().multiply(_q1.multiply(rel.invert())));
   return true;
+}
+// (HOME3) `reach: { L: { on: 'xbow', at: [x, y, z] } }`: his hand's grip brought onto a point, by turning his upper arm and
+// forearm (two-bone reach, the elbow down and out). `on`: 'xbow' (a point of Otho's crossbow, in its own space; run after
+// it is placed, heroes.js) or 'head' (a point from his head, in his frame: Hrolf's mouth). `keys: [[time, [x, y, z]], ...]`
+// moves the point over the pose instead of `at`.
+const _S = new THREE.Vector3(), _E = new THREE.Vector3(), _W = new THREE.Vector3(), _T = new THREE.Vector3(), _G = new THREE.Vector3(), _ri = new THREE.Quaternion(), aimOne = {};
+export function reachFx(R, u, T, on) {
+  const P = u.posefx, D = P && POSES[P.name]; if (!D || !D.reach || !R.mx) return;
+  for (const sd of ['R', 'L']) { const Q = D.reach[sd]; if (!Q || Q.on !== on || (on === 'xbow' && !(R.xbow && R.xbow.visible))) continue;
+    const at = Q.keys ? aimAt(Q.keys.map(([t, v]) => [t, { p: v }]), T - P.t, P).p.slice() : Q.at, S = sd === 'R' ? 'Right' : 'Left';
+    const arm = R.mx[S + 'Arm'], fore = R.mx[S + 'ForeArm'], hand = R.mx[S + 'Hand']; if (!arm || !fore || !hand) continue;
+    R.root.updateMatrixWorld(true); R.root.getWorldQuaternion(_ri);
+    if (on === 'xbow') { R.xbow.updateWorldMatrix(true, false); R.xbow.localToWorld(_T.set(...at)); }
+    else R.mx.Head.getWorldPosition(_T).add(_G.set(...at).applyQuaternion(_ri));
+    for (let it = 0; it < 4; it++) { // (a few times: the hand's grip point moves with the solve)
+      arm.getWorldPosition(_S); fore.getWorldPosition(_E); hand.getWorldPosition(_W); const gp = gripWorld(R, sd); if (!gp) break;
+      const W = _G.copy(_T).sub(gp.sub(_W)); // (where the wrist must go for the grip point to land on the target)
+      const a = _E.distanceTo(_S), b = _W.distanceTo(_E), d = Math.min(a + b - 1e-3, Math.max(1e-3, W.distanceTo(_S)));
+      const dir = W.clone().sub(_S).normalize(), x = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - x * x));
+      R.root.getWorldQuaternion(_ri); const pole = new THREE.Vector3(sd === 'R' ? -.6 : .6, -1, -.25).applyQuaternion(_ri); pole.addScaledVector(dir, -pole.dot(dir)).normalize();
+      const elbow = _S.clone().addScaledVector(dir, x).addScaledVector(pole, h), wr = _S.clone().addScaledVector(dir, d);
+      _ri.invert(); for (const k in aimOne) delete aimOne[k];
+      aimOne[S + 'Arm'] = elbow.clone().sub(_S).applyQuaternion(_ri).toArray(); aimOne[S + 'ForeArm'] = wr.sub(elbow).applyQuaternion(_ri).toArray();
+      const ha = (D.aimKeys ? aimAt(D.aimKeys, T - P.t, P) : D.aim || {})[S + 'Hand']; if (ha) aimOne[S + 'Hand'] = ha;
+      aimBones(R, aimOne, R.root, D.aimYaw || 0);
+    }
+  }
 }
 export const posing = u => !!(u && u.posefx);

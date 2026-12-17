@@ -32,33 +32,36 @@ const LEGS = (sR = .1, sL = .1, kR = 0, kL = 0) => ({ RightUpLeg: [-sR, -1, .02 
 const H_LEGS = LEGS(.16, .16), D_LEGS = LEGS(.03, .2, 0, .12), S_LEGS = LEGS(.05, .24, 0, .14), O_LEGS = LEGS(.1, .12, .04, 0);
 // Hrolf: the horn cradled at his belly, its mouth up by his chest (the horn turned in his fist so its mouth comes out of
 // the top of the fist: `propBasis`); the swig raises the fist over his face, the mouth down to his lips, the tip up
-const HB = [[1, 0, 0], [0, -1, 0], [0, 0, -1]], RIM = [-.34, 0, .94], FLAT = [0, -1, 0], HSH = [.21, 0, -.57], HAX = [.65, 0, -.76]; // (HAX: from its mouth to its tip) // (RIM: from his fist to the horn's mouth, FLAT: the side of its curve, in the hand socket; HSH: held near the mouth)
+const HB = [[1, 0, 0], [0, -1, 0], [0, 0, -1]], RIM = [-.34, 0, .94], FLAT = [0, -1, 0], HSH = [.091, .023, -.284], HAX = [.65, 0, -.76], MOUTH = [-.04, -.2, .18], MB = [-.1, -.72, .3]; // (HAX: from its mouth to its tip; MOUTH, MB: his fist at his lips, at his belly, from his head) // (RIM: from his fist to the horn's mouth, FLAT: the side of its curve, in the hand socket; HSH: held near the mouth)
 const HORN_A = { ...H_LEGS, RightArm: [-.3, -.7, .7], RightForeArm: [.4, .15, 1], RightHand: [...HAX, .25, -.75, .6, ...FLAT, 1, 0, 0], LeftArm: [.25, -1, .25], LeftForeArm: [-.55, -.2, 1], LeftHand: [-.7, -.3, 1] };
-const HORN_UP = { ...HORN_A, RightArm: [-.25, -.5, .85], RightForeArm: [.3, .9, .15], RightHand: [...HAX, .2, .1, 1, ...FLAT, 1, 0, 0] };
-const HORN_TIP = { ...HORN_A, RightArm: [-.2, -.35, .9], RightForeArm: [.35, .85, -.1], RightHand: [...HAX, .15, .75, .65, ...FLAT, 1, 0, 0] };
+const HORN_UP = { ...HORN_A, RightArm: [-.25, -.5, .85], RightForeArm: [.3, .9, .15], RightHand: [...HAX, -.45, .3, .85, ...FLAT, 0, 0, 1] };
+const HORN_TIP = { ...HORN_A, RightArm: [-.2, -.35, .9], RightForeArm: [.35, .85, -.1], RightHand: [...HAX, -.6, .7, .4, ...FLAT, 0, 0, 1] };
 // Devi: the bow upright at her left side, its lower tip on the stone (the bow lies along the hand's own (.11, .32, .94));
 // an arrow low in her right hand, pointing down (it lies along the hand's -x)
-const BOWV = [-.14, 1, .04], ARW = [-.99, -.15, -.02];
-const BOWREST = { ...D_LEGS, LeftArm: [.18, -1, .02], LeftForeArm: [.14, -1, .12], LeftHand: [.11, .32, .94, ...BOWV, .96, .21, -.18, .3, 0, 1], RightArm: [.03, -1, .02], RightForeArm: [.06, -1, .1], RightHand: [...ARW, .05, -1, .25, -.06, .27, .96, -1, 0, 0] };
+const DSH = { R: [.011, -.102, .066], L: [-.008, -.024, -.07] }; // (her arrow slid into her pinch; her bow slid down in her fist, its tip to the stone)
+const BOWV = [-.22, 1, .06], ARW = [-.99, -.15, -.02];
+const BOWREST = { ...D_LEGS, LeftArm: [.3, -1, .04], LeftForeArm: [.2, -1, .2], LeftHand: [.11, .32, .94, ...BOWV, .96, .21, -.18, .3, 0, 1], RightArm: [.03, -1, .02], RightForeArm: [.06, -1, .1], RightHand: [...ARW, .05, -1, .25, -.06, .27, .96, -1, 0, 0] };
 const SIGHT = { ...BOWREST, RightArm: [-.35, -.65, .45], RightForeArm: [.15, .9, .4], RightHand: [...ARW, -.85, .08, .5, -.06, .27, .96, 0, 1, 0] };
 // Sigrun: the axe on her right shoulder (its haft along the hand's z, the head at +z), the shield hanging low in her left
 const AXE = [.15, .03, .99], EDGE = [-.99, 0, .15], SHF = [.17, .99, -.03], SHX = [-.92, .15, -.35]; // (the haft, head end; the blade's side)
-const AXESH = { ...S_LEGS, RightArm: [-.4, -.85, .3], RightForeArm: [.2, 1, .3], RightHand: [...AXE, -.25, .55, -.8, ...EDGE, 0, .5, -1], LeftArm: [.2, -1, .02], LeftForeArm: [.14, -1, .12], LeftHand: [...SHF, .75, 0, .65, ...SHX, 0, -1, 0] };
+const AXESH = { ...S_LEGS, RightArm: [-.3, -.9, .25], RightForeArm: [.25, 1, .15], RightHand: [...AXE, -.12, .42, -.9, ...EDGE, 0, .5, -1], LeftArm: [.2, -1, .02], LeftForeArm: [.14, -1, .12], LeftHand: [...SHF, .75, 0, .65, ...SHX, 0, -1, 0] };
 const AXEDOWN = { ...AXESH, RightArm: [-.25, -1, .15], RightForeArm: [-.05, -.75, .65], RightHand: [...AXE, -.05, -.15, 1, ...EDGE, -1, 0, 0] };
 // Otho: the crossbow low across his belly, both hands on it, head down at it
-const TINK = { ...O_LEGS, RightArm: [-.25, -1, .3], RightForeArm: [.3, -.2, 1], RightHand: [.3, 0, 1], LeftArm: [.25, -1, .3], LeftForeArm: [-.35, -.1, 1], LeftHand: [-.3, .1, 1] };
-const XB = [1.4, -.2, .5]; // (the crossbow: turned toward his left, nose down, canted toward him)
+const TINK = { ...O_LEGS, RightArm: [-.2, -1, .2], RightForeArm: [.55, .15, .8], RightHand: [.3, 0, 1], LeftArm: [.25, -1, .3], LeftForeArm: [-.35, -.1, 1], LeftHand: [-.3, .1, 1] };
+const XB = [1.4, -.2, .5, .009, .007, -.023], XB_FORE = [0, -.02, .1]; // (XB_FORE: his left hand under the crossbow's fore-stock, in its own space)
+const C = (k, t) => [t, [.01, -.03 + .02 * Math.cos(k * Math.PI / 2), -.02 - .02 * Math.sin(k * Math.PI / 2)]]; // (the winch, a turn in four points)
+const WIND = [[0, XB_FORE], C(0, .3), ...[1, 2, 3, 4, 5, 6, 7, 8].map(k => C(k, .3 + k * .12)), [1.6, XB_FORE]]; // (two turns of the winch, then back to the fore-stock)
 const TINK_T = { Neck: [.12, 0, 0], Head: [.3, .15, 0], Spine: [-.06, 0, 0] };
 export const POSES = {
-  bowRest: { hands: { L: 'hold', R: 'pinch' }, aim: BOWREST, keys: [[0, { Head: [-.05, 0, 0] }], [1, { Head: [-.05, 0, 0] }]] },
-  arrowSight: { hands: { L: 'hold', R: 'pinch' }, aimKeys: [[0, BOWREST], [.2, { ...BOWREST, RightForeArm: [-.1, -1, .05] }], [.8, SIGHT], [1.5, SIGHT], [2.0, BOWREST]],
+  bowRest: { square: true, shift: DSH, hands: { L: 'hold', R: 'pinch' }, aim: BOWREST, keys: [[0, { Head: [-.05, 0, 0] }], [1, { Head: [-.05, 0, 0] }]] },
+  arrowSight: { square: true, shift: DSH, hands: { L: 'hold', R: 'pinch' }, aimKeys: [[0, BOWREST], [.2, { ...BOWREST, RightForeArm: [-.1, -1, .05] }], [.8, SIGHT], [1.5, SIGHT], [2.0, BOWREST]],
     keys: [[0, { Head: [-.05, 0, 0] }], [.8, { Head: [.08, -.4, 0] }], [1.4, { Head: [.08, -.4, 0] }], [1.5, { Head: [.2, -.4, 0] }], [1.65, { Head: [.06, -.4, 0] }], [2.0, { Head: [-.05, 0, 0] }]] },
-  axeShoulder: { hands: { R: 'hold', L: 'grip' }, aim: AXESH, keys: [[0, { Head: [-.15, .15, .08], Hips: [0, 0, -.06], Spine: [-.08, 0, .05] }], [1, { Head: [-.15, .15, .08], Hips: [0, 0, -.06], Spine: [-.08, 0, .05] }]] },
-  axeTurn: { hands: { R: 'hold', L: 'grip' }, twirl: [.5, 1.0, 1], sfx: [[.75, 'swing']],
+  axeShoulder: { square: true, hands: { R: 'hold', L: 'grip' }, aim: AXESH, keys: [[0, { Head: [-.15, .15, .08], Hips: [0, 0, -.06], Spine: [-.08, 0, .05] }], [1, { Head: [-.15, .15, .08], Hips: [0, 0, -.06], Spine: [-.08, 0, .05] }]] },
+  axeTurn: { square: true, hands: { R: 'hold', L: 'grip' }, twirl: [.5, 1.0, 1], sfx: [[.75, 'swing']],
     aimKeys: [[0, AXESH], [.2, { ...AXESH, RightArm: [-.55, -.35, .55] }], [.5, AXEDOWN], [1.0, AXEDOWN], [1.25, { ...AXESH, RightArm: [-.55, -.45, .6] }], [1.4, AXESH]],
     keys: [[0, { Head: [-.15, .15, .08], Hips: [0, 0, -.06], Spine: [-.08, 0, .05] }], [1.25, { Head: [-.15, .15, .08], Hips: [0, 0, -.1], Spine: [-.08, 0, .05] }], [1.4, { Head: [-.15, .15, .08], Hips: [0, 0, -.06], Spine: [-.08, 0, .05] }]] },
-  tinker: { hands: { R: 'hold', L: 'pinch' }, xbow: XB, aim: TINK, keys: [[0, TINK_T], [1, TINK_T]] },
-  tinkerWind: { hands: { R: 'hold', L: 'pinch' }, xbow: XB, sfx: [[.5, 'ratchet'], [1.1, 'ratchet']],
+  tinker: { square: true, reach: { L: { on: 'xbow', at: XB_FORE } }, hands: { R: 'hold', L: 'hold' }, xbow: XB, aim: TINK, keys: [[0, TINK_T], [1, TINK_T]] },
+  tinkerWind: { square: true, reach: { L: { on: 'xbow', keys: WIND } }, hands: { R: 'hold', L: 'hold' }, xbow: XB, sfx: [[.5, 'ratchet'], [1.1, 'ratchet']],
     aimKeys: [[0, TINK], [.5, { ...TINK, LeftForeArm: [-.2, .2, 1] }], [.8, { ...TINK, LeftForeArm: [-.45, -.3, 1] }], [1.1, { ...TINK, LeftForeArm: [-.2, .2, 1] }], [1.4, TINK], [1.6, { ...TINK, RightForeArm: [.3, .1, 1] }], [2.2, TINK]],
     keys: [[0, TINK_T], [1.6, { ...TINK_T, Head: [.2, 0, 0] }], [1.7, { ...TINK_T, Head: [.45, 0, 0] }], [1.85, { ...TINK_T, Head: [.3, 0, 0] }], [2.2, TINK_T]] },
   smug: { keys: [[0, SMUG], [1, SMUG]] },
@@ -69,8 +72,8 @@ export const POSES = {
   crossNod: { hide: true, lift: .3, aim: CROSSAIM, aimYaw: -.5, hands: 'grip', keys: [[0, CROSS], [.35, NOD], [.6, NOD], [1.1, CROSS]] },
   // Hrolf: the horn at his belly, belly out; now and then a long swig
   // (HOME3: re-made: mouth up at his belly; the swig takes the rim to his lips, the head following the horn)
-  hornHold: { prop: 'horn', propBasis: HB, propShift: HSH, propScale: .55, hands: { R: 'wrap' }, aim: HORN_A, keys: [[0, { Head: [-.1, .1, .05] }], [1, { Head: [-.1, .1, .05] }]] },
-  hornSwig: { prop: 'horn', propBasis: HB, propShift: HSH, propScale: .55, hands: { R: 'wrap' }, sfx: [[.9, 'gulp']],
+  hornHold: { square: true, prop: 'horn', propBasis: HB, propShift: HSH, propScale: .55, hands: { R: 'wrap' }, aim: HORN_A, keys: [[0, { Head: [-.1, .1, .05] }], [1, { Head: [-.1, .1, .05] }]] },
+  hornSwig: { square: true, reach: { R: { on: 'head', keys: [[0, MB], [.25, [-.12, -.8, .34]], [.7, MOUTH], [1.6, MOUTH], [1.8, MB], [2.1, MB]] } }, prop: 'horn', propBasis: HB, propShift: HSH, propScale: .55, hands: { R: 'wrap' }, sfx: [[.9, 'gulp']],
     aimKeys: [[0, HORN_A], [.25, { ...HORN_A, RightForeArm: [.6, -.3, 1] }], [.7, HORN_UP], [1.0, HORN_TIP], [1.6, HORN_TIP], [1.8, HORN_A], [2.1, HORN_A]],
     keys: [[0, { Head: [-.1, .1, .05] }], [.25, { Head: [0, .1, 0], Spine: [.06, 0, 0] }], [.5, { Head: [-.1, 0, 0] }], [.9, { Head: [-.55, 0, 0], Spine: [-.15, 0, 0], Spine2: [-.1, 0, 0] }],
       [1.6, { Head: [-.6, 0, 0], Spine: [-.2, 0, 0], Spine2: [-.12, 0, 0] }], [1.8, { Head: [.1, 0, 0], Spine: [.1, 0, 0] }], [2.1, { Head: [-.1, .1, .05] }]] },

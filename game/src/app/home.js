@@ -146,7 +146,7 @@ function homeCamera(dt) {
   if (homeView === 'home') c.face = Math.atan2(tx + fx * dist - c.x, tz + fz * dist - c.z) + sway; // (HOME2: square to the camera, not to the slide)
   const up = homeView === 'home' ? .55 : 1.15; // (HOME2: on the home, a little lower: looking up at him)
   camera.position.set(tx + fx * dist, ty + up, tz + fz * dist);
-  const dv = import.meta.env.DEV && window.__homeCam; if (dv) { const a = c.face + (+dv || dv.a || 0), r = dv.r || 5.6, h = dv.h || 1.3; camera.position.set(c.x + Math.sin(a) * r, gy + h + .4, c.z + Math.cos(a) * r); camera.lookAt(c.x, gy + h, c.z); } // (dev: the checks look from his sides)
+  const dv = import.meta.env.DEV && window.__homeCam; if (dv) { const a = c.face + (+dv || dv.a || 0), r = dv.r || 5.6, h = dv.h || 1.3, hp = heroDbg(c) && heroDbg(c).R.mx[dv.hand ? (dv.hand === 'L' ? 'LeftHand' : 'RightHand') : 'Hips'].getWorldPosition(_v); const X = hp ? hp.x : c.x, Z = hp ? hp.z : c.z, Y = dv.hand ? hp.y : gy + h; camera.position.set(X + Math.sin(a) * r, Y + (dv.hand ? .25 : .4), Z + Math.cos(a) * r); camera.lookAt(X, Y, Z); camera.clearViewOffset && camera.clearViewOffset(); } // (dev: the checks look from his sides)
   camera.lookAt(tx, ty + (homeView === 'home' ? .25 : 0), tz);
   if (homeView === 'champs') { // (MENU2: slide until he stands in the middle of the screen's model window)
     const m = $('csModel'), r = m && m.getBoundingClientRect();

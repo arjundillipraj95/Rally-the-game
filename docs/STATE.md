@@ -12,6 +12,8 @@ Last updated: 2026-12-17 (HOME3).
   what it holds (12-number aim), `twirl`, horn `propBasis/Shift/Scale`, Otho's `xbow` (posefx.js). Home men his own first
   recruits (Otho's Autootho), none out wide; home draws at min(dpr, 2) (`sharp`, scene.js). r_HOME3, shot_HOME3.
   Motion sheets per the rally-motion skill in the card. r_HOME2 needs a fresh vite (second module copy otherwise).
+  17 Dec fix (Arjun: legs, hands): `square` takes the battle idle's hip/chest twist off (was knock-kneed); `shift` slides a
+  piece into the fist; `reach` (two-bone) puts Otho's left hand on his crossbow and Hrolf's fist at his mouth. r_HOME3 checks each fist on its piece.
 
 ## Shipped to main 16 Dec: GODS1, HOME2, HAND1, HAND2, GATES2/3
 - GODS1: the sides are the dragon gods Marina, Ash, Onyx, Skye (config TEAMS, style-guide colours); castles keep their names.
