@@ -31,6 +31,7 @@ import { netHostSend, C } from '../net/netgame.js';
 import { ON, online } from '../net/online.js';
 import { endVersus } from '../ui/matchlobby.js';
 import { award } from '../ui/crowns.js';
+import { warmBattle } from '../render/warm.js'; // (SMOOTH1)
 import { $, S, devNoIntro, hideVeil, nickFor } from './state.js';
 import { watchdog } from './watchdog.js';
 import { recordOf, keep } from './history.js'; // (HIST1)
@@ -244,6 +245,7 @@ export function viewForMatch() {
   battleLevel(); applyShadowQuality(); applyPixelRatio(); // (F14: what is built once follows the rung reached)
   clearMeadow();
   buildWorldView(G.layout);
+  warmBattle(); // (SMOOTH1)
   clearEffects(); clearFeel(); deathReset(); clearHorses(); clearProps(); clearBanter(); clearFeed(); clearReport(); spawnCritters(G.seed);
   buildHud(); showHud(); trayOpen(false); upOpen(false);
   portal.gameplayStart();

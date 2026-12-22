@@ -115,7 +115,8 @@ function pop() {
   while (true) { let c = 2 * i + 1; if (c >= heap.n) break; if (c + 1 < heap.n && heap.f[c + 1] < heap.f[c]) c++; if (heap.f[c] >= lf) break; heap.a[i] = heap.a[c]; heap.f[i] = heap.f[c]; i = c; }
   heap.a[i] = la; heap.f[i] = lf; return top;
 }
-const DIRS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
+const GREED = 1.2; // (SMOOTH1: leans toward the goal: far fewer cells looked at, a path at most a little longer before it's pulled straight)
+const DI = [1, -1, 0, 0, 1, 1, -1, -1], DJ = [0, 0, 1, -1, 1, -1, 1, -1];
 // (GATES2) side: a shut gate is a wall unless it opens for that side; no way round (every gate shut): the old search,
 // gates open, so the men still go to the nearest gate and break it
 export function findPath(x0, z0, x1, z1, maxNodes = 6000, side = null) {
@@ -135,7 +136,7 @@ function search(x0, z0, x1, z1, maxNodes) {
     if (!best) return null; [si, sj] = best;
   }
   run++; heap.n = 0;
-  const s = sj * N + si, t = tj * N + ti, h = (i, j) => { const dx = Math.abs(i - ti), dz = Math.abs(j - tj); return Math.max(dx, dz) + .414 * Math.min(dx, dz); };
+  const s = sj * N + si, t = tj * N + ti, h = (i, j) => { const dx = Math.abs(i - ti), dz = Math.abs(j - tj); return (Math.max(dx, dz) + .414 * Math.min(dx, dz)) * GREED; };
   stamp[s] = run; gScore[s] = 0; came[s] = -1; push(s, h(si, sj));
   let expanded = 0;
   while (heap.n) {
@@ -143,11 +144,12 @@ function search(x0, z0, x1, z1, maxNodes) {
     if (c === t) break;
     if (++expanded > maxNodes) return null;
     const i = c % N, j = (c / N) | 0;
-    for (const [di, dj, w] of DIRS) {
-      const ni = i + di, nj = j + dj; if (!free(ni, nj)) continue;
-      if (di && dj && (!free(i + di, j) || !free(i, j + dj))) continue; // no cutting corners
-      const nc = nj * N + ni, g = gScore[c] + w;
+    const g0 = gScore[c];
+    for (let q = 0; q < 8; q++) {
+      const di = DI[q], dj = DJ[q], ni = i + di, nj = j + dj, nc = nj * N + ni, g = g0 + (q < 4 ? 1 : 1.414);
       if (stamp[nc] === run && g >= gScore[nc]) continue;
+      if (!free(ni, nj)) continue;
+      if (q > 3 && (!free(ni, j) || !free(i, nj))) continue; // no cutting corners
       stamp[nc] = run; gScore[nc] = g; came[nc] = c; push(nc, g + h(ni, nj));
     }
   }

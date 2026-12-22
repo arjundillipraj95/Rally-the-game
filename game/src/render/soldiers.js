@@ -15,7 +15,10 @@ import { trail, slash, pow, dust, spark, bladeTrail } from './effects.js';
 import { groundY } from '../core/world.js';
 import { quality, fight, markFight } from './quality.js';
 import { drawHero, drawFar, sweepHeroes, heroBlade, heroBlow } from './heroes.js';
+import { heroesOn } from './heroload.js';
 import { crowdPlan, isFull } from './crowd.js';
+import { paceFrame, inView, poseDue } from './pace.js'; // (SMOOTH1)
+import { PACE } from '../config/smooth.js';
 import { loadClipBody } from './rig/cliprig.js';
 import { ANIM } from '../config.js';
 // F8: the soldier's painted body on the shared skeleton, with its clips, for the batched soldiers (F1).
@@ -776,13 +779,15 @@ function bones(u, a, rootOnly) {
   }
 }
 
+let groundParts = null; // (SMOOTH1: the few parts of ours a man drawn as a model still needs)
 // Poses and draws every soldier in the list.
 // `extra`: more soldiers drawn the same way but not part of the battle (M1: the mountain's neutral garrisons and camps).
 export function drawSoldiers(units, dt, extra = null) {
   for (const b of batches.values()) b.n = 0;
   const blob = !shadowsOn(), outlines = quality.cfg.outlines;
   powCd -= dt;
-  let drawn = 0;
+  let drawn = 0; paceFrame();
+  if (!groundParts) groundParts = PARTS.filter(p => GROUND.has(p.geo));
   // Friendly soldiers standing between the camera and your captain step out of the picture, so
   // you can always see yourself and who you're fighting. Enemies are never hidden.
   const tg = camTarget(), cp = camera.position;
@@ -806,8 +811,12 @@ export function drawSoldiers(units, dt, extra = null) {
     drawn++;
     if (!fight.seen && u.swing > 0 && !u.dead && nearCam(u, QUALITY.calmR)) markFight(); // (F14: a fight near the camera holds back the visible graphics steps)
     const held = u.fz > 0; if (held && !u.dead) u.fz -= dt; // (F6 hit-stop: the two men in a big moment hold their pose for a beat; a dead man's is counted down as he falls, core/sim.js)
-    const a = pose(u, held ? 0 : u.slowT > 0 ? dt * .25 : dt); // (a parry's two men move in slow motion)
-    const hero = (isFull(u) && drawHero(u, a, held ? 0 : dt)) || drawFar(u, a); // (PERF1c: full models for the nearest few, crowd.js)
+    const pdt = held ? 0 : u.slowT > 0 ? dt * .25 : dt, full = isFull(u); // (a parry's two men move in slow motion)
+    if (u !== tg && !inView(u)) { const s = stateOf(u), due = poseDue(u, s, pdt, PACE.poseOut); if (due >= 0 || u.dead) pose(u, due >= 0 ? due : pdt); continue; } // (SMOOTH1: outside the picture: not drawn, only kept current)
+    let a = null;
+    if (!full && !u.dead && heroesOn()) { a = stateOf(u); const due = poseDue(u, a, pdt, u.rest ? PACE.poseRest : PACE.pose); if (due >= 0) a = pose(u, due); } // (SMOOTH1: the light far figure needs little of his pose)
+    else a = pose(u, pdt);
+    const hero = (full && drawHero(u, a, held ? 0 : dt)) || drawFar(u, a); // (PERF1c: full models for the nearest few, crowd.js)
     bones(u, a, hero && !(u.swing > 0)); // (the new 3D captain, and the soldiers, archers and mounts near the camera: only their shadow and ring come from the parts below)
     if (u.mounted && u.charge > 0 && Math.random() < dt * 16) dust(u.x - Math.sin(u.face) * 1.4, u.z - Math.cos(u.face) * 1.4); // a charge kicks up a trail
     // a brief streak off the blade/spear tip while mid-swing, so a fast hit reads as motion
@@ -852,8 +861,7 @@ export function drawSoldiers(units, dt, extra = null) {
     }
     if (u.swing <= 0) { const a = anim.get(u); if (a) a.slashed = false; }
     const ring = ringFor(u), look = lookOf(u.ti), wear = u.kind === 'captain' || u.kind === 'foot' ? Math.min(1, Math.max(0, 1 - u.hp / u.max)) : 0; // (battered: dull, dented metal)
-    for (const p of PARTS) {
-      if (hero && !GROUND.has(p.geo)) continue;
+    for (const p of hero ? groundParts : PARTS) {
       if (p.k && !p.k.has(u.kind)) continue;
       if (p.s && !p.s.v.has(look[p.s.i])) continue;
       if (p.s2 && (!p.s2[0].v.has(look[p.s2[0].i]) || !p.s2[1].v.has(look[p.s2[1].i]))) continue;

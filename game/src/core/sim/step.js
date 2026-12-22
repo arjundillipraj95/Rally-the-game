@@ -42,6 +42,7 @@ import { botFortify } from './ai26.js'; // (CASTLE9)
 import { thinkLeader } from './ai.js';
 import { aiPick, thinkSoldier } from './soldier.js';
 import { crowdTick } from './crowd.js'; // (CROWD1)
+import { cadenceTick, thinkStep } from './cadence.js'; // (SMOOTH1)
 export { archTier, footTier, throwerTier, horseMax, speedOf } from './army.js';
 import { healHorse } from './army.js'; // (for earlier files)
 export { nearestFoe } from './melee.js'; // (for earlier files)
@@ -227,7 +228,7 @@ export function update(dt, input) {
     if (n && Math.hypot(n.x - s.focus.x, n.z - s.focus.z) < 9) { s.focus.id = n.id; s.focus.x = n.x; s.focus.z = n.z; } else { s.order = 'follow'; s.focus = null; if (s.human) say('focusDone', G.teams.indexOf(s)); }
   });
   const DT = dt;
-  crowdTick(); // (CROWD1: who has a place at each champion this tick)
+  cadenceTick(); crowdTick(); // (SMOOTH1: who the players are) (CROWD1: who has a place at each champion this tick)
   for (const u of G.units) {
     if (u.dead || u.rest) continue; // (F4: a sleeping garrison's man at his spot: nothing to do)
     // (the two men in a parry live a beat in slow motion; everyone else carries on)
@@ -251,7 +252,7 @@ export function update(dt, input) {
     if (u.execT > 0) continue; // (in an execution, one way or the other: no thinking)
     if (u.dashT > 0) { u.dashT -= dt; stepJump(u, dt); continue; } // (mid-evade: momentum carries him)
     if (u.evadeFollowT > 0) { u.evadeFollowT -= dt; if (u.evadeFollowT <= 0 && u.foe && u.fd < 4 && u.cd <= 0) { u.face = Math.atan2(u.foe.x - u.x, u.foe.z - u.z); captainAttack(u); } }
-    if (u.neutral) { if (u.stun > 0) moveToward(u, u.x, u.z, 0, dt); else thinkNeutral(u, dt); continue; } // (F4: a garrison's man)
+    if (u.neutral) { if (u.stun > 0) moveToward(u, u.x, u.z, 0, dt); else { const td = thinkStep(u, dt); if (td) thinkNeutral(u, td); } continue; } // (F4: a garrison's man)
     if (u.stun > 0 && !u.mounted) { moveToward(u, u.x, u.z, 0, dt); continue; } // (reeling: he can't turn to face you, so a stagger is the moment to get round him)
     if (u.leader) { stepJump(u, dt); regenJavs(u, dt); thinkLeader(u, G.teams[u.ti], dt);
       if (!u.human && G.plazaWall && G.plazaWall.up && u.cd <= 0 && !(u.fd < 3.5) && !insidePlaza(u)) { const w = wallInReach(u, 1.9); if (w && w.plazaGate != null) startSwing(u, { wall: w }); }
@@ -259,7 +260,9 @@ export function update(dt, input) {
       if (!u.human && G.c2) breakWatch(u, dt); // (AI1: stuck at the glacier or the chest? then guard)
       if (!u.human && G.c2 && u.cd <= 0 && !(u.fd < 3.5)) { const w = c2BreakInReach(u); if (w) { if (u.weapon === 'jav') swordUp(u); u.face = Math.atan2(w.x - u.x, w.z - u.z); captainAttack(u); } } } // (AI1: javelins don't count as blows on the glacier or the chest: the sword does)
     else {
-      u.slot = u.kind === 'arch' ? archIdx[u.ti]++ : slotIdx[u.ti]++; u.meleeN = meleeN[u.ti]; u.archN = archN[u.ti]; thinkSoldier(u, dt);
+      u.slot = u.kind === 'arch' ? archIdx[u.ti]++ : slotIdx[u.ti]++; u.meleeN = meleeN[u.ti]; u.archN = archN[u.ti];
+      const td = thinkStep(u, dt); if (!td) continue; // (SMOOTH1: not due to decide: he carries on as he was)
+      thinkSoldier(u, td);
       // besiegers up against the palisade of the castle they're after (nobody to fight close by) hack at it
       if (((G.wtowers && G.wtowers.length) || G.c2) && hitsBuildings(u) && u.cd <= 0 && !(u.fd < 3.5)) { const w = towerInReach(u); if (w) { u.face = Math.atan2(w.x - u.x, w.z - u.z); startSwing(u, { tower: w }); } }
       if (G.c2 && hitsBuildings(u) && u.cd <= 0 && !(u.fd < 3.5)) { const b = breakNear(u); if (b) { u.face = Math.atan2(b.x - u.x, b.z - u.z); startSwing(u, { brk: b }); } } // (C5: soldiers hack at the nexus and the chest too)

@@ -51,6 +51,7 @@ import { onResize, updateQualityNote, watchdog } from './app/watchdog.js';
 import './app/fxbus.js';
 import { perfS } from './app/endscreen.js';
 import { demo, intro, introTick, seedDemo, setHomeView, startIntro } from './app/home.js';
+import { warmMenu } from './render/warm.js'; // (SMOOTH1)
 import { toast } from './app/friends.js';
 import './app/champpage.js'; // (LORE1)
 import { pressSeg, renderSoloSeats, renderTargets, updateDesc } from './app/menus.js';
@@ -96,6 +97,7 @@ initFeed({ nickFor: ti => nickFor(ti) }); setNamer(nickFor); initDeath({ nickFor
 bindRejoin(); // (REJOIN1: the menu's Rejoin battle, and the record of an online battle it needs)
 bindVoice(); // (party voice, V2: the main-screen bar and the battle's mic button, once; it runs on its own from then on)
 bus.on('voiceMsg', t => { if ($('inviteToast').hidden || $('inviteYes').hidden) toast(t); }); // (never over an invite waiting for an answer)
+setTimeout(warmMenu, 1500); // (SMOOTH1: once the menu has settled)
 let hudT = 0, last = performance.now(), fpsAvg = 60;
 // frozen while a games-site ad plays
 S.paused = false;

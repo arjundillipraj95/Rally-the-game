@@ -45,6 +45,7 @@ if (!readShake()) reduceMotion = true;
 export function shakeEnabled() { return !reduceMotion; }
 export function setShake(on) { try { localStorage.setItem('rally-shake', on ? 'on' : 'off'); } catch (e) {} reduceMotion = !on || matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
+const glideK = (dt, r) => 1 - Math.exp(-dt * r * 1.07); // (SMOOTH1: the share to close this frame: the same glide at 60, 30 or an uneven frame rate)
 export function camTarget() {
   const p = G.player;
   if (p && !p.dead) return (p.chasmT > 0 || p.chasmAt) && p.edge ? p.edge : p; // (F7: going over the chasm's edge: the camera holds at the rim)
@@ -107,7 +108,7 @@ export function followCamera(dt) {
   const dist = ((view.W < view.H ? 11 : 9.5) + (tgt.mounted ? 3 : 0)) * dir.zoom, h = 2.2 + Math.sin(cam.pitch) * dist + (tgt.mounted ? 1 : 0) + dir.lift;
   const yaw = cam.yaw + dir.orbit; // (dir.orbit: the director's swing round, for an execution)
   const cx = px - Math.sin(yaw) * Math.cos(cam.pitch) * dist, cz = pz - Math.cos(yaw) * Math.cos(cam.pitch) * dist;
-  const k = cam.snap > 0 ? 1 : Math.min(1, dt * 8);
+  const k = cam.snap > 0 ? 1 : glideK(dt, 8);
   if (cam.snap > 0) { cam.snap--; cam.kx = cam.kz = 0; }
   if (cam.kx || cam.kz) { camera.position.x += cam.kx; camera.position.z += cam.kz; cam.kx = cam.kz = 0; } // (the follow below eases it back)
   camera.position.x += (cx - camera.position.x) * k; camera.position.z += (cz - camera.position.z) * k; camera.position.y += (py + h - camera.position.y) * k;
@@ -125,9 +126,9 @@ function glide(tgt, dt) {
   if (dir.fx === null || cam.snap > 0) { dir.fx = tx; dir.fz = tz; dir.back = false; }
   if (camLook.on) dir.back = true;
   const rate = camLook.on ? V.look.glide : dir.back ? V.look.back : 0;
-  if (rate) { const k = Math.min(1, dt * rate); dir.fx += (tx - dir.fx) * k; dir.fz += (tz - dir.fz) * k; if (!camLook.on && Math.hypot(tx - dir.fx, tz - dir.fz) < .3) dir.back = false; }
+  if (rate) { const k = glideK(dt, rate); dir.fx += (tx - dir.fx) * k; dir.fz += (tz - dir.fz) * k; if (!camLook.on && Math.hypot(tx - dir.fx, tz - dir.fz) < .3) dir.back = false; }
   else { dir.fx = tx; dir.fz = tz; }
-  const gy = ty === null || dir.back ? groundY(dir.fx, dir.fz) : ty; dir.fy += ((gy || 0) - dir.fy) * Math.min(1, dt * 6); if (cam.snap > 0) dir.fy = gy || 0;
+  const gy = ty === null || dir.back ? groundY(dir.fx, dir.fz) : ty; dir.fy += ((gy || 0) - dir.fy) * glideK(dt, 6); if (cam.snap > 0) dir.fy = gy || 0;
 }
 // CAM1 the fixed high camera: the look point is the champion (or a place looked at), a little up-screen of him
 function fixedFollow(tgt, dt) {
@@ -137,7 +138,7 @@ function fixedFollow(tgt, dt) {
   // where the camera is looking: the champion, or a place looked at (gliding there and back)
   glide(tgt, dt);
   // on horseback the look point leads the way he rides
-  const M = tgt.mounted && !camLook.on && !tgt.dead, sp = Math.hypot(tgt.vx || 0, tgt.vz || 0), lk = Math.min(1, dt * V.mounted.leadK);
+  const M = tgt.mounted && !camLook.on && !tgt.dead, sp = Math.hypot(tgt.vx || 0, tgt.vz || 0), lk = glideK(dt, V.mounted.leadK);
   const wl = M && sp > .5 ? V.mounted.lead * Math.min(1, sp / 12) : 0;
   dir.lx += ((wl ? (tgt.vx / sp) * wl : 0) - dir.lx) * lk; dir.lz += ((wl ? (tgt.vz / sp) * wl : 0) - dir.lz) * lk;
   const pitch = cam.pitch + (V.close.pitch - cam.pitch) * ease;
@@ -145,7 +146,7 @@ function fixedFollow(tgt, dt) {
   const ahead = V.ahead * (1 - ease), lift = 1.2 + (tgt.mounted ? .8 : 0) * (1 - (camLook.on ? 1 : 0));
   const Lx = dir.fx + fx * ahead + dir.lx, Lz = dir.fz + fz * ahead + dir.lz, Ly = dir.fy + lift;
   const cx = Lx - fx * Math.cos(pitch) * dist, cz = Lz - fz * Math.cos(pitch) * dist, cy = Ly + Math.sin(pitch) * dist;
-  const k = cam.snap > 0 ? 1 : Math.min(1, dt * 8);
+  const k = cam.snap > 0 ? 1 : glideK(dt, 8);
   if (cam.snap > 0) { cam.snap--; cam.kx = cam.kz = 0; }
   if (cam.kx || cam.kz) { camera.position.x += cam.kx; camera.position.z += cam.kz; cam.kx = cam.kz = 0; }
   camera.position.x += (cx - camera.position.x) * k; camera.position.z += (cz - camera.position.z) * k; camera.position.y += (cy - camera.position.y) * k;

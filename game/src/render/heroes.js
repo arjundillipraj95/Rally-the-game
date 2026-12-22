@@ -28,6 +28,7 @@ import { gait, buck, buckPose, spinWheels } from './herohorse.js';
 import { WOLF_GAITS, FEEL_WOLF } from '../config/wolf.js';
 import { wolfPose, wolfHit, wolfLean } from './wolf.js';
 import { sweepFar } from './herofar.js';
+import { PACE } from '../config/smooth.js'; // (SMOOTH1)
 export { heroesOn } from './heroload.js';
 export { drawFreeHorses } from './herohorse.js';
 export { drawFar } from './herofar.js';
@@ -271,10 +272,16 @@ export function drawHero(u, a, dt) {
   if (h && (h.weapon !== weaponOf(u) || h.key !== keyOf(u) || h.mounted !== !!u.mounted)) { drop(h); live.delete(u); h = null; }
   if (!h) { h = make(u); live.set(u, h); }
   if (h.fold && abOn()) foldShow(h.fold, abOld()); // (dev, ?f1=ab: the test draws one frame both ways)
+  if (h.seen < FRAME - 2) h.hp = u.hp; // (SMOOTH1: back in the picture: hits he took outside it don't show now)
   h.seen = FRAME; // (drawn this frame: by a frame count, since the game clock stands still on the home screen)
   const R = h.R, sp = u.execA && !h.U && (h.exT || 0) < EXEC.slide ? ANIM.loco.runAbove * 1.3 : u.walkV && G.T - u.walkV.T < .15 ? u.walkV.v : Math.hypot(u.vx || 0, u.vz || 0), mv = Math.min(1, sp / 4); // (POSE1: a man marched in a testudo walks) // (F7: the executioner's two steps)
   h.run += dt * sp / (2.0 * h.sc * 1.5); // (the stride keeps time with the ground: one stride (two steps) per 2 m at his size, so his feet don't skate)
   if (u.dead) return drawFallen(u, a, h, dt);
+  if (u._cd > (u.kind === 'captain' ? PACE.capFar : PACE.manNear) && !(u.swing > 0) && !u.uwind && !(u.hp < h.hp)) { // (SMOOTH1: a captain far off: placed every frame, his limbs moved now and then)
+    h.pend = (h.pend || 0) + dt; const top = h.U || R.root;
+    if (h.pend < (u.kind === 'captain' ? PACE.capPose : PACE.manPose) && top.visible && h.fx != null) { top.position.x += u.x - h.fx; top.position.z += u.z - h.fz; h.fx = u.x; h.fz = u.z; return true; }
+    dt = h.pend; h.pend = 0; h.fx = u.x; h.fz = u.z;
+  } else h.fx = null;
   const blocking = (u.human && u.blocking) || u.blockT > 0 || !!u.scutumUp, hurt = u.hp < h.hp - ANIM.impact.minDmg;
   if (blocking && u.hp < h.hp - .5) h.blockHitT = G.T; // (a blow taken on the shield: it jolts)
   h.hp = u.hp;

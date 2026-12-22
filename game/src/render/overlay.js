@@ -1,5 +1,6 @@
 // The 2D layer drawn over the 3D view: sparks, floating text, health bars, names,
 // the banner pointer, the joystick and the red tint while you are down. Also the minimap.
+import { PACE } from '../config/smooth.js';
 import { body, bodyOf } from '../core/body.js';
 import { champOf } from '../champions/index.js'; // (BS4: the minimap's faces)
 import { faceImage } from '../ui/portraits.js';
@@ -411,8 +412,10 @@ function drawFogMini(k) {
   fogCtx.putImageData(fogImg, 0, 0);
   mctx.imageSmoothingEnabled = true; mctx.drawImage(fogCv, -F.half * k, -F.half * k, F.half * 2 * k, F.half * 2 * k);
 }
+let miniAt = 0; // (SMOOTH1: the minimap about 20 times a second, not every frame)
 function drawMini() {
   if (G.state !== 'play') return;
+  if (Math.abs(G.T - miniAt) < PACE.mini) return; miniAt = G.T;
   const S = mini.width, k = S / (W.R * 2 + 8), o = S / 2;
   mctx.clearRect(0, 0, S, S);
   mctx.save(); mctx.translate(o, o); mctx.rotate(cam.yaw + Math.PI);
