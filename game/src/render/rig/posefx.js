@@ -4,7 +4,7 @@
 // hanging arm back), yaw about up (+ to his left), roll about his forward line (+ tips toward his right). Set by the render
 // side on every phone: unit.posefx = { name, t: G.T, until? } (until: hold the last key to then). Runs after the clips.
 import * as THREE from 'three';
-import { POSES } from '../../config/poses.js';
+import { POSES, HORN_HOLD } from '../../config/poses.js';
 import { setHands, handsNow, gripWorld } from './hands.js';
 const _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), _r = new THREE.Quaternion(), _a = new THREE.Vector3(), acc = new Map();
 const AX = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
@@ -24,11 +24,10 @@ export function poseAt(P, T) {
   return acc;
 }
 // a pose's prop ('horn') in his fist instead of his weapon, while the pose lasts
-const _m4 = new THREE.Matrix4();
-function prop(R, on, D) {
-  if (R.horn) { const h = R.horn, u = h.userData; if (!u.q0) u.q0 = h.quaternion.clone(), u.p0 = h.position.clone(), u.s0 = h.scale.x; h.position.copy(u.p0); h.scale.setScalar(u.s0 * (on && D && D.propScale || 1)); if (on && D && D.propShift) h.position.add(_v1.set(...D.propShift)); // (HOME3: a pose's own turn (`propBasis`: where its x, y, z go in the hand), size (`propScale`) and place (`propShift`, in the socket) of the horn in his fist)
-    const B = on && D && D.propBasis; if (B && !D.propQ) D.propQ = new THREE.Quaternion().setFromRotationMatrix(_m4.makeBasis(...B.map(v => new THREE.Vector3(...v))));
-    h.quaternion.copy(B ? D.propQ : u.q0); }
+const _m4 = new THREE.Matrix4(); let hornQ = null;
+function prop(R, on) {
+  if (R.horn) { const h = R.horn, u = h.userData; if (!u.p0) u.p0 = h.position.clone(), u.s0 = h.scale.x; h.position.copy(u.p0); h.scale.setScalar(u.s0 * HORN_HOLD.scale); h.position.add(_v1.set(...HORN_HOLD.shift)); // (SIG1: one size, turn (`basis`: where its x, y, z go in the hand) and place (`shift`, in the socket) of the horn in his fist, in every pose)
+    if (!hornQ) hornQ = new THREE.Quaternion().setFromRotationMatrix(_m4.makeBasis(...HORN_HOLD.basis.map(v => new THREE.Vector3(...v)))); h.quaternion.copy(hornQ); }
   if (!R.horn || !!R.propOn === on) return; R.propOn = on; R.horn.visible = on;
   for (const c of R.bones.hand_R.children) if (!c.isBone && c !== R.horn) { if (on) { c.userData.wasVis = c.visible; c.visible = false; } else if (c.userData.wasVis != null) c.visible = c.userData.wasVis; }
 }
@@ -43,7 +42,7 @@ function empty(R, on) {
 export function poseFx(R, u, T, top) {
   const P = u.posefx; if (!P || !R.mx) { if (R.propOn) prop(R, false); if (R.hidOn) empty(R, false); if (R.twirlOn) twirl(R, null, 0); if (R.slideOn) slide(R, null); R.xbAim = null; setHands(R, handsNow(R, u, null)); return; } // (HAND2: his battle hands)
   const turns = poseAt(P, T); if (!turns) { u.posefx = null; prop(R, false); empty(R, false); twirl(R, null, 0); slide(R, null); R.xbAim = null; setHands(R, handsNow(R, u, null)); return; }
-  prop(R, POSES[P.name].prop === 'horn', POSES[P.name]); empty(R, !!POSES[P.name].hide); setHands(R, handsNow(R, u, POSES[P.name].hands)); // (HAND1) (HAND2: over his battle hands)
+  prop(R, POSES[P.name].prop === 'horn' && !(T - P.t > POSES[P.name].propTo)); empty(R, !!POSES[P.name].hide); setHands(R, handsNow(R, u, POSES[P.name].hands)); // (HAND1) (HAND2: over his battle hands)
   const D = POSES[P.name]; R.xbAim = D.xbow || null; // (HOME3: where Otho's crossbow points during this pose)
   if (!turns.size && !D.aim && !D.aimKeys && !D.twirl && !D.shift) return;
   top.updateMatrixWorld(true); top.getWorldQuaternion(_r);
@@ -58,9 +57,13 @@ export function poseFx(R, u, T, top) {
     }
     bone.updateMatrixWorld(true);
   }
+  const mix = D.mix && D.aimKeys ? mixAt(D, T - P.t) : 1, was = mix < 1 ? Object.keys(D.aimKeys[0][1]).map(n => R.mx[n] && [R.mx[n], R.mx[n].quaternion.clone()]).filter(Boolean) : null;
   if (D.aim || D.aimKeys) aimBones(R, D.aimKeys ? aimAt(D.aimKeys, T - P.t, P) : D.aim, top, D.aimYaw || 0);
   twirl(R, D.twirl, T - P.t); slide(R, D.shift); reachFx(R, u, T, 'head');
+  if (was) { for (const [b, q] of was) b.quaternion.copy(q.slerp(b.quaternion, mix)); R.mx.Hips.updateMatrixWorld(true); }
 }
+// (SIG1) `mix: [s in, s out]`: how much of the aimed bones is the pose's and how much the clip's: a battle pose eases in and out
+function mixAt(D, t) { const [a, b] = D.mix, end = D.keys[D.keys.length - 1][0]; return ease(Math.min(1, a ? Math.max(0, t / a) : 1, b ? Math.max(0, (end - t) / b) : 1)); }
 // (HOME3) `shift: { R: [x, y, z], L: ... }`: what his hand holds slid in his fist for this pose (in the hand socket's
 // space), so a piece held some other way in battle sits in the closed hand; back where it was after
 function slide(R, S) {
@@ -150,18 +153,21 @@ function hold(R, n, bone, d) {
 // (HOME3) `reach: { L: { on: 'xbow', at: [x, y, z] } }`: his hand's grip brought onto a point, by turning his upper arm and
 // forearm (two-bone reach, the elbow down and out). `on`: 'xbow' (a point of Otho's crossbow, in its own space; run after
 // it is placed, heroes.js) or 'head' (a point from his head, in his frame: Hrolf's mouth). `keys: [[time, [x, y, z]], ...]`
-// moves the point over the pose instead of `at`.
+// moves the point over the pose instead of `at`. (SIG1) `by: 'rim'`: the horn's rim brought there, not his grip; `face`: the point turns with his head; `w`: how far
+// from where the pose has it to the point, [time, 0..1] keys.
 const _S = new THREE.Vector3(), _E = new THREE.Vector3(), _W = new THREE.Vector3(), _T = new THREE.Vector3(), _G = new THREE.Vector3(), _ri = new THREE.Quaternion(), aimOne = {};
 export function reachFx(R, u, T, on) {
   const P = u.posefx, D = P && POSES[P.name]; if (!D || !D.reach || !R.mx) return;
   for (const sd of ['R', 'L']) { const Q = D.reach[sd]; if (!Q || Q.on !== on || (on === 'xbow' && !(R.xbow && R.xbow.visible))) continue;
-    const at = Q.keys ? aimAt(Q.keys.map(([t, v]) => [t, { p: v }]), T - P.t, P).p.slice() : Q.at, S = sd === 'R' ? 'Right' : 'Left';
-    const arm = R.mx[S + 'Arm'], fore = R.mx[S + 'ForeArm'], hand = R.mx[S + 'Hand']; if (!arm || !fore || !hand) continue;
+    const w = Q.w ? aimAt(Q.w.map(([t, v]) => [t, { p: [v] }]), T - P.t, P).p[0] : 1, at = Q.keys ? aimAt(Q.keys.map(([t, v]) => [t, { p: v }]), T - P.t, P).p.slice() : Q.at, S = sd === 'R' ? 'Right' : 'Left';
+    const arm = R.mx[S + 'Arm'], fore = R.mx[S + 'ForeArm'], hand = R.mx[S + 'Hand']; if (!arm || !fore || !hand || w <= 0) continue;
     R.root.updateMatrixWorld(true); R.root.getWorldQuaternion(_ri);
     if (on === 'xbow') { R.xbow.updateWorldMatrix(true, false); R.xbow.localToWorld(_T.set(...at)); }
-    else R.mx.Head.getWorldPosition(_T).add(_G.set(...at).applyQuaternion(_ri));
+    else { if (Q.face) R.mx.Head.getWorldQuaternion(_ri); R.mx.Head.getWorldPosition(_T).add(_G.set(...at).applyQuaternion(_ri)); }
+    const held = () => Q.by === 'rim' ? R.horn && (R.horn.updateWorldMatrix(true, false), R.horn.localToWorld(new THREE.Vector3(...HORN_HOLD.rim))) : gripWorld(R, sd);
+    if (w < 1) { const g = held(); if (!g) continue; _T.lerpVectors(g, _T, w); }
     for (let it = 0; it < 4; it++) { // (a few times: the hand's grip point moves with the solve)
-      arm.getWorldPosition(_S); fore.getWorldPosition(_E); hand.getWorldPosition(_W); const gp = gripWorld(R, sd); if (!gp) break;
+      arm.getWorldPosition(_S); fore.getWorldPosition(_E); hand.getWorldPosition(_W); const gp = held(); if (!gp) break;
       const W = _G.copy(_T).sub(gp.sub(_W)); // (where the wrist must go for the grip point to land on the target)
       const a = _E.distanceTo(_S), b = _W.distanceTo(_E), d = Math.min(a + b - 1e-3, Math.max(1e-3, W.distanceTo(_S)));
       const dir = W.clone().sub(_S).normalize(), x = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - x * x));

@@ -30,7 +30,7 @@ const MEASURE = async () => {
     const what = s === 'L' && R.xbow && R.xbow.visible ? [R.xbow] : s === 'R' && R.horn && R.horn.visible ? [R.horn] : [...R.bones['hand_' + s].children.filter(c => !c.isBone && c.visible && !/^blade/.test(c.name) && c !== R.horn), ...(s === 'R' && R.xbow ? [R.xbow] : [])];
     if (what.length) fist[s] = Math.min(...what.map(o => surf(o, g))); }
   return { name, hands, fist, toe: +((toe - top) * 100).toFixed(1), held, bowLow: bow ? +((low(bow) - top) * 100).toFixed(1) : null,
-    hornUp: horn ? +((horn.rim.y - horn.tip.y) * 100).toFixed(1) : null, lips: horn ? +(horn.rim.distanceTo(head.clone().addScaledVector(f, .12).add(new V(0, -.05, 0))) * 100).toFixed(1) : null };
+    hornUp: horn ? +((horn.rim.y - horn.tip.y) * 100).toFixed(1) : null, lips: horn ? +(horn.rim.distanceTo(R.mx.Head.getWorldPosition(new V()).add(new V(0, .05, .27).applyQuaternion(R.mx.Head.getWorldQuaternion(R.root.quaternion.clone())))) * 100).toFixed(1) : null };
 };
 for (const [c, [hold, fl, kind]] of Object.entries(WANT)) {
   const p = await b.newPage({ viewport: { width: 851, height: 393 }, deviceScaleFactor: 3 }); p.on('pageerror', e => errs.push(c + ': ' + e.message));

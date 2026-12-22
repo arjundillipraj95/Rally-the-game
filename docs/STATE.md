@@ -3,7 +3,12 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-17 (HOME3).
+Last updated: 2026-12-22 (SIG1).
+
+## On launch26 (22 Dec), waiting for Arjun's "ship": SIG1
+- SIG1 (card): Hrolf's one horn, the same size and hold everywhere (`HORN_HOLD`, poses.js), held round its outside, its rim at
+  his lips in Last Round and the home swig; Sigrun's own long axe (axe_sigrun_long.glb), her men keep the short one. No
+  numbers changed. r_SIG1, shot_SIG1. Offered, not built: the horn on his belt.
 
 ## Shipped to main 18 Dec: HOME3
 - HOME3 (card): home stances Devi (bow planted, sights an arrow), Sigrun (axe on shoulder, lazy turn), Otho (tinkers, winds

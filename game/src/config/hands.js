@@ -6,6 +6,7 @@ export const HAND_SHAPES = {
   open: [0, 0, 0, 0],
   relaxed: [.35, .45, .15, .1],
   wrap: [.55, .65, .3, .2], // (round something big: an arm, a shoulder)
+  horn: [.45, .55, .25, .15], // (SIG1: round Hrolf's horn)
   grip: [.75, .8, .35, .3], // (round a handle)
   fist: [1, 1.05, .6, .45],
   hold: [1, 1.05, .55, .4], // (HAND2: shut round a weapon's handle: a hilt, a haft, a bow's grip)

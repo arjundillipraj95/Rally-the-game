@@ -40,7 +40,7 @@ export let SRC = null;
 // the look's choices (core/look.js) become pack pieces: helmet, armour and shield. The weapon stays the
 // one you fight with (gameplay), so it is not a look here.
 const PACK = { helmet: ['blue_crest', 'gold_ridge', 'red_crest'], shield: ['red_scutum', 'blue_oval', 'blue_kite'] };
-const CHAMP_SHIELDS = ['scutum_titus', 'gladius_titus', 'roundshield_sigrun', 'axe_sigrun', 'axe_hrolf', 'ram_hrolf', 'hammer_otho', 'prybar_otho'], CHAMP_MODELS = ['titus', 'spearman', 'archer', 'devi', 'archer_chola', 'swordsman_viking', 'ulfhednar', 'sigrun', 'hrolf', 'rammer', 'otho', 'autootho', 'fabri']; // (C2b: the Viking swordsman, his round shield and axe) // (his own pieces: shields and swords) // (C3: a champion's own shield, from his page's look; models/<name>.glb)
+const CHAMP_SHIELDS = ['scutum_titus', 'gladius_titus', 'roundshield_sigrun', 'axe_sigrun', 'axe_sigrun_long', 'axe_hrolf', 'ram_hrolf', 'hammer_otho', 'prybar_otho'], CHAMP_MODELS = ['titus', 'spearman', 'archer', 'devi', 'archer_chola', 'swordsman_viking', 'ulfhednar', 'sigrun', 'hrolf', 'rammer', 'otho', 'autootho', 'fabri']; // (C2b: the Viking swordsman, his round shield and axe) // (his own pieces: shields and swords) // (C3: a champion's own shield, from his page's look; models/<name>.glb)
 // the armour choices: the painted armour in its finishes (C2: 'Burnished iron', once 'Leather & fur', is dark worked iron; 'leather' stays for the archers' jerkin) (the tint multiplies its painted steel)
 const ARMOUR_FINISH = { steel: [0xffffff, .35, .45], bronze: [0xe0a458, .55, .38], leather: [0x9a6238, 0, .85], iron: [0xb4a08c, .65, .32], black: [0x3b3e46, .6, .3] };
 // C1: a helmet's metal (dome, cheek guards) is the colour of the armour finish the player picked
@@ -90,7 +90,7 @@ const lookOf = u => (G.looks && G.looks[u.ti]) || null;
 export const hexOf = u => u.neutral ? NEUTRAL.hex : TEAMS[colorOf(u.ti)].hex;
 export const keyOf = u => { const L = lookOf(u); return [hexOf(u), u.mega | 0, u.kind, u.auto || u.leader || u.kind === 'arch' || u.kind === 'sword' || u.kind === 'cav' ? champOf(u.ti).id : '', u.tier | 0, L ? [L[SLOT_IX.helm], L[SLOT_IX.armour], L[SLOT_IX.shield], L[SLOT_IX.cape]].join('.') : ''].join('|'); };
 // (AXE1, Arjun 3 Dec) weapons whose file holds the head the wrong way round in the fist: turned on the haft (rad), edge out
-const ROLL = { axe_sigrun: Math.PI, axe_hrolf: Math.PI };
+const ROLL = { axe_sigrun: Math.PI, axe_sigrun_long: Math.PI, axe_hrolf: Math.PI };
 // (Arjun 10 Dec) a champion whose whole cloak was the team's cloth: only its hem (the lowest `band` of it at each place
 // across, by the rest pose) keeps the faction colour; the rest is his cloak's own colour. Split once per body file.
 function cloakBand(root, { band, colour }) {

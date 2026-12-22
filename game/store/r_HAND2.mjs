@@ -44,7 +44,7 @@ for (const c of CHAMPS) {
     const h = await p.evaluate(async () => { const G = window.__fb.G, me = G.player; me.posefx = { name: 'hornHold', t: G.T, until: G.T + 30 }; return true; });
     await frames(p, 6);
     const w = await p.evaluate(async () => { const { HAND_SHAPES } = await import('/src/config/hands.js'), G = window.__fb.G, me = G.player, R = window.__live.get(me).R;
-      const err = ['Fingers1', 'Fingers2', 'Thumb1', 'Thumb2'].map((n, i) => { const bn = R.mx['Right' + n], d = bn.userData.q0.clone().invert().multiply(bn.quaternion); return Math.abs(2 * Math.atan2(d.x, d.w) - (HAND_SHAPES.wrap[i] - bn.userData.curl)); });
+      const err = ['Fingers1', 'Fingers2', 'Thumb1', 'Thumb2'].map((n, i) => { const bn = R.mx['Right' + n], d = bn.userData.q0.clone().invert().multiply(bn.quaternion); return Math.abs(2 * Math.atan2(d.x, d.w) - (HAND_SHAPES.horn[i] - bn.userData.curl)); });
       const out = { err: Math.max(...err), horn: !!(R.horn && R.horn.visible) }; me.posefx = null; return out; });
     ok(h && w.horn && w.err < .01, `hrolf: his horn in hand and his hand wrapped round it (worst ${w.err.toFixed(4)} rad off)`);
   }
