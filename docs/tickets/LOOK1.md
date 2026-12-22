@@ -1,7 +1,7 @@
 # LOOK1 A clearer, brighter battle
 
 Model: O · Written and built 2026-12-22 (Arjun's go)
-Status: built, on launch26, waiting for Arjun's look, not shipped
+Status: shipped 2026-12-22
 
 ## What was built (numbers in `config/lookfx.js`)
 - The black soldiers were Devi's far archers: archer_chola_lod.glb was exported black and torn (no head) and has been live

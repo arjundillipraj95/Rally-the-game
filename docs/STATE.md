@@ -5,7 +5,7 @@ Every builder updates this file as the last step of its ticket. Keep it under ~1
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
 Last updated: 2026-12-22 (SMOOTH1, LOOK1).
 
-## On launch26 (22 Dec), waiting for Arjun's look, then "ship": SMOOTH1 + LOOK1
+## Shipped to main 22 Dec: SMOOTH1 + LOOK1
 - SMOOTH1 (card): shaders built on the menu, soldiers decide 30 times a second (config/smooth.js, sim/cadence.js), men out of the
   picture not drawn, even camera glide: big fight 58 -> 37 ms a frame on a 4x slowed CPU. r_SMOOTH1.
 - LOOK1 (card): Devi's far archers rebuilt (were black and headless), far soldiers walk, cloth and champion edge light, lighter

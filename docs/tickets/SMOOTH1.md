@@ -1,7 +1,7 @@
 # SMOOTH1 A smoother battle: no stutter as it opens, lighter big fights
 
 Model: O · Written and built 2026-12-22 (Arjun's go: SMOOTH1 and LOOK1)
-Status: built, on launch26, not shipped
+Status: shipped 2026-12-22
 
 ## What was built (numbers in `config/smooth.js`)
 - Shaders built early (`render/warm.js`): on the menu, one figure per idle moment (every champion, on foot and mounted, and
