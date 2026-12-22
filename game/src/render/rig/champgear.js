@@ -3,6 +3,7 @@
 // back and she holds an arrow in each hand like daggers (C4g). Her clips are the captain's file's, renamed
 // per champion (look.clips for walking, look.swings for her shots, look.duel for the dagger blows).
 import * as THREE from 'three';
+import { HORN_HOLD } from '../../config/poses.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const GEAR = {}; // name -> loaded scene (bows, arrows)
@@ -42,11 +43,21 @@ export function archerBow(R, cl) {
   if (own && cl.bowTurn) { b.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...cl.bowTurn))); b.scale.setScalar(cl.bowScale || 1); } R.cmap = Object.assign({}, BOW_CLIPS); return true;
 }
 const piece = n => { const s = GEAR[n]; if (!s) return null; const o = s.clone(true); o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; } }); return o; };
+// (SIG1, Arjun 22 Dec) his horn on his belt whenever it isn't in his fist (posefx.js prop: one or the other shows): hung on his
+// hips, placed once in his own frame as the body stands at first (x his left, y up, z ahead), the size it has in his hand
+function beltHorn(R, h) {
+  const hips = R.mx && R.mx.Hips; if (!h || !hips) return; R.root.updateMatrixWorld(true);
+  const B = HORN_HOLD.belt, V = () => new THREE.Vector3(), rq = R.root.getWorldQuaternion(new THREE.Quaternion()), k = R.root.getWorldScale(V()).x;
+  h.name = 'hornBelt'; h.userData.noFold = true; h.scale.setScalar(HORN.scale * HORN_HOLD.scale * R.bones.hand_R.getWorldScale(V()).x / hips.getWorldScale(V()).x);
+  h.position.copy(hips.worldToLocal(hips.getWorldPosition(V()).add(V().set(...B.at).multiplyScalar(k).applyQuaternion(rq))));
+  h.quaternion.copy(hips.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(rq).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...B.rot, 'YXZ'))));
+  hips.add(h); R.hornBelt = h;
+}
 // her bow and arrows on the clip rig's sockets (the hands' +z along the fingers, as the sword is held)
 export function champGear(R, cl) {
   if (!cl || !R.clip) return null;
   if (cl.clips) R.cmap = Object.assign({}, cl.clips);
-  if (cl.horn) { const h = piece(cl.horn); if (h) { h.scale.setScalar(HORN.scale); h.position.set(...HORN.at); h.rotation.set(...HORN.rot); h.visible = false; h.name = 'hornProp'; for (const c of R.bones.hand_R.children) if (!c.isBone) c.userData.noFold = true; R.bones.hand_R.add(h); R.horn = h; } } // (POSE1: Hrolf's drinking horn, in his fist for the chug and the toast)
+  if (cl.horn) { const h = piece(cl.horn); if (h) { h.scale.setScalar(HORN.scale); h.position.set(...HORN.at); h.rotation.set(...HORN.rot); h.visible = false; h.name = 'hornProp'; for (const c of R.bones.hand_R.children) if (!c.isBone) c.userData.noFold = true; R.bones.hand_R.add(h); R.horn = h; beltHorn(R, piece(cl.horn)); } } // (POSE1: Hrolf's drinking horn, in his fist for the chug and the toast)
   if (!cl.bow) return null;
   const hr = R.bones.hand_R, hl = R.bones.hand_L, chest = R.bones.chest;
   for (const c of hr.children) if (!c.isBone) c.visible = false; // (the sword: hidden; she draws arrows)

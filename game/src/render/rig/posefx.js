@@ -28,7 +28,7 @@ const _m4 = new THREE.Matrix4(); let hornQ = null;
 function prop(R, on) {
   if (R.horn) { const h = R.horn, u = h.userData; if (!u.p0) u.p0 = h.position.clone(), u.s0 = h.scale.x; h.position.copy(u.p0); h.scale.setScalar(u.s0 * HORN_HOLD.scale); h.position.add(_v1.set(...HORN_HOLD.shift)); // (SIG1: one size, turn (`basis`: where its x, y, z go in the hand) and place (`shift`, in the socket) of the horn in his fist, in every pose)
     if (!hornQ) hornQ = new THREE.Quaternion().setFromRotationMatrix(_m4.makeBasis(...HORN_HOLD.basis.map(v => new THREE.Vector3(...v)))); h.quaternion.copy(hornQ); }
-  if (!R.horn || !!R.propOn === on) return; R.propOn = on; R.horn.visible = on;
+  if (!R.horn || !!R.propOn === on) return; R.propOn = on; R.horn.visible = on; if (R.hornBelt) R.hornBelt.visible = !on;
   for (const c of R.bones.hand_R.children) if (!c.isBone && c !== R.horn) { if (on) { c.userData.wasVis = c.visible; c.visible = false; } else if (c.userData.wasVis != null) c.visible = c.userData.wasVis; }
 }
 // (HOME2) a pose with `hide`: both hands empty (sword, shield, bow put away) while it lasts, e.g. arms crossed

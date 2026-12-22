@@ -36,7 +36,8 @@ const HORN_UP = { ...HORN_A, RightArm: [-.25, -.5, .85], RightForeArm: [.3, .9, 
 const HORN_TIP = { ...HORN_A, RightArm: [-.2, -.35, .9], RightForeArm: [.35, .85, -.1], RightHand: [...HAX, -.8, .4, .4, ...FLAT, -.45, 0, -.9] };
 // (SIG1, Arjun 22 Dec: one signature horn) how he holds it in every pose, home and battle: its size, turn and place in his fist
 // (his fist round the outside of it, a third of the way down from its mouth, where it is thin enough to hold)
-export const HORN_HOLD = { basis: [[.885, 0, -.465], [0, -1, 0], [-.465, 0, -.885]], shift: [.02, 0, -.095], scale: .55, rim: [-.06, 0, -.166] };
+export const HORN_HOLD = { basis: [[.885, 0, -.465], [0, -1, 0], [-.465, 0, -.885]], shift: [.02, 0, -.095], scale: .55, rim: [-.06, 0, -.166],
+  belt: { at: [.4, .02, .02], rot: [Math.PI / 2, .7, 0] } }; // (on his belt when it isn't in his fist: from his hips, in his frame, m at his scale; its turn)
 // the same arm in battle, his left arm left to the clip: up to his lips (Last Round), high over his head (the toast)
 const R_ONLY = o => ({ RightArm: o.RightArm, RightForeArm: o.RightForeArm, RightHand: o.RightHand });
 const HR_A = { ...R_ONLY(HORN_A), RightArm: [-.75, -.6, .7], RightForeArm: [-.25, .2, 1], RightHand: [...HAX, -.1, -.75, .6, ...FLAT, 1, 0, 0] }, HR_UP = R_ONLY(HORN_UP), HR_TIP = R_ONLY(HORN_TIP);

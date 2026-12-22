@@ -1,7 +1,7 @@
 # SIG1 Hrolf's one signature horn, and Sigrun's own long axe
 
 Model: O · Written by the owner 22 Dec 2026 from Arjun's answers (chat) to HOME3's two open questions; no design rev (art)
-Status: built on launch26 22 Dec (Arjun's "Go"); waiting for his "ship".
+Status: built on launch26 22 Dec (Arjun's "Go"); shipped to main 22 Dec with the belt (his "It can be in his belt ... Then ship to main").
 
 ## What to build
 - **Horn** (Arjun: "he needs to have a signature horn for himself, it cant keep changing"): the home's size (.55 of the old
@@ -29,5 +29,6 @@ His fist sat inside the horn's mouth (live on the home since HOME3). Now round t
 store/r_SIG1.mjs passes; r_HOME3, r_HOME2, r_HAND2, r_POSE1, r_ULTFX1, r_ICONS and crown2sim / crown2online (roles off and on).
 Look: store/shot_SIG1.mjs.
 
-## Not built, offered to Arjun
-The horn hanging on his belt when he isn't using it.
+## The belt (Arjun 22 Dec: "It can be in his belt")
+Whenever the horn isn't in his fist it hangs on his left hip, mouth up, tip out past his cloak (`HORN_HOLD.belt`, champgear.js
+`beltHorn`); posefx.js `prop` shows one or the other, never both. The home stance holds it in his hand, so his belt is empty there.

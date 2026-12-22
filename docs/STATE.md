@@ -5,10 +5,14 @@ Every builder updates this file as the last step of its ticket. Keep it under ~1
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
 Last updated: 2026-12-22 (SIG1).
 
-## On launch26 (22 Dec), waiting for Arjun's "ship": SIG1
+## Shipped to main 22 Dec: SIG1
 - SIG1 (card): Hrolf's one horn, the same size and hold everywhere (`HORN_HOLD`, poses.js), held round its outside, its rim at
   his lips in Last Round and the home swig; Sigrun's own long axe (axe_sigrun_long.glb), her men keep the short one. No
-  numbers changed. r_SIG1, shot_SIG1. Offered, not built: the horn on his belt.
+  numbers changed. r_SIG1, shot_SIG1. The horn hangs on his belt when not in his fist.
+
+## Next: the hound (minute 5), then the god dragon: design with Arjun first
+- Decided 22 Dec: the hound's reward goes to the side with the LAST HIT (not the most damage). To confirm with him: the god
+  dragon's 8 points, by last hit too, for any of the four sides?
 
 ## Shipped to main 18 Dec: HOME3
 - HOME3 (card): home stances Devi (bow planted, sights an arrow), Sigrun (axe on shoulder, lazy turn), Otho (tinkers, winds
