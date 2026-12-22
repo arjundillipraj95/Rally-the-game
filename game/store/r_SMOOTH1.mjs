@@ -13,7 +13,7 @@ await p.addInitScript(q => {
   window.__frame = (n = 1, dt = 1000 / 30) => { for (let i = 0; i < n; i++) { window.__t += dt; const q = window.__raf; window.__raf = []; q.forEach(c => c(window.__t)); } };
   const l = WebGL2RenderingContext.prototype.linkProgram; WebGL2RenderingContext.prototype.linkProgram = function (x) { const f = window.__fb; window.__L.push(f && f.G.state === 'play' ? +f.G.T.toFixed(1) : -1); return l.call(this, x); };
 }, Q);
-await p.goto('http://127.0.0.1:8766/?crown2=1&roles=1&champ=titus');
+await p.goto(`http://127.0.0.1:${process.env.PORT || 8766}/?crown2=1&roles=1&champ=titus`);
 await p.waitForFunction(() => window.__fb && window.__fb.G, null, { timeout: 90000 }); await p.evaluate(() => window.__frame(3));
 await p.route('**accounts.google**', r => r.abort()); await p.waitForTimeout(process.env.WARM ? +process.env.WARM : 9000); // (the menu's warm-up)
 await p.evaluate(() => { document.querySelector('#segMode button[data-v="crown"]').click(); document.getElementById('goBtn').click(); });

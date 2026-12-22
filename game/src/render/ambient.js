@@ -63,7 +63,8 @@ export function ambientTick(dt) {
       if (Math.abs(x - T.x) > B[0] || Math.abs(z - T.z) > B[2] || y - T.y > B[1] || y < T.y - 1) { seed(i, T, false); continue; }
       M.pos[k] = x; M.pos[k + 1] = y; M.pos[k + 2] = z;
       if (ember) c.setHex(0xff9a3a); else if (night > .6) c.setHex(0x9fb6e8); else c.setHex(0xffe6b0);
-      const tw = .55 + .45 * Math.sin(t * 2.3 + i * 4.1); // (each one glints in and out)
+      const nearK = Math.min(1, Math.max(0, (Math.hypot(x - camera.position.x, y - camera.position.y, z - camera.position.z) - A.clear) / 4)); // (LOOK1: none up against the camera, where they were big white blobs)
+      const tw = (.55 + .45 * Math.sin(t * 2.3 + i * 4.1)) * nearK; // (each one glints in and out)
       M.col[k] = c.r * tw; M.col[k + 1] = c.g * tw; M.col[k + 2] = c.b * tw;
     }
     M.p.geometry.attributes.position.needsUpdate = true; M.p.geometry.attributes.color.needsUpdate = true;

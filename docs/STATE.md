@@ -3,7 +3,14 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-22 (SIG1).
+Last updated: 2026-12-22 (SMOOTH1, LOOK1).
+
+## On launch26 (22 Dec), waiting for Arjun's look, then "ship": SMOOTH1 + LOOK1
+- SMOOTH1 (card): shaders built on the menu, soldiers decide 30 times a second (config/smooth.js, sim/cadence.js), men out of the
+  picture not drawn, even camera glide: big fight 58 -> 37 ms a frame on a 4x slowed CPU. r_SMOOTH1.
+- LOOK1 (card): Devi's far archers rebuilt (were black and headless), far soldiers walk, cloth and champion edge light, lighter
+  ground, fewer specks, label overlaps (config/lookfx.js). r_LOOK1, shot_LOOK1. New far figures: check them with r_LOOK1.
+- LOOK2 (trees, castle walls, rocks): pictures to Arjun first; not started.
 
 ## Shipped to main 22 Dec: SIG1
 - SIG1 (card): Hrolf's one horn, the same size and hold everywhere (`HORN_HOLD`, poses.js), held round its outside, its rim at

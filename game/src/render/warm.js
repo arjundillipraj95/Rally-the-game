@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import { renderer, scene, camera, sun } from './scene.js';
 import { CHAMPS } from '../champions/index.js';
 import { G } from '../core/state.js';
-import { SRC, heroesOn, make } from './heroload.js';
+import { heroesOn, make } from './heroload.js';
+import { warmFar } from './herofar.js';
 
 const kept = [], seen = new Set(); // (the materials are kept: a program lives only as long as something uses it)
 let light = null;
@@ -34,6 +35,7 @@ function next() {
 }
 export function warmMenu() {
   if (!heroesOn()) { setTimeout(warmMenu, 500); return; }
+  jobs.push(() => warmFar(G.myTi === 0 ? 1 : 0).forEach(b => b && build(b)));
   const shared = []; scene.traverse(o => { if (o.isInstancedMesh || o.isPoints) shared.push(o); });
   jobs.push(() => renderer.compile({ traverse: f => shared.forEach(f), traverseVisible() {} }, camera, stage()));
   for (const c of Object.values(CHAMPS)) { const rec = c.recruits || [];
@@ -43,4 +45,3 @@ export function warmMenu() {
 }
 export function warmBattle() { try { renderer.compile(scene, camera); } catch (e) { console.warn('warm', e.message); } }
 export const warmLeft = () => jobs.length; // (tests)
-void SRC;

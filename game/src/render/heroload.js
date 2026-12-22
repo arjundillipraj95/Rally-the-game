@@ -1,6 +1,7 @@
 // Loading the 3D figures and making one for a unit: the captains', champions' and soldiers' bodies, their
 // gear and looks, the war horse under a rider. On by default; ?models=0 in the address (or localStorage
 // 'rally.models' = '0') turns it off and the game looks as before. (SPLIT2: from heroes.js; posing is there.)
+import { teamLit, rimLit } from './rim.js'; // (LOOK1)
 import { body } from '../core/body.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -146,10 +147,12 @@ export function make(u) {
   if ((u.auto && !au) || (u.fabri && !abOwn)) woodTint(R.root, u.auto ? .7 : .25); // (OTHO4: stand-ins, only if their models failed)
   if (u.mega && R.bones && R.bones.chest) { const wood = new THREE.MeshStandardMaterial({ color: 0x8a5a2e, roughness: .9 }); // (OTHO6: the Mega's extra planks, bolted on: more with more men)
     for (let k = 0; k < Math.min(6, u.mega - 1); k++) { const p = new THREE.Mesh(new THREE.BoxGeometry(.05, .34, .07), wood); p.position.set((k % 2 ? 1 : -1) * (.09 + .03 * (k >> 1)), .02 + .07 * (k >> 1), (k % 3 - 1) * .06 - .1); p.rotation.set(.3 * (k % 3 - 1), 0, (k % 2 ? -1 : 1) * (.35 + .1 * k)); p.castShadow = true; R.bones.chest.add(p); } }
+  if (soldier && !u.neutral) R.root.traverse(o => { if (o.isMesh && !Array.isArray(o.material)) teamLit(o.material, team); }); // (LOOK1: the cloth keeps its colour in shade)
   const sc = (soldier ? SCALE * SOLDIER_SCALE : SCALE) * (u.mega ? megaScale(u.mega) : 1); // (OTHO5: the Mega grows with its count)
   R.root.scale.setScalar(sc);
   if (own) { for (const hd of [R.bones && R.bones.hand_R, R.bones && R.bones.hand_L, R.bones && R.bones.foreArm_L]) if (hd) for (const c of hd.children) if (!c.isBone) c.userData.noFold = true; if (R.shield) R.shield.userData.noFold = true; } // (HOME2: a champion's weapon and shield stay their own pieces, so a pose can put them away)
   const fold = batchOn() ? foldGear(R, [R.shield, R.cape, R.slide]) : null; // (F17c: the spear's slide joint moves too: aimed and slid in his grip) // (F1b: his gear in one or two draws; ?f1=0 the old pieces)
+  if (!soldier) rimLit(R.root); // (LOOK1: a champion's light edge)
   const h = { R, R2, cg, bowman, cl: own ? cl : null, fold, weapon, team, key: keyOf(u), run: 0, moveName: null, moveT: 0, hp: u.hp, blockHitT: -1, sc, mounted: !!u.mounted, U: null, legs: null };
   if (u.mounted) { // on the warhorse: the rider sits on the saddle, and the unit moves as one
     const H = (!soldier && champHorse(cl)) || (soldier && swl && horseNamed(swl.cavHorse || 'horse_fjord')) || { tpl: SRC.horse, seat: SRC.seat }, // (C2b: his cavalry's horse)

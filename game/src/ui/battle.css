@@ -32,6 +32,7 @@ body.bs #ab3.ready{box-shadow:0 0 16px rgba(255,211,110,.6),0 4px 10px rgba(0,0,
 body.bs #ab3.noTarget{filter:grayscale(.85) brightness(.55);} /* (C5e: the Hunt with nobody to hunt: dark, never wasted) */
 body.bs .pad .ab.wait{background:rgba(30,30,36,.5);}
 body.bs .pad .ab .lbl{position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9px;}
+body.bs .pad #ab2 .lbl{position:absolute !important;} /* (LOOK1: it sat over "Lv 5" and the seconds; under the button like the others) */
 body.bs .pad .ab.duelSw{background:rgba(58,92,240,.4);}
 body.bs .pad .ab.duelSw.held{background:rgba(58,92,240,.7);}
 

@@ -48,7 +48,10 @@ export function drawNexus(ctx, proj) {
     // (FIX3) its life bar is always over it while standing (in view, within 110 m), like a Unite goal: green yours, red
     // theirs, dim with a lock while it can't be hit (its side holds its middle castle, or the Crown); brighter after a blow
     if (b.hp <= 0 || Math.hypot(b.x - camera.position.x, b.z - camera.position.z) > 110) continue;
-    const [sx, sy, ok] = proj(b.x, groundY(b.x, b.z) + 7.5, b.z); if (!ok) continue;
+    let [sx, sy, ok] = proj(b.x, groundY(b.x, b.z) + 7.5, b.z); if (!ok) continue;
+    for (const o of G.holds || []) { if (o.kind !== 'castle' || Math.hypot(o.x - camera.position.x, o.z - camera.position.z) > 70) continue; // (LOOK1: never over a castle's name: the bar goes under it)
+      const [ox, oy, k] = proj(o.px ?? o.x, groundY(o.px ?? o.x, o.pz ?? o.z) + 7.4, o.pz ?? o.z); if (k && Math.abs(ox - sx) < 110 && sy - 16 < oy + 6 && sy + 11 > oy - 20) sy = oy + 22; }
+    if (Math.abs(sx - view.W / 2) < 105 && sy < 102) sy = 102; // (LOOK1: nor behind the clock and the Sceptre's countdown)
     const mine = G.ALLY[b.c] === G.ALLY[colorOf(G.myTi)], p = Math.max(0, b.hp / b.max), w = 84, h = 9;
     const mid = (G.holds || []).find(x => x.kind === 'castle' && x.mid && x.side === b.c), shut = !!mid && mid.owner === G.ALLY[b.c];
     ctx.globalAlpha = shut && !(G.T - (b.hitT ?? -99) < 6) ? .7 : 1;
