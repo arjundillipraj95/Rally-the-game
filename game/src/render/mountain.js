@@ -315,6 +315,9 @@ function updateGuardBatch() {
   for (const m of [B.poles, B.cloths, B.fires]) { m.instanceMatrix.needsUpdate = true; m.visible = abShow(true); }
 }
 
+// (DRAGON1) an arrival takes the summit over: ice: the glacier and its Crown stand; lakeR: the lake drawn in to this radius (null: as the clock says)
+// level: the lake's depth 0..1 (null: the clock); beam: the Crown's light
+export const summit = { ice: true, lakeR: null, level: null, beam: true };
 export function updateMount(dt) {
   if (M && M.rim) updateRim(M.rim, dt);
   if (!M || !G.c2) return;
@@ -336,7 +339,7 @@ export function updateMount(dt) {
   // the glacier: whole, cracking as captains hack at it, gone once broken (the Crown rises and spins)
   const gl = K.breaks.find(b => b.kind === 'glacier'), g = M.glacier;
   if (gl && g) {
-    const k = gl.hp / gl.max; g.ice.visible = gl.hp > 0;
+    const k = gl.hp / gl.max; g.ice.visible = gl.hp > 0 && summit.ice; g.crown.visible = summit.ice; g.beam.visible = summit.ice && summit.beam;
     // every blow that lands: the ice flashes, shivers and throws chips off the face toward whoever struck it
     if (g.lastHp != null && gl.hp < g.lastHp && gl.hp > 0) { g.flash = .14;
       let by = G.player && !G.player.dead && Math.hypot(G.player.x, G.player.z) < 6 ? G.player : null;
@@ -358,8 +361,10 @@ export function updateMount(dt) {
     let rad = ar - .25, y = fy - .3 + (Lk.depth + .3) * Wl.level, glow = 0;
     if (Wl.count >= 0) { const p = 1 - Wl.count / Lk.count; rad = 2.6 + (Lk.pool - 2.6) * p; y = fy + .05 + .5 * p; glow = .55 + .35 * Math.sin(M.t * (5 + p * 9)); }
     else if (Wl.front > 0) { rad = Math.min(Wl.front, ar - .25); y = fy + Lk.depth; glow = Wl.front < ar ? 1 : 0; }
-    water.material.userData.rush.value = Wl.front > 0 ? 1 : Wl.count >= 0 ? .35 : 0; // (the flood: faster, whiter; the welling pool: livelier)
-    water.visible = Wl.level > .01 || Wl.count >= 0; water.scale.setScalar(rad); water.position.set(0, y, 0);
+    if (summit.level != null) y = fy - .3 + (Lk.depth + .3) * summit.level;
+    if (summit.lakeR != null) { rad = summit.lakeR; y = fy + .25; }
+    water.material.userData.rush.value = summit.lakeR != null ? .8 : Wl.front > 0 ? 1 : Wl.count >= 0 ? .35 : 0; // (the flood: faster, whiter; the welling pool: livelier)
+    water.visible = summit.level != null ? summit.level > .01 : summit.lakeR != null ? rad > .5 : Wl.level > .01 || Wl.count >= 0; water.scale.setScalar(rad); water.position.set(0, y, 0);
     edge.visible = glow > 0; edge.scale.setScalar(rad); edge.position.set(0, y + .03, 0); edge.material.opacity = glow;
   }
 }

@@ -10,11 +10,12 @@ const LEGS = ['frontL', 'frontR', 'backL', 'backR'], BODY = ['body', 'chest', 'n
 export const rest = () => ({ y: 0, z: 0, pitch: 0, roll: 0, chest: [0, 0, 0], neck: [0, 0, 0], head: [0, 0, 0], jaw: [-.38, 0, 0], tail1: [0, 0, 0], tail2: [0, 0, 0], frontL: [0, 0, 0], frontR: [0, 0, 0], backL: [0, 0, 0], backR: [0, 0, 0] });
 const _a = V(), _b = V(), _q = Q(), _p = Q(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
 
-export function houndRig(scene) {
+// (DRAGON1: body: its own list of bones, mid: the height the whole body tilts about)
+export function houndRig(scene, body = BODY, mid = .32) {
   const root = new THREE.Group(), tilt = new THREE.Group(); root.add(tilt); tilt.add(scene); const B = {}, L = {}; scene.traverse(o => { if (o.isBone) B[o.name] = o; if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } });
   root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), at = b => V().setFromMatrixPosition(_m.multiplyMatrices(inv, b.matrixWorld)), q = b => { const r = Q(); _m.multiplyMatrices(inv, b.matrixWorld).decompose(V(), r, V()); return r; };
-  const R = { root, tilt, B, L, P: rest(), local: {}, pq: {} };
-  for (const n of BODY) if (B[n]) { R.local[n] = B[n].quaternion.clone(); R.pq[n] = q(B[n].parent); }
+  const R = { root, tilt, B, L, body, mid, P: rest(), local: {}, pq: {} };
+  for (const n of body) if (B[n]) { R.local[n] = B[n].quaternion.clone(); R.pq[n] = q(B[n].parent); }
   for (const k of LEGS) { const l = B['leg_' + k], n = B['knee_' + k], p = B['paw_' + k], A = at(l), K = at(n), W = at(p); L[k] = { l, n, p, W, l1: A.distanceTo(K), l2: K.distanceTo(W), d1: K.clone().sub(A).normalize(), d2: W.clone().sub(K).normalize(), ql: q(l), qn: q(n), qp: q(p), back: k[0] === 'f' ? -1 : 1 }; }
   return R;
 }
@@ -24,9 +25,9 @@ const setW = (R, b, wq, rootInv) => { const p = Q(); _m.multiplyMatrices(rootInv
 // ease the pose toward `want` (rate a second) and set the bones
 export function poseHound(R, want, rate, dt) {
   const P = R.P, k = Math.min(1, 1 - Math.exp(-rate * dt));
-  for (const n in want) { if (Array.isArray(want[n])) for (let i = 0; i < 3; i++) P[n][i] += (want[n][i] - P[n][i]) * k; else P[n] += (want[n] - P[n]) * k; }
-  const mid = .32; R.tilt.position.set(0, P.y, P.z); R.tilt.rotation.set(0, 0, 0); R.tilt.position.y += mid; R.tilt.rotation.set(P.pitch, 0, P.roll); R.tilt.children[0].position.y = -mid;
-  for (const n of BODY) if (n !== 'body') spin(R, n, P[n]);
+  for (const n in want) { if (P[n] === undefined) P[n] = Array.isArray(want[n]) ? want[n].slice() : want[n]; if (Array.isArray(want[n])) for (let i = 0; i < 3; i++) P[n][i] += (want[n][i] - P[n][i]) * k; else P[n] += (want[n] - P[n]) * k; }
+  const mid = R.mid; R.tilt.position.set(0, P.y, P.z); R.tilt.rotation.set(0, 0, 0); R.tilt.position.y += mid; R.tilt.rotation.set(P.pitch, 0, P.roll); R.tilt.children[0].position.y = -mid;
+  for (const n of R.body) if (n !== 'body' && P[n]) spin(R, n, P[n]);
   R.root.updateMatrixWorld(true); const inv = R.root.matrixWorld.clone().invert();
   for (const g of LEGS) { const L = R.L[g], o = P[g], H = V().setFromMatrixPosition(_m.multiplyMatrices(inv, L.l.matrixWorld)), T = V().set(L.W.x + o[0] * Math.sign(L.W.x), L.W.y + o[1], L.W.z + o[2]);
     const d = T.clone().sub(H), D = Math.min(Math.max(d.length(), Math.abs(L.l1 - L.l2) + .01), L.l1 + L.l2 - .002); d.normalize();

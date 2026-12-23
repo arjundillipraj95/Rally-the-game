@@ -55,6 +55,7 @@ import { demo, intro, introTick, seedDemo, setHomeView, startIntro } from './app
 import { warmMenu } from './render/warm.js'; // (SMOOTH1)
 import { toast } from './app/friends.js';
 import './app/champpage.js'; // (LORE1)
+import { openArrivals, wantArrivals } from './app/arrivals.js'; // (DRAGON1: ?arrivals)
 import { pressSeg, renderSoloSeats, renderTargets, updateDesc } from './app/menus.js';
 
 // ---------- loop ----------
@@ -99,6 +100,7 @@ initFeed({ nickFor: ti => nickFor(ti) }); setNamer(nickFor); initDeath({ nickFor
 bindRejoin(); // (REJOIN1: the menu's Rejoin battle, and the record of an online battle it needs)
 bindVoice(); // (party voice, V2: the main-screen bar and the battle's mic button, once; it runs on its own from then on)
 bus.on('voiceMsg', t => { if ($('inviteToast').hidden || $('inviteYes').hidden) toast(t); }); // (never over an invite waiting for an answer)
+if (wantArrivals()) setTimeout(() => openArrivals(drawMatch), 0);
 setTimeout(warmMenu, 1500); // (SMOOTH1: once the menu has settled)
 let hudT = 0, last = performance.now(), fpsAvg = 60;
 // frozen while a games-site ad plays
@@ -111,7 +113,8 @@ function loop(now) {
   if (raw > 0) fpsAvg += (1 / raw - fpsAvg) * .05;
   if (raw > 0 && raw < 1 && G.state === 'play' && !G.warmup) { perfS.n++; perfS.fps += 1 / raw; if (raw > 1 / 30) perfS.slow++; } // (the health report: this phone's frame rate over the battle)
   try {
-    if (isClient() && (G.state === 'play' || G.state === 'end')) {
+    if (S.show) S.show(rdt); // (DRAGON1: the arrivals' page)
+    else if (isClient() && (G.state === 'play' || G.state === 'end')) {
       let live = true; try { live = clientTick(dt); } catch (e) { fault('net', e); }
       if (S.clientIntro && G.player && G.state === 'play') { S.clientIntro = false; startIntro(G.player); }
       if (intro) introTick(dt);
@@ -139,7 +142,7 @@ function loop(now) {
         else if (isHost() && now - (session.NET.lastLobby || 0) > 700) { session.NET.lastLobby = now; hostLobbyTick(); }
       }
     }
-    if (G.state === 'play') { hudT -= dt; if (hudT <= 0) { hudT = .1; try { updateHud(C.lastSnapAt); tutorialTick(.1); feedTick(); } catch (e) { fault('hud', e); } } }
+    if (G.state === 'play' && !S.show) { hudT -= dt; if (hudT <= 0) { hudT = .1; try { updateHud(C.lastSnapAt); tutorialTick(.1); feedTick(); } catch (e) { fault('hud', e); } } }
   } catch (err) { fault('frame', err); }
   requestAnimationFrame(loop);
 }

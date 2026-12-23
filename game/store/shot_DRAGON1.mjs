@@ -1,0 +1,11 @@
+// DRAGON1 look: each god's arrival at its beats, at phone size. node store/shot_DRAGON1.mjs [outdir] [god 0-3 or all] [times] [far]
+import { chromium } from 'playwright'; import { mkdirSync, writeFileSync } from 'fs';
+const dir = process.argv[2] || '/tmp/dragon1', who = process.argv[3] && process.argv[3] !== 'all' ? process.argv[3].split(',').map(Number) : [1, 0, 2, 3], times = (process.argv[4] || '.8,1.8,2.5,2.9,3.3,3.7,4.1,5.5').split(',').map(Number), far = process.argv[5] === 'far'; mkdirSync(dir, { recursive: true });
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const p = await b.newPage({ viewport: { width: 851, height: 393 } }); p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => m.type() === 'error' && !/ERR_|Failed to load/.test(m.text()) && console.log('CONSOLE', m.text().slice(0, 900)));
+await p.addInitScript(() => { localStorage.setItem('rally-quality', 'medium'); localStorage.setItem('rally-tutorial-done', '1'); window.__raf = []; window.__t = 0; window.requestAnimationFrame = cb => { window.__raf.push(cb); return window.__raf.length; }; window.__frame = (n = 1, dt = 1000 / 30) => { for (let i = 0; i < n; i++) { window.__t += dt; const q = window.__raf; window.__raf = []; q.forEach(cb => cb(window.__t)); } }; });
+await p.goto('http://127.0.0.1:8766/?arrivals'); await p.waitForSelector('#arrGate button'); await p.evaluate(() => window.__frame(2)); await p.click('#arrGate button'); await p.waitForFunction(async () => (await import('/src/render/dragon.js')).dragonReady(), null, { timeout: 60000 }); await p.waitForTimeout(300); await p.evaluate(() => window.__frame(2));
+if (far) await p.click('#arrBar [data-v="far"]');
+for (const c of who) { await p.click(`#arrBar [data-c="${c}"]`); let at = 0;
+  for (const t of times) { await p.evaluate(async t => { const R = await import('/src/render/arrive.js'), A = R.arrival(); window.__noRender = true; while (A.t < t - .034) window.__frame(1); window.__noRender = false; window.__frame(1); }, t); await p.screenshot({ path: `${dir}/${c}_${String(t.toFixed(2)).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 88, timeout: 120000 }); at = t; } }
+await b.close();

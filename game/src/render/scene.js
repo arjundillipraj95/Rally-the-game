@@ -23,13 +23,13 @@ const sunDir = new THREE.Vector3(.55, .62, .3).normalize();
 // ---------- sky dome: gradient, sun glow and drifting clouds ----------
 const skyU = {
   zenith: { value: new THREE.Color() }, horizon: { value: new THREE.Color() }, sunCol: { value: new THREE.Color() },
-  sunDir: { value: sunDir.clone() }, time: { value: 0 }, clouds: { value: 1 }, grad: { value: .45 },
+  sunDir: { value: sunDir.clone() }, time: { value: 0 }, clouds: { value: 1 }, cloudC: { value: new THREE.Color(1, 1, 1) }, grad: { value: .45 },
 };
 const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), new THREE.ShaderMaterial({
   uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); gl_Position.z = gl_Position.w; }`,
   fragmentShader: `
-    uniform vec3 zenith, horizon, sunCol, sunDir; uniform float time, clouds, grad; varying vec3 vDir;
+    uniform vec3 zenith, horizon, sunCol, sunDir, cloudC; uniform float time, clouds, grad; varying vec3 vDir;
     float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
     float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x), f.y); }
     float fbm(vec2 p){ float s=0., a=.5; for(int i=0;i<4;i++){ s+=a*vn(p); p*=2.03; a*=.5; } return s; }
@@ -42,7 +42,7 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), new THREE.Shad
         vec2 uv = d.xz / (d.y + .18) * 1.6 + vec2(time * .012, time * .004);
         float n = fbm(uv);
         float c = smoothstep(.5, .78, n) * smoothstep(.0, .22, d.y);
-        vec3 cc = mix(horizon, vec3(1.), .75) * (.85 + .25 * sd);
+        vec3 cc = mix(horizon, cloudC, .75) * (.85 + .25 * sd);
         col = mix(col, cc, c * .85);
       }
       gl_FragColor = vec4(col, 1.);
@@ -109,8 +109,10 @@ let BASE = null, DAYP = null; const DUSK = { zenith: 0x4a5a8a, horizon: 0xe8945a
 const ca = new THREE.Color(), cb = new THREE.Color();
 const mix3 = (day, dusk, night, k) => k < .5 ? ca.set(day).lerp(cb.set(dusk), k * 2) : ca.set(dusk).lerp(cb.set(night), (k - .5) * 2);
 const GOLD = { sun: 0xffc27a, horizon: 0xf2c79a, zenith: 0x5f86c4, sky: 0xf0dcc0 }, eZ = new THREE.Color(), eH = new THREE.Color(), eS = new THREE.Color(), eK = new THREE.Color();
+// (DRAGON1) a god's colour over whatever light there is: sky and haze toward `sky`, the lights toward `sun`, k 0..1; flash: brighter
+export const TINT = { k: 0, flash: 0, sky: 0, sun: 0xffffff }; let tinted = false;
 export function nightLook(k) {
-  if (!BASE) return; k = Math.max(0, Math.min(1, k)); if (BASE.k === k) return; BASE.k = k;
+  if (!BASE) return; k = Math.max(0, Math.min(1, k)); if (BASE.k === k && !TINT.k && !TINT.flash && !tinted) return; BASE.k = k; tinted = TINT.k > 0 || TINT.flash > 0;
   const d = DAYP || { gold: 0, sunI: 1, hemiI: 1, mist: 1 }, g = d.gold; // (F13: the day's own light stands in for the map's, until dusk)
   const zen = g ? eZ.set(BASE.zenith).lerp(cb.set(GOLD.zenith), g * .25) : eZ.set(BASE.zenith), hor = g ? eH.set(BASE.horizon).lerp(cb.set(GOLD.horizon), g * .55) : eH.set(BASE.horizon);
   const sn = g ? eS.set(BASE.sun).lerp(cb.set(GOLD.sun), g * .8) : eS.set(BASE.sun), sk = g ? eK.set(BASE.sky).lerp(cb.set(GOLD.sky), g * .4) : eK.set(BASE.sky);
@@ -118,6 +120,9 @@ export function nightLook(k) {
   skyU.sunCol.value.copy(mix3(sn, DUSK.sun, NIGHT.sun, k)); scene.fog.color.copy(mix3(hor, DUSK.horizon, NIGHT.horizon, k));
   sun.color.copy(mix3(sn, DUSK.sun, NIGHT.sun, k)); sun.intensity = BASE.sunI * d.sunI * (1 - .5 * k);
   hemi.color.copy(mix3(sk, DUSK.sky, NIGHT.sky, k)); hemi.groundColor.copy(ca.set(BASE.gnd).lerp(cb.set(NIGHT.gnd), k)); hemi.intensity = BASE.hemiI * d.hemiI * (1 + .1 * k); // (moonlight: the fill stays up so armies read)
+  skyU.cloudC.value.setRGB(1, 1, 1);
+  if (tinted) { const t = TINT.k, f = TINT.flash; skyU.cloudC.value.lerp(cb.set(TINT.sky).lerp(ca.set(TINT.sun), .3), t * .92).lerp(cb.set(TINT.sun), f * .5); skyU.zenith.value.lerp(cb.set(TINT.sky), t * .85); skyU.horizon.value.lerp(cb.set(TINT.sun).multiplyScalar(.6), t * .55).lerp(cb.set(TINT.sun), f * .6); scene.fog.color.lerp(cb.set(TINT.sky).lerp(ca.set(TINT.sun), .35), t * .6);
+    sun.color.lerp(cb.set(TINT.sun), t * .7); sun.intensity *= 1 + f * .8; hemi.color.lerp(cb.set(TINT.sun), t * .4); hemi.intensity *= 1 + f * 1.1; }
   scene.fog.near = BASE.fogN * d.mist; scene.fog.far = BASE.fogF * d.mist;
 }
 // F13: the sun's place at match time T (seconds) from the DAY table: smooth between keyframes, the map's own light from 7:30 on.

@@ -3,7 +3,7 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-23 (ARMY2, GOLD4, HIT4, HOUND1, FIX14).
+Last updated: 2026-12-23 (ARMY2, GOLD4, HIT4, HOUND1-2, FIX14, DRAGON1 part 1).
 
 ## On the test site, waiting for Arjun's "ship" (built 23 Dec): ARMY2, GOLD4, HIT4
 - ARMY2 (card): no watchtower to buy (`G.wtowers` is Otho's machines' list now), no hidden Horse upgrade; rammers' Iron Head and
@@ -36,7 +36,9 @@ Last updated: 2026-12-23 (ARMY2, GOLD4, HIT4, HOUND1, FIX14).
   HOUND2 (same card): gentler on champions after Arjun's playtest (bite 35/2 s, pounce 45 at anyone, charge 60).
 - FIX14 (card): the host leaving a battle no longer crashes it (live bug since F4: neutral men lost). r_FIX14.
 - Old failures, same without these: r_C5b (6), r_AI1 (1), r_F7, r_FIX4, r_NET2 (2), c2bits, r_MATCH1 (stops when a player leaves).
-- Next, each on Arjun's go: WARD1 (castle level 4), DRAGON1 (the god dragon at 8:00, its model is with us), BOSSART (motion sheets
+- DRAGON1 part 1 (card): his dragon model in four gods' colours and its four arrivals, to watch at `?arrivals`; not in battles yet.
+  `config/dragon.js`, `render/dragon.js`, `render/arrive.js`, `render/arrive/`, `ui/dragonsfx.js`. r_DRAGON1, shot_DRAGON1. Part 2 is the fight.
+- Next, each on Arjun's go: WARD1 (castle level 4), DRAGON1 part 2 (the fight at 8:00), BOSSART (motion sheets
   first), MYTH1 (words; the Crown messages still say +7, it is 8). Design: Project doc claude/hound-and-dragon-design.md.
 
 ## Shipped to main 18 Dec: HOME3
