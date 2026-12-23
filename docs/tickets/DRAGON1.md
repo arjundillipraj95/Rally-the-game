@@ -1,16 +1,15 @@
 # DRAGON1 the god dragon at 8:00
 
 Model: O · Design with Arjun 23 Dec 2026 (Project doc claude/hound-and-dragon-design.md); his idea: each dragon forms out of its own element
-Status: part 1 (his model, the four colours, the four arrivals) built on launch26 23 Dec (his "Go both"), test site only, waiting for
-his look at `?arrivals`. Part 2 (the fight, class bonuses, points, computers, online, the Crown out of battle) waits for his go.
+Status: built on launch26 23 Dec, test site only, waiting for his play and his "ship". Part 1: his model, four colours, four arrivals.
+Part 2 (his "Build", 23 Dec): the fight, in every battle at 8:00. Full attack animations are BOSSART (motion sheets to him first).
 
 ## Part 1: what was built
 - The model: `tools/models/dragon/build_dragon.py` from his Hunyuan GLB: 18,000 triangles, 30 bones (each wing four, the skin
   stretched between them), 1.2 MB, one mask: belly and horns / wing skin / what glows. It stays grey; the game gives it a god's
   colours (`DRAGON.looks`), stone, white-hot or a shadow (`render/dragon.js`). The same figure drawn as water for Marina.
 - The arrivals (`render/arrive.js`, one file per god in `render/arrive/`) follow the seconds since they began and nothing else.
-- `?arrivals`: a page of its own to watch them (`app/arrivals.js`): four gods, Near / Far, Slow, drag to look round. Goes with part 2.
-- In a battle nothing has changed yet: at 8:00 it is still the Crown in the ice.
+- `?arrivals`: a page of its own to watch them (`app/arrivals.js`): four gods, Near / Far, Slow, drag to look round. Kept for BOSSART.
 
 ## Motion sheet (seconds; the same for all four)
 | Track | |
@@ -29,3 +28,24 @@ his look at `?arrivals`. Part 2 (the fight, class bonuses, points, computers, on
 
 ## Done when (part 1)
 store/r_DRAGON1.mjs (also with BASE= on a build), crown2sim / crown2online, r_HOUND1. Look: store/shot_DRAGON1.mjs.
+
+## Part 2: the fight
+Rules `core/sim/dragon.js`, numbers `config/dragon.js`, online `net/dragonnet.js`, drawing `render/dragonfight.js` (moves), `dragonmarks.js`
+(the floor's warnings, one shader), `dragonsig.js` (breath and the four gods' attacks), HUD `ui/bossbar.js`, sounds `ui/dragonsfx.js`.
+- 8:00: the dragon of the side leading on points (tied: more castles). Its body is a neutral unit with ti 16 + colour, so it is on that
+  side for every "is he an enemy" question (`isEnemyTi`). Nobody goes in until 8:05. It breaks the ice, and the Crown with it.
+- 1500 + 500 health for each champion against it (Solo 3000, Trio 6000). Nothing heals, stuns, slows, nets or moves it; no finisher.
+- Bite 45 every 2 s; tail 35 and a push, behind it, 0.7 s warning; breath 80 in a 12 m cone, 1.2 s warning, about every 10 s.
+- At 70% and 35% its god's own attack, 70 with 1.5 s warning: Ash's rocks (the ground burns 4 s), Marina's wave with three gaps (it carries
+  you to the wall), Onyx's five lines (rocks stand 4 s and stop arrows), Skye's wind (pulls 2 s, then bursts).
+- A living defender in the arena: Striker its attack +25%, Vanguard it takes 20% less, Raider it attacks 25% faster; ends 2 s after he leaves.
+- The last hit takes 8 points (Dragonslayer). Alive at 10:00: nobody does, its side are Dragonkeepers. The nexus is no longer shielded by the Crown.
+- Computers: its side guards it, the others go for it; they don't stop for soldiers on the way, step out of its marks, and mostly hit it, not
+  each other. Computer-only battles with these numbers (or close): it dies in about half.
+- The words on screen say dragon, not Crown. The mode is still called The Crown, and ranks are still crowns (MYTH1).
+- Found on the way: a player's basic attack measured to a beast's middle, so it could not reach the dragon at all and hardly the hound
+  (`softAim`). Computers sticking on a river bank: FIX16.
+
+## Done when (part 2)
+store/r_DRAGON2.mjs, r_DRAGON2-join.mjs (two phones), r_DRAGON2-champs.mjs (every champion can hurt it), crown2sim / crown2online with roles off
+and on, r_HOUND1. Look: store/shot_DRAGON2.mjs [dir] [gods] [states].

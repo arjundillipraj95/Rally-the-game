@@ -8,7 +8,8 @@
 // strength: all in, split (the jungler takes what's left empty), hold (keep castles, jungler steals late) or third
 // party (wait near, go in once others are hurt). A computer calls it out to its side (a shout with a ping).
 // Called from holds.js holdPlan: a plan, or undefined to fall back to the older rules.
-import { CROWN2, CASTLE26, HOUND } from '../../config.js';
+import { CROWN2, CASTLE26, HOUND, DRAGON } from '../../config.js';
+import { dragonOf, leadColour } from './dragon.js'; // (DRAGON1)
 import { G, colorOf, activeArmies, NEUTRAL_TI } from '../state.js';
 import { mountHomeA } from '../world/mount.js';
 import { champOf } from '../../champions/index.js';
@@ -96,12 +97,12 @@ function jungle(u) {
 // ---------- the hound and the Crown: a side's plan ----------
 function phase() {
   const K = G.c2, T = G.T;
-  if (K.phase === 'night' && K.breaks.some(b => b.kind === 'glacier' && b.hp > 0)) return 'crown';
+  { const d = dragonOf(); if (d ? d.hp > 0 : T >= CROWN2.night - LN().early) return 'dragon'; } // (DRAGON1: they set off a little before it comes)
   if (K.chest === 1 || (K.chest === 0 && T >= CROWN2.chest - CROWN2.chestWarn)) return 'hound';
   return null;
 }
 function prize(ph) {
-  if (ph === 'crown') return G.c2.breaks.find(b => b.kind === 'glacier') || { x: 0, z: 0, hp: 1, max: 1 };
+  if (ph === 'dragon') return dragonOf() || { x: 0, z: 0, hp: 1, max: 1, notYet: true };
   return G.c2.breaks.find(b => b.kind === 'hound' && b.hp > 0) || { x: G.layout.arena.r * HOUND.at, z: 0, hp: 1, max: 1, notYet: true };
 }
 const points = c => c2Points(G.ALLY[c]) || 0;
@@ -110,15 +111,17 @@ function choose(c, ph) {
   const S = LN().strat, score = [0, 1, 2, 3].map(x => points(x));
   const diff = score[c] - Math.max(...score.filter((_, x) => x !== c && G.ALLY[x] !== G.ALLY[c]));
   const st = [0, 1, 2, 3].map(strength), rel = st[c] / Math.max(1e-6, st.reduce((s, v) => s + v, 0) / 4);
-  const kind = ph === 'crown' && diff < 0 ? (rel >= S.strong ? 'allin' : 'split') : diff >= S.lead ? 'hold'
+  if (ph === 'dragon') { const d = dragonOf(), own = d ? d.a : G.ALLY[leadColour()]; if (own === G.ALLY[c]) return { kind: 'guard', diff, rel: +rel.toFixed(2) }; } // (DRAGON1: their own god's: all of them guard it)
+  if (ph === 'dragon') return { kind: rel >= S.weak ? 'allin' : 'third', diff, rel: +rel.toFixed(2) }; // (everyone else is after it: the weakest side waits for its moment)
+  const kind = diff >= S.lead ? 'hold'
     : diff >= -S.close ? (rel >= S.bold ? 'allin' : 'third') : rel >= 1 ? 'allin' : 'split';
   return { kind, diff, rel: +rel.toFixed(2) };
 }
-const CALL = { allin: 4, third: 4, split: 4, hold: 1 }; // (SHOUTS: 'Attack here!' at the prize, 'Defend!')
+const CALL = { allin: 4, third: 4, split: 4, hold: 1, guard: 1 }; // (SHOUTS: 'Attack here!' at the prize, 'Defend!')
 function stratOf(c, ph) {
   const L = lanes(), cur = L.strat[c];
-  if (cur && cur.ph === ph) return cur;
-  const s = (L.strat[c] = Object.assign({ ph, t: G.T }, choose(c, ph))), kind = s.kind;
+  if (cur && cur.ph === ph && !(ph === 'dragon' && cur.early && dragonOf())) return cur;
+  const s = (L.strat[c] = Object.assign({ ph, t: G.T, early: ph === 'dragon' && !dragonOf() }, choose(c, ph))), kind = s.kind;
   const bots = armies(c).filter(i => !G.teams[i].leader.human);
   if (bots.length && armies(c).some(i => G.teams[i].leader.human)) { const p = prize(ph); say('callout', bots[0], CALL[kind], Math.round(p.x * 10) / 10, Math.round(p.z * 10) / 10); }
   return s;
@@ -140,11 +143,12 @@ function backdoor(u) {
 function stratPlan(u, lane, ph) {
   const c = colorOf(u.ti), s = stratOf(c, ph), p = prize(ph), go = spot(p, 1);
   const low = !p.notYet && p.hp / (p.max || 1) < LN().stealAt;
-  if (s.kind === 'allin') return p.notYet ? lurk(u, p) : go;
+  if (s.kind === 'guard') return p.notYet ? lurk(u, p) : spot(p, DRAGON.r + 3.5); // (in the arena with it, where their class counts, and on whoever comes)
+  if (s.kind === 'allin') return p.notYet ? lurk(u, p) : ph === 'dragon' ? spot(p, DRAGON.r + 1) : go;
   if (s.kind === 'split') return lane === 'jungle' ? backdoor(u) ?? (p.notYet ? lurk(u, p) : go) : p.notYet ? lurk(u, p) : go;
   if (s.kind === 'hold') return lane === 'jungle' ? (low ? go : lurk(u, p)) : lanePush(u, lane === 'left' || lane === 'right' ? lane : 'right');
   const h = hurtNear(c, p); // third party
-  return !p.notYet && (low || (h.sides >= 2 && h.hurt < LN().hurtAt) || G.T - s.t > LN().waitT) ? go : lurk(u, p);
+  return !p.notYet && (low || (h.sides >= 2 && h.hurt < LN().hurtAt) || G.T - s.t > (ph === 'dragon' ? LN().waitD : LN().waitT)) ? go : lurk(u, p);
 }
 
 // holds.js holdPlan: this captain's plan from his lane, or undefined (the older rules)

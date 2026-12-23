@@ -22,6 +22,7 @@ import { holdsTick, updateFlag } from './holds.js';
 import { c2BreakInReach, c2Tick } from './crown2.js';
 import { neutralFoe, thinkNeutral } from './neutral.js';
 import { houndX } from './hound.js'; // (HOUND1)
+import { dragonPick } from './dragon.js'; // (DRAGON1)
 import { CC, captainAttack, chargeTimers, javMax, stepJump } from './captain.js';
 import { rangedTick, aimChampPref } from './ranged.js'; // (RANGE1)
 import { stonesTick } from './thrower.js'; // (C2)
@@ -243,7 +244,7 @@ export function update(dt, input) {
     if (u.swing > 0) u.swing -= dt;
     if (u.pending) { u.pending.t -= dt; if (u.pending.t <= 0) resolveSwing(u); }
     if (u.rSecond) rangedTick(u); // (RANGE1: the third shot's second arrow)
-    if (u.rt <= 0) { u.rt = rnd(.25, .4); [u.foe, u.fd] = u.neutral ? neutralFoe(u) : nearestFoe(u, 50); }
+    if (u.rt <= 0) { u.rt = rnd(.25, .4); [u.foe, u.fd] = u.neutral ? neutralFoe(u) : nearestFoe(u, 50); if (G.c2 && u.leader && !u.human) [u.foe, u.fd] = dragonPick(u, u.foe, u.fd); }
     if (u.foe && u.foe.dead) { u.foe = null; u.fd = 1e9; }
     if (u.foe) u.fd = Math.hypot(u.foe.x - u.x, u.foe.z - u.z);
     if (u.drag) dragStep(u, dt); // (HIT4: driven back by a Ram)
@@ -368,7 +369,7 @@ export function update(dt, input) {
       let wa = a.remote ? 0 : a.human || a.mounted ? .4 : 1, wb = b.remote ? 0 : b.human || b.mounted ? .4 : 1;
       // a captain's own side never slows him down: his men step aside as he rides or runs through them
       if (a.leader !== b.leader && !isEnemy(a, b)) { if (a.leader) wa = 0; else wb = 0; }
-      if (a.kind === 'hound') wa = 0; else if (b.kind === 'hound') wb = 0; // (HOUND1: nobody shoves it)
+      if (a.huge) wa = 0; else if (b.huge) wb = 0; // (HOUND1: nobody shoves it)
       if (wa === 0) wb = 2; if (wb === 0) wa = 2;
       a.x -= nx * ov * wa; a.z -= nz * ov * wa; b.x += nx * ov * wb; b.z += nz * ov * wb;
     } }
@@ -386,7 +387,7 @@ export function update(dt, input) {
     if (u.hunt && huntStep(u, dt)) continue; // (C5e)
     if (u.testudo) continue; // (C3e: the block places its men) // (C3d: his leap moves him; a joined phone's is flown there, landed here)
     if (u.remote) { u.y = groundY(u.x, u.z) + (u.jy || 0); continue; } // moved by their own phone
-    if (u.rest || u.kind === 'hound') continue; // (F4: standing still at his spot) (HOUND1: hound.js moves it)
+    if (u.rest || u.huge) continue; // (F4: standing still at his spot) (HOUND1: hound.js moves it)
     integrate(u, (u.slowT > 0 ? dt * PARRY.slow : dt) * scutumPace(u), u.z); // (C3c: slower behind the shield)
   }
   G.units = G.units.filter(u => !(u.dead && u.deadT > FEEL.death.body && !(u.y > groundY(u.x, u.z) + .3))); // (F5: the fallen are taken away once they've lain and sunk, never out of the air)

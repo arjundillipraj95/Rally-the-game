@@ -22,7 +22,7 @@ export const breakNear = u => (G.c2 ? c2BreakInReach(u) : null);
 export function meleeFocus(u, s, dt) {
   const f = s.focus; if (!f || f.id) return false;
   if (!u.mfT || G.T > u.mfT) { u.mfT = G.T + .5; u.mf = bldAt(u, f.x, f.z); }
-  if (!u.mf && G.c2) { const b = G.c2.breaks.find(k => !k.post && k.kind !== 'hound' && k.hp > 0 && Math.hypot(k.x - f.x, k.z - f.z) < (k.r || 1) + 4); if (b) { // (C5: the nexus)
+  if (!u.mf && G.c2) { const b = G.c2.breaks.find(k => !k.post && !k.beast && k.hp > 0 && Math.hypot(k.x - f.x, k.z - f.z) < (k.r || 1) + 4); if (b) { // (C5: the nexus)
     const d = Math.hypot(b.x - u.x, b.z - u.z) - (b.r || 1); if (d > 1.7) { go(u, b.x, b.z, speedOf(u), dt, 1.2); return true; }
     u.face = Math.atan2(b.x - u.x, b.z - u.z); moveToward(u, u.x, u.z, 0, dt); if (u.cd <= 0) startSwing(u, { brk: b }); return true; } }
   const tg = u.mf; if (!tg || !tg.bld) return false;

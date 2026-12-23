@@ -636,17 +636,6 @@ body:has(#glacier:not([hidden])) #buffTag{top:120px;}
 @keyframes glHit{0%{border-color:#fff;box-shadow:0 0 18px rgba(191,230,245,.9);}100%{border-color:rgba(191,230,245,.6);box-shadow:none;}}
 #glacier.crack .bar i{background:linear-gradient(90deg,#e0703a,#ffd2a8);}
 @media (max-height:430px){ #glacier{top:40px;padding:4px 10px;} #glacier span{font-size:15px;} #glacier .bar{height:9px;} }
-/* the glacier's health: a big bar in the middle, under the phase, for everyone */
-#glacier{position:absolute;left:50%;top:46px;transform:translateX(-50%);width:min(46vw,380px);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:6px 12px;background:rgba(14,22,30,.72);border:2px solid rgba(191,230,245,.6);border-radius:10px;pointer-events:none;}
-#glacier[hidden]{display:none;}
-#glacier span{font:400 18px var(--display);font-style:italic;letter-spacing:.03em;color:#bfe6f5;white-space:nowrap;}
-#glacier .bar{height:12px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;}
-#glacier .bar i{display:block;height:100%;background:linear-gradient(90deg,#7fc8ea,#e8f8ff);transform-origin:left;transition:transform .15s;}
-#glacier b{font:800 14px var(--body);color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;}
-#glacier.hit{animation:glHit .25s;}
-@keyframes glHit{0%{border-color:#fff;box-shadow:0 0 18px rgba(191,230,245,.9);}100%{border-color:rgba(191,230,245,.6);box-shadow:none;}}
-#glacier.crack .bar i{background:linear-gradient(90deg,#e0703a,#ffd2a8);}
-@media (max-height:430px){ #glacier{top:40px;padding:4px 10px;} #glacier span{font-size:15px;} #glacier .bar{height:9px;} }
 /* with the glacier's bar up under the clock, the phase tag drops below it */
 body:has(#glacier:not([hidden])) #phaseTag{top:96px;}
 @media (max-height:430px){ body:has(#glacier:not([hidden])) #phaseTag{top:78px;} }
@@ -664,6 +653,9 @@ body:has(#glacier:not([hidden])) #phaseTag{top:96px;}
 #glacier.chest{border-color:rgba(255,207,58,.7);background:rgba(30,22,10,.75);}
 #glacier.chest span{color:var(--gold);}
 #glacier.chest .bar i{background:linear-gradient(90deg,#c98a1a,#ffe08a);}
+/* (DRAGON1) the god dragon's: its colour, and its defenders' class icons */
+#glacier.dragon{border-color:var(--god);background:rgba(16,14,22,.78);grid-template-columns:auto 1fr auto auto;}#glacier.dragon span{color:var(--god);}#glacier.dragon .bar i{background:linear-gradient(90deg,var(--god),#fff4dc);}
+#bossCls{display:flex;gap:5px;}#bossCls[hidden]{display:none;}#bossCls svg{width:17px;height:17px;color:rgba(255,255,255,.28);transition:color .2s;}#bossCls svg.on{color:#fff;filter:drop-shadow(0 0 4px var(--god)) drop-shadow(0 0 2px var(--god));}
 #glacier.rage span{color:#ff9a5c;}#glacier.rage .bar i{background:linear-gradient(90deg,#d43a14,#ff9a4c);}
 /* the Points panel opened: where every point stands */
 #capList h4{margin:4px 0 1px;font:800 10.5px var(--body);letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.6);display:flex;justify-content:space-between;gap:8px;}

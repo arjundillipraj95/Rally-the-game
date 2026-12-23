@@ -14,7 +14,6 @@ import { throwJavelin } from './missiles.js';
 import { rangedOf, rangedShot } from './ranged.js'; // (RANGE1)
 import { die } from './score.js';
 import { towerInReach, wallInReach } from './forts.js';
-import { c2BreakInReach } from './crown2.js';
 import { swiftCd } from './buffs.js';
 import { champOf } from '../../champions/index.js';
 import { paceOf } from '../../champions/stats.js';
@@ -32,7 +31,7 @@ export function softAim(p, range = 3.4) {
   let best = null, bs = 1e9;
   for (const o of G.units) {
     if (o.dead || !isEnemy(o, p) || !duelFoe(p, o)) continue;
-    const d = Math.hypot(o.x - p.x, o.z - p.z); if (d > range) continue;
+    const d = Math.hypot(o.x - p.x, o.z - p.z) - (o.huge ? o.r - 1 : 0); if (d > range) continue; // (DRAGON1: to a beast's side, not its middle)
     const front = Math.abs(angDiff(o.face, Math.atan2(p.x - o.x, p.z - o.z))) < 1.1;
     const score = d + Math.abs(angDiff(p.face, Math.atan2(o.x - p.x, o.z - p.z))) * 1.5 + (o.blockT > 0 && front && !o.leader ? 1.6 : 0); // (a man with his shield down is the better target)
     if (score < bs) { bs = score; best = o; }
@@ -194,8 +193,6 @@ function captainAttack0(p) {
   const best = softAim(p, spear ? (skewer ? SK.aim : sweep ? SW.aim : CC.spear.aim) : S.aim);
   if (p.isMe && G.capStats) { G.capStats.press++; if (!best) G.capStats.noTarget++; }
   let target = best;
-  // on the summit: facing the glacier (or the chest) with it in reach, you hit that, whoever's about
-  if (G.c2 && p.human) { const w = c2BreakInReach(p); if (w && w.kind === 'glacier' && Math.abs(angDiff(Math.atan2(w.x - p.x, w.z - p.z), p.face)) < 1.1) { target = { tower: w }; p.face = Math.atan2(w.x - p.x, w.z - p.z); } }
   if (!target) { const w = wallInReach(p, 1.5); if (w) { target = { wall: w }; p.face = Math.atan2(w.x - p.x, w.z - p.z); } } // (an enemy palisade: hack at it)
   if (!best && !target && ((G.wtowers && G.wtowers.length) || G.c2)) { const w = towerInReach(p); if (w) { target = { tower: w }; p.face = Math.atan2(w.x - p.x, w.z - p.z); } } // (an enemy watchtower)
   if (!best && !target) {

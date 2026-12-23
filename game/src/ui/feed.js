@@ -140,7 +140,7 @@ bus.on('shownMsg', ({ k, a }) => {
 // at most every 5 s (the same news within that merges into the last line, anything else waits out),
 // and nothing that's said repeats within 30 s
 let t2 = null; const said = {};
-const c2HeraldLines = { c2chestSoon: () => pickOne(HERALD.noon), c2nightSoon: () => pickOne(HERALD.sunset), chestTaken: () => pickOne(HERALD.chest), c2night: () => 'Night falls. The Crown awakens. Captains, up the mountain!', c2crack: () => 'The glacier is cracking. Thirty seconds, gentlemen.', crownTaken: a => `${who(a[0])} broke the glacier and took the Crown!` };
+const c2HeraldLines = { c2chestSoon: () => pickOne(HERALD.noon), c2nightSoon: () => pickOne(HERALD.sunset), chestTaken: () => pickOne(HERALD.chest), dragonComes: a => `${TEAMS[a[0]].name} descends.`, c2crack: () => 'Thirty seconds, gentlemen.', dragonSlain: a => `${who(a[0])} slayed the dragon.`, dragonStands: a => `${TEAMS[a[0]].name} still stands.` };
 function c2Feed(k, a) {
   const tier = c2Tier(k, a), now = performance.now();
   if (tier === 1) { const f = c2HeraldLines[k]; if (f) setTimeout(() => herald(f(a)), 900); return; }

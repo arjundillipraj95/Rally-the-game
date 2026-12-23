@@ -55,7 +55,7 @@ export function tlAdopt(o) {
 }
 
 // ---------- drawing ----------
-const SRC = [['places', 'Places', '#d9b45a'], ['chest', 'Hound', '#e0803a'], ['crown', 'Crown', '#9fdcf5'], ['caps', 'Captains', '#e8665a'], ['nexus', 'Nexus', '#b48cff']]; // (GOLD3)
+const SRC = [['places', 'Places', '#d9b45a'], ['chest', 'Hound', '#e0803a'], ['crown', 'Dragon', '#9fdcf5'], ['caps', 'Captains', '#e8665a'], ['nexus', 'Nexus', '#b48cff']]; // (GOLD3)
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 const short = n => String(n).replace(/^Castle /, '').replace(/^the /, '');
@@ -67,7 +67,7 @@ const sideOf = ti => G.ALLY[colorOf(ti)];
 const capName = ti => ti === G.myTi ? 'You' : nameOf(ti);
 
 // One captain's ledger: every point he won or cost his side, in order. A place is his while he was the last
-// to take it: +3 (or +2) when he does, -3 if his side then loses it. His blows on the chest and the glacier,
+// to take it: +3 (or +2) when he does, -3 if his side then loses it. The hound's and the dragon's last hits,
 // the captains he cut down (or his men did). Summed over a side's captains it comes to the side's total.
 // Kills against him are listed apart: points he handed the enemy.
 export function ledger(ti) {
@@ -85,7 +85,7 @@ export function ledger(ti) {
     if (vi === ti) ev.push({ T: c.T ?? 600, v: c.v, k: 'gave', t: `${nameOf(c.by)} cut you down`.replace('you', ti === G.myTi ? 'you' : 'him'), to: sa }); }
   if (glory.chest && glory.chest.ti === ti) ev.push({ T: glory.chest.T, v: P.chest, k: 'chest', t: 'Slayed the hound' });
   for (const n of glory.nexus || []) if (n.ti === ti) ev.push({ T: n.T, v: n.v, k: 'nexus', t: `Broke ${TEAMS[n.c] ? TEAMS[n.c].name : 'an enemy'}'s nexus` }); // (GOLD3)
-  if (glory.crown && glory.crown.ti === ti) ev.push({ T: glory.crown.T, v: P.crown, k: 'crown', t: 'Broke the glacier: the Crown' });
+  if (glory.crown && glory.crown.ti === ti) ev.push({ T: glory.crown.T, v: P.crown, k: 'crown', t: 'Slayed the dragon' });
   ev.sort((p, q) => p.T - q.T);
   return { ev, net: ev.filter(e => e.k !== 'gave').reduce((n, e) => n + e.v, 0), gave: ev.filter(e => e.k === 'gave').reduce((n, e) => n + e.v, 0) };
 }
@@ -124,7 +124,7 @@ function draw(el, w) {
   let mk = 0; const mark = (t, label, c) => `<line x1="${X(t)}" x2="${X(t)}" y1="${Tp - 4}" y2="${H - B}" class="tl-mk" style="stroke:${c}"/><text x="${X(t) + 3}" y="${Tp + 4 + (mk++ % 2) * 11}" class="tl-ml" style="fill:${c}">${label}</text>`;
   g += mark(CROWN2.night, 'Night', '#8fa3d8');
   if (glory.chest) g += mark(glory.chest.T, 'Hound', '#e0803a');
-  if (glory.crown) g += mark(glory.crown.T, 'Crown', '#9fdcf5');
+  if (glory.crown) g += mark(glory.crown.T, 'Dragon', '#9fdcf5');
   for (const n of glory.nexus || []) g += mark(n.T, 'Nexus', '#b48cff'); // (GOLD3)
   for (const a of order.slice().reverse()) { const pts = S.filter(s => s.by[a]).map(s => `${X(s.T).toFixed(1)},${Y(s.by[a].total).toFixed(1)}`).join(' ');
     const op = lvl === 1 ? (a === mine ? 1 : .85) : a === focus ? (lvl === 2 ? 1 : .45) : .22;
@@ -143,7 +143,7 @@ function draw(el, w) {
     if (capL) g += `<text x="${W - R + 4}" y="${Y(capL.net) + 4}" class="tl-end" style="fill:#ffcf3a">${sgn(capL.net)}</text>`; }
   g += `<line class="tl-cur" x1="0" x2="0" y1="${Tp}" y2="${H - B}" visibility="hidden"/>`;
   const evTxt = (e, ti) => `<b>${mmss(e.T)}</b> ${esc(e.t)}${e.to != null && e.to >= 0 ? (e.k === 'lose' ? ' to ' : ' ') + dots(e.to) : ''} ${e.k === 'gave' ? `<span class="dim">+${e.v} to them</span>` : `<span class="${e.v > 0 ? 'pos' : 'neg'}">${sgn(e.v)}</span>`}`;
-  const moments = [glory.chest ? `Hound to ${glory.chest.a === mine ? 'your side' : esc(allyNames(glory.chest.a))} at ${mmss(glory.chest.T)}` : '', glory.crown ? `Crown to ${glory.crown.a === mine ? 'your side' : esc(allyNames(glory.crown.a))} at ${mmss(glory.crown.T)}` : '', ...(glory.nexus || []).map(n => `Nexus to ${n.a === mine ? 'your side' : esc(allyNames(n.a))} at ${mmss(n.T)}`)].filter(Boolean).join(' · ');
+  const moments = [glory.chest ? `Hound to ${glory.chest.a === mine ? 'your side' : esc(allyNames(glory.chest.a))} at ${mmss(glory.chest.T)}` : '', glory.crown ? `Dragon to ${glory.crown.a === mine ? 'your side' : esc(allyNames(glory.crown.a))} at ${mmss(glory.crown.T)}` : '', ...(glory.nexus || []).map(n => `Nexus to ${n.a === mine ? 'your side' : esc(allyNames(n.a))} at ${mmss(n.T)}`)].filter(Boolean).join(' · ');
   const chartTitle = lvl === 1 ? 'How the points went <small>tap a side, or the chart</small>' : lvl === 2 ? `${dots(focus)}${esc(allyNames(focus))}: where the points came from <small>tap the chart</small>` : `${esc(cap === G.myTi ? 'Your' : capName(cap) + "'s")} points through the battle <small>tap a dot</small>`;
   const at = lvl === 3 ? (pick != null && capL.ev[pick] ? evTxt(capL.ev[pick]) : 'Tap a dot to see what it was') : (moments || 'Tap the chart to see any moment');
   // the side panel, by level

@@ -14,13 +14,11 @@ import { UPGRADES } from '../config.js';
 import { setHomeView, previewChamp, homeInfo } from './home.js';
 import { movesTab, movesOpen } from './champmoves.js'; // (MOVES1)
 import { statRows, armyTab, loreTab, skinsRow } from './champinfo.js'; // (LOBBY3: shared with the lobby)
+import { clsIcon } from '../ui/clsicon.js';
 
 const TABS = [['all', 'All'], ['vanguard', 'Vanguard'], ['striker', 'Striker'], ['raider', 'Raider']];
 const CLS = { vanguard: 'Vanguard', striker: 'Striker', raider: 'Raider' };
-const ICON = { // (class icons: inline stroke SVG)
-  vanguard: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/>', striker: '<path d="M5 19L19 5M14 5h5v5M5 14l5 5"/>', raider: '<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',
-};
-const icon = c => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[c] || ''}</svg>`;
+const icon = clsIcon;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const silver = n => n.toLocaleString('en-US');
 const CS = { tab: 'all', sel: null, info: 'stats' };

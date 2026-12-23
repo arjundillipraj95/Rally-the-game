@@ -1,6 +1,6 @@
 // Battle rules: the Crown on the mountain: holds, points, breakables, phases, the lake and the flood.
 import { healHorse } from './army.js'; // (STAM1: the mount heals at home too)
-import { CROWN2, CROWN26, FEEL, CHEST, CASTLE26, HOUND } from '../../config.js';
+import { CROWN2, CROWN26, FEEL, CHEST, CASTLE26, HOUND, DRAGON } from '../../config.js';
 import { G, colorOf, activeArmies, matchTime } from '../state.js';
 import { groundY, clamp, rnd, angDiff, turn, mountHomeA } from '../world.js';
 import { setPalSeg } from '../nav.js';
@@ -21,6 +21,7 @@ import { nexusBreaks, nexusOpen, nexusBroken } from './nexus.js';
 import { castlePts, holdingTick, shardOnTake } from './holding.js';
 import { c2Man, c2Post, c2PostTick } from './step.js'; // (later files: through the entry, so files still load in the old order)
 import { xpForCastle, xpForSceptre } from './levels.js';
+import { dragonForce, dragonStands, dragonTick } from './dragon.js'; // (DRAGON1)
 import { houndLands, houndOf, houndTick, isBeast } from './hound.js'; // (HOUND1)
 
 // ---------- the new Crown: the mountain's rules ----------
@@ -101,7 +102,7 @@ function shut(u, b) {
   const mid = (G.holds || []).find(h => h.kind === 'castle' && h.mid && h.side === b.c);
   say('nexusShut', a, b.c, mid && mid.owner === G.ALLY[b.c] ? mid.id : -1); fx('netFlush');
 }
-const c2CanHit = (u, b) => b.kind === 'glacier' ? u.leader && G.c2.phase === 'night' : b.kind === 'nexus' ? nexusOpen(b, u) : b.kind !== 'hound'; // (HOUND1: the hound is struck as a man is)
+const c2CanHit = (u, b) => b.kind === 'nexus' && nexusOpen(b, u); // (HOUND1, DRAGON1: the beasts are struck as a man is; the ice only breaks when the dragon comes)
 // how many of a garrison still stand: [footmen, archers] (F4: its live men)
 export function c2Garrison(b) {
   let f = 0, a = 0; for (const u of b.units || []) if (u && !u.dead) { if (u.kind === 'arch') a++; else f++; }
@@ -115,12 +116,11 @@ export function c2Hit(u, b) {
   if (b.hp <= 0) return;
   if (!c2CanHit(u, b)) { if (b.kind === 'nexus') shut(u, b); return; }
   if (u.leader && b.kind === 'nexus' && G.teams[u.ti]) G.teams[u.ti].siegeAt = { x: b.x, z: b.z, T: G.T, r: b.r }; // (CASTLE10: his men come and help)
-  b.hp -= b.kind === 'glacier' ? 1 : u.dmg * (u.leader ? 1.5 : 1) * aiDmg(u.ti); b.by = u.ti; b.hitT = G.T; // (the glacier counts blows)
-  sound('wall', b.x, b.z); spark(b.x, groundY(b.x, b.z) + 1.4, b.z, b.kind === 'glacier' ? '#bfe6f5' : '#b33a2a', 4);
+  b.hp -= u.dmg * (u.leader ? 1.5 : 1) * aiDmg(u.ti); b.by = u.ti; b.hitT = G.T;
+  sound('wall', b.x, b.z); spark(b.x, groundY(b.x, b.z) + 1.4, b.z, '#b33a2a', 4);
   if (b.hp > 0) return;
-  b.hp = 0; const a = allianceOf(u.ti), K = G.c2;
-  if (b.kind === 'glacier') { K.crownPts[a] = CROWN2.points.crown; hl(u.ti, 'crown'); creditObjective(a, b.x, b.z, u.ti); say('crownTaken', u.ti); fx('netFlush'); } // (CASTLE8: the Crown no longer ends the battle: 10:00 does)
-  else if (b.kind === 'nexus') nexusBroken(b, a, u.ti);
+  b.hp = 0; const a = allianceOf(u.ti);
+  if (b.kind === 'nexus') nexusBroken(b, a, u.ti);
 }
 // the hound is done: its reward to side a (nobody: null), by army ti's last hit; the arena shuts (hound.js)
 export function c2PrizeTo(a, ti = -1) {
@@ -145,7 +145,7 @@ export function c2Lake(T = G.T) {
   else if (T >= C.night) level = Math.max(0, 1 - (T - C.night) / Lk.drain);
   else if (f != null && T >= f + Lk.count) { level = 1; front = Math.min(ar + 1, Lk.pool + (T - f - Lk.count) * Lk.rush); }
   else { level = Math.max(0, 1 - (T - C.chest) / Lk.drain); if (f != null && T >= f) count = f + Lk.count - T; }
-  return { level, front, count, block: level > Lk.cross, ar };
+  return { level, front, count, block: level > Lk.cross || (T >= C.night && T < C.night + DRAGON.arrive.end), ar }; // (DRAGON1: nobody goes in while the dragon comes)
 }
 // the arena gate in line with a point (one faces each keep)
 export function c2GateA(x, z) {
@@ -158,6 +158,7 @@ export function c2GateA(x, z) {
 // him (the host does all but the players on other phones, and each phone its own captain); host: this phone runs
 // the battle (it calls off a duel or an execution the water breaks up). True while he's being carried.
 export function c2Water(u, dt, own = true, host = true) {
+  if (own) dragonForce(u, dt); // (DRAGON1: Marina's wave, Skye's wind)
   if (!G.c2 || u.dead || !G.layout.arena) return false;
   const W = c2Lake(), ar = W.ar, r = Math.hypot(u.x, u.z), night = G.T >= CROWN2.night;
   if (u.flood) return floodStep(u, dt, own, ar);
@@ -204,7 +205,7 @@ export function c2Tick(dt) {
   if (T >= C.chest && K.chest === 0) { K.chest = 1; once('c2chestUp'); c2Phase('open'); G.teams.forEach(s => { if (!s.human) s.thinkT = Math.min(s.thinkT, rnd(.2, 1.5)); }); }
   if (K.chest === 1 && T >= C.chest + HOUND.wait && !houndOf()) houndLands();
   if (K.chest === 1) houndTick(dt); // (HOUND1: the hound; at 7:30 the gods slay it)
-  if (T >= C.night) { once('c2night'); c2Phase('night'); } else if (K.chest >= 2 || T < C.chest) c2Phase('shut'); else c2Phase('open');
+  if (T >= C.night) { c2Phase('night'); dragonTick(dt); } else if (K.chest >= 2 || T < C.chest) c2Phase('shut'); else c2Phase('open');
   if (T >= C.night - 20) once('c2nightSoon');
   // F7 the lake: nobody crosses while it's up, the flood carries everyone out, from 8:00 soldiers stay out (c2Water)
   { const W = c2Lake(); for (let k = 0; k < 4; k++) setPalSeg('pg' + k, W.block); // (the pathfinder: no way through the arena under water)
@@ -246,7 +247,7 @@ export function c2Tick(dt) {
   if (T >= matchTime()) c2End('time');
 }
 function c2End(why) {
-  if (G.state !== 'play') return;
+  if (G.state !== 'play') return; dragonStands(); // (DRAGON1)
   const sc = new Map(); for (const i of activeArmies()) { const a = allianceOf(i); if (!sc.has(a)) sc.set(a, c2Points(a)); }
   const v = [...sc.entries()].sort((p, q) => q[1] - p[1]);
   endMatch(!v.length || (v[1] && v[1][1] === v[0][1]) ? -1 : v[0][0], why === 'crown' ? 'crown2' : 'points2');

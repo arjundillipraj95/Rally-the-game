@@ -16,7 +16,7 @@ export const allyNames = a => TEAMS.filter((_, i) => G.ALLY[i] === a).map(t => t
 export function msgText(k, a) {
   const myTi = G.myTi, nm = i => namer(i) || TEAMS[colorOf(i)].name, css = i => TEAMS[colorOf(i)].css, mine = i => i === myTi, ally = i => !isEnemyTi(i, myTi);
   switch (k) {
-    case 'start': if (G.map && G.map.id === 'mount') return ['The Crown', 'Take your castles, push the lanes, climb the mountain. The Crown wakes at 8:00'];
+    case 'start': if (G.map && G.map.id === 'mount') return ['The Crown', 'Take your castles, push the lanes, climb the mountain. A dragon comes at 8:00'];
       if (G.mode === 'crown') return ['The Crown', 'The trumpet sounds in 15 seconds. Pick a castle and run for it!'];
       return [MODES[G.mode].name, G.mode === 'conquest' ? 'Tear down every enemy castle' : G.mode === 'dm' ? 'Last side with tickets wins' : G.mode === 'ctrl' ? 'Hold the points to build your score' : `Bring the banner home ${rules().caps} times`];
     // a[0] here is the castle's color: a Duo teammate shares it, so both see it as "your castle"
@@ -92,7 +92,7 @@ export function msgText(k, a) {
     case 'nexusBroken': { const mine = G.ALLY[colorOf(myTi)], own = G.ALLY[a[0]]; // (CASTLE8) a[0]: whose nexus (colour), a[1]: the side that broke it
       return own === mine ? ['Your banner has fallen!', 'Your armies lose heart for a while', '#e0352b'] : a[1] === mine ? ['Their banner falls!', `+${a[3]} points`, '#ffcf3a'] : [`${TEAMS[a[0]].name}'s banner has fallen`, `${allyNames(a[1])} broke it`, '#efe9d8']; }
     case 'nexusShut': { if (a[0] !== G.ALLY[colorOf(myTi)]) return null; const h = a[2] >= 0 && G.holds && G.holds[a[2]]; // (FIX6) a[0]: the hitting side, a[1]: whose banner (colour), a[2]: the castle that shields it
-      return [`${TEAMS[a[1]].name}'s banner is shielded`, h ? `Take ${h.name || 'their middle castle'} first` : 'The Crown shields it', '#efe9d8']; }
+      return [`${TEAMS[a[1]].name}'s banner is shielded`, h ? `Take ${h.name || 'their middle castle'} first` : '', '#efe9d8']; }
     case 'shardTaken': return a[0] === G.ALLY[colorOf(myTi)] ? ['A Crown shard is yours', 'It charges your armies\' horns', '#7fd8ff'] : null; // (CASTLE6)
     case 'castleAttacked': { const nmC = (G.holds && G.holds[a[1]] && G.holds[a[1]].name) || 'A castle'; return a[0] === G.ALLY[colorOf(myTi)] ? [`${nmC} is under attack!`, `${allyNames(a[2])} at the walls`, '#e0352b'] : null; } // (CASTLE5)
     case 'castleHeld': { const nmC = (G.holds && G.holds[a[1]] && G.holds[a[1]].name) || 'The castle'; return a[0] === G.ALLY[colorOf(myTi)] ? [`Held! ${nmC} stands`, `+${a[2]} gold for every army`, '#ffcf3a'] : null; }
@@ -104,8 +104,7 @@ export function msgText(k, a) {
       return a[1] === myTi || !isEnemyTi(a[1], myTi) ? [`${nmC}'s ${which} is down!`, a[3] ? 'Slip in one at a time and hold the yard' : 'Into the yard and hold it', '#ffcf3a'] : null;
     }
     case 'plazaGate': return [a[1] === myTi ? 'You broke a plaza gate!' : `${nm(a[1])} broke a plaza gate!`, 'The way to the Crown is open', css(a[1])];
-    case 'crownTaken': if (G.map && G.map.id === 'mount') return mine(a[0]) ? ['You broke the glacier!', 'The Crown is yours: +7 points', '#ffcf3a'] : [`${nm(a[0])} broke the glacier!`, 'The Crown goes to them: +7 points', css(a[0])];
-      return mine(a[0]) ? ['You have the Crown!', 'Stay alive until 10:00. Keep enemies away', '#ffcf3a']
+    case 'crownTaken': return mine(a[0]) ? ['You have the Crown!', 'Stay alive until 10:00. Keep enemies away', '#ffcf3a']
       : [`${nm(a[0])} has the Crown!`, ally(a[0]) ? 'Guard them with your life' : 'Cut them down before 10:00', css(a[0])];
     case 'villageFort': return mine(a[0]) ? ['Palisade up!', `${(G.holds[a[1]] || {}).name || 'The village'} now takes 11 seconds to take`, css(a[0])] : null;
     case 'c2capPoint': return mine(a[0]) ? ['Captain point claimed!', `You cut down ${nm(a[1])}: +${a[2] || 1}`, '#ffcf3a'] : null;
@@ -115,9 +114,12 @@ export function msgText(k, a) {
     case 'houndHowl': return ['The hound howls', 'Its ghosts are loose', '#8fd0ff'];
     case 'houndGods': return ['The hound is dead', 'The gods have slain it themselves', '#bfe6f5'];
     case 'c2flood': return ['The waters rise!', `In ${a[0]} seconds the lake floods the arena and washes everyone out`, '#8fd8ff'];
-    case 'c2nightSoon': return ['Night is coming', 'At 8:00 the arena opens to captains', '#bfe6f5'];
-    case 'c2night': return ['The Crown awakens', 'Captains only: climb to the arena and break the glacier. +7 points', '#bfe6f5'];
-    case 'c2crack': return ['The glacier is cracking', 'Thirty seconds left', '#bfe6f5'];
+    case 'c2nightSoon': return ['Night is coming', 'The dragon descends at 8:00', '#bfe6f5'];
+    // (DRAGON1) a[0]: whose god; the last hit's captain, then whose god
+    case 'dragonComes': return [`${TEAMS[a[0]].name} descends.`, ally(a[0]) ? 'The dragon is yours' : 'The dragon is theirs', TEAMS[a[0]].css];
+    case 'dragonSlain': return [mine(a[0]) ? 'You slayed the dragon.' : `${nameOf(a[0])} slayed the dragon.`, `+${CROWN2.points.crown} points`, css(a[0])];
+    case 'dragonStands': return [`${TEAMS[a[0]].name} still stands.`, '', TEAMS[a[0]].css];
+    case 'c2crack': return ['Thirty seconds left', '', '#bfe6f5'];
     case 'pointCaptured': return mine(a[0]) ? [`You captured Point ${a[1]}!`, '', css(a[0])] : [`${nm(a[0])} captured Point ${a[1]}!`, ally(a[0]) ? 'Reinforce them' : 'Take it back', css(a[0])];
   }
   return null;
@@ -125,11 +127,11 @@ export function msgText(k, a) {
 
 
 // ---------- the mountain's announcements: three tiers ----------
-// 1, the herald and the big banner: only what moves the whole match (the chest, night, the Crown).
+// 1, the herald and the big banner: only what moves the whole match (the hound, night, the dragon).
 // 2, your side's feed: what happens to your side (a place taken or lost, your castle's gate, an ally
 // down), merged and spaced. Everything between the other sides stays quiet. Highlights wait for the
 // results screen. Your own personal moments (gold, a new man, your horse) keep their small cues.
-const TIER1 = new Set(['start', 'c2chestSoon', 'c2chestUp', 'chestTaken', 'houndHowl', 'houndGods', 'c2flood', 'c2nightSoon', 'c2night', 'c2crack', 'crownTaken', 'wantedOn']); // (GOLD4: wantedOn)
+const TIER1 = new Set(['start', 'c2chestSoon', 'c2chestUp', 'chestTaken', 'houndHowl', 'houndGods', 'c2flood', 'c2nightSoon', 'dragonComes', 'dragonSlain', 'dragonStands', 'c2crack', 'wantedOn']); // (GOLD4: wantedOn)
 const PERSONAL = new Set(['gold', 'holdMen', 'respawn', 'horseDown', 'horseBack', 'armourOn', 'villageFort', 'castleFort', 'castleRepair', 'gateRepaired', 'duelOn', 'duelWon', 'duelNo', 'duelDraw', 'duelBroken', 'execReady']);
 const lastOwner = {};
 export function c2Tier(k, a) {
@@ -146,13 +148,13 @@ export function c2Tier(k, a) {
 }
 export const c2On = () => G.mode === 'crown' && G.map && G.map.id === 'mount';
 let namer = () => null; export const setNamer = f => { namer = f; }; export const nameOf = i => namer(i) || TEAMS[colorOf(i)].name; // (captains by name: players' nicknames, computer captains' names)
-export const glory = { chest: null, crown: null, nexus: [] }; // (GOLD3: nexus: each banner broken, {c, a, ti, v, T}) // (who took the war chest and the Crown, and when)
+export const glory = { chest: null, crown: null, nexus: [] }; // (GOLD3: nexus: each banner broken, {c, a, ti, v, T}) // (who slew the hound and the dragon, and when)
 export const claimed = {}; // (enemy captains your side has claimed on the mountain: for the +2 marker on every phone)
 function note(k, a) { // (bookkeeping every phone does from the messages: the host's arrive here too)
   if (k === 'mineOn' && G.teams && G.teams[a[0]]) G.teams[a[0]].mine = { ti: a[1], id: (G.teams[a[1]] && G.teams[a[1]].leader || {}).id, until: G.T + DUEL.mineT };
   if (k === 'c2capPoint' && G.ALLY) claimed[G.ALLY[colorOf(a[0])] + ':' + a[1]] = { by: a[0], v: a[2] || 1, T: G.T }; // (who got him, and for what)
   if (k === 'chestTaken' && G.ALLY) glory.chest = { a: a[0], T: G.T, ti: a[2] ?? -1 };
-  if (k === 'crownTaken' && G.ALLY) glory.crown = { a: G.ALLY[colorOf(a[0])], ti: a[0], T: G.T };
+  if (k === 'dragonSlain' && G.ALLY) glory.crown = { a: G.ALLY[colorOf(a[0])], ti: a[0], T: G.T };
   if (k === 'start') { for (const x in claimed) delete claimed[x]; glory.chest = glory.crown = null; glory.nexus = []; }
   if (k === 'nexusBroken' && G.ALLY) glory.nexus.push({ c: a[0], a: a[1], ti: a[2] ?? -1, v: a[3] | 0, T: G.T });
 }
@@ -169,7 +171,8 @@ export function showMsg(k, a) {
   if (k === 'chestUp') sfx.horn();
   if (k === 'lastStand') { sfx.crumble(); sfx.horn(); if (colorOf(a[0]) === colorOf(myTi)) { buzz([120, 60, 120]); cam.shake = .5; } }
   if (k === 'chestTaken') { sfx.capture(); if (a[0] === G.ALLY[colorOf(myTi)]) { sfx.coin(); sfx.cheer(); buzz([60, 40, 60]); } }
-  if (k === 'c2night') musicCue('night');
+  if (k === 'dragonComes') musicCue('night');
+  if (k === 'dragonSlain') { sfx.capture(); if (G.ALLY[colorOf(a[0])] === G.ALLY[colorOf(myTi)]) { sfx.cheer(); buzz([60, 40, 60]); } }
   if (k === 'c2flood') sfx.horn(); // (F7a: the countdown's horn)
   if (k === 'holdTaken') { sfx.capture(); if (a[0] === G.ALLY[colorOf(myTi)]) { sfx.cheer(); buzz([50, 30, 50]); } }
   const m = msgText(k, a); if (!m) return;

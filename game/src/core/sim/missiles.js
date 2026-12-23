@@ -13,6 +13,7 @@ import { hl } from './match.js';
 import { bowRange, dismount, gainRally, horseDamage, loseHeart, push } from './army.js';
 import { aiDmg, nearestFoe } from './melee.js';
 import { houndX } from './hound.js'; // (HOUND1)
+import { rockStops } from './dragon.js'; // (DRAGON1)
 import { soak } from './duel.js';
 import { die } from './step.js'; // (later files: through the entry, so files still load in the old order)
 import { drumDmg } from './buffs.js';
@@ -74,7 +75,7 @@ export function arrowHit(a, b) {
   if (a.volley) { const s = G.teams[a.ti]; if (s) (s.vHit || (s.vHit = new Set())).add(b.ti); }
   const frontal = Math.abs(angDiff(b.face, Math.atan2(a.x0 - b.x, a.z0 - b.z))) < 1.1;
   dmg *= inflDmg(shooter) * inflTaken(b, frontal); // (C1e: the champions' influence)
-  if (a.champ && !a.vis && !a.mach && !b.leader && b.kind !== 'hound' && !a.ult) dmg *= UNITS.vsMen; else if (!a.champ && !a.turret && b.leader) dmg *= UNITS.menOnChamp; // (CROWD1: his basic arrows and bolts x1.4 on a man; a man's arrows and javelins x.5 on a champion, castle shooters and machines as they were)
+  if (a.champ && !a.vis && !a.mach && !b.leader && !b.huge && !a.ult) dmg *= UNITS.vsMen; else if (!a.champ && !a.turret && b.leader) dmg *= UNITS.menOnChamp; // (CROWD1: his basic arrows and bolts x1.4 on a man; a man's arrows and javelins x.5 on a champion, castle shooters and machines as they were)
   // a shieldwall turns arrows from the front only — locked shields don't cover the sides or back
   if (b.shieldwall && frontal && !a.bolt && !a.turret && (b.kind === 'foot' || a.champ || Math.random() < .6)) { spark(b.x, b.y + 2.2, b.z, '#e8d9b0', 4); sound('thud', b.x, b.z); return; }
   b.lastHit = G.T;
@@ -176,6 +177,7 @@ export function arrowsTick(dt, authoritative) {
     // night on the summit: the arena's walls stop every arrow and javelin, in or out (the Crown is the captains' fight)
     if (G.c2 && G.c2.phase === 'night' && G.layout.arena) { const ar = G.layout.arena.r;
       if ((Math.hypot(a.x0, a.z0) < ar) !== (Math.hypot(x, z) < ar)) { a.stuck = true; a.life = 2; sound('thud', x, z); spark(x, y, z, '#cfc6b2', 4); continue; } }
+    if (rockStops(x, y, z)) { a.stuck = true; a.life = 2; sound('thud', x, z); spark(x, y, z, '#8a7a62', 3); continue; } // (DRAGON1: Onyx's rocks)
     if (y < 15 && a.t > .12) { // trees, walls, buildings and ridges stop arrows
       for (const tr of nearBlockers(x, z)) {
         if (tr.off || y > tr.h + groundY(tr.x, tr.z) || (tr.gate && !gateShut(tr))) continue;
@@ -193,7 +195,7 @@ export function arrowsTick(dt, authoritative) {
         else if (!a.tg.dead) { arrowHit(a, a.tg); a.done = true; } else { a.stuck = true; a.life = 3; }
       } else if (authoritative) {
         let best = null, bd = 1.0;
-        for (const o of G.units) { if (o.dead || !isEnemyTi(o.ti, a.ti) || (o.duelId && !(a.shooter && a.shooter.duelId === o.duelId))) continue; const d = Math.hypot(o.x - a.x1, o.z - a.z1) - (o.mounted ? .5 : o.kind === 'hound' ? o.r - .3 : 0); if (d < bd) { bd = d; best = o; } }
+        for (const o of G.units) { if (o.dead || !isEnemyTi(o.ti, a.ti) || (o.duelId && !(a.shooter && a.shooter.duelId === o.duelId))) continue; const d = Math.hypot(o.x - a.x1, o.z - a.z1) - (o.mounted ? .5 : o.huge ? o.r - .3 : 0); if (d < bd) { bd = d; best = o; } }
         if (a.volley) { const s = G.teams[a.ti]; if (s && G.units.some(o => !o.dead && isEnemyTi(o.ti, a.ti) && Math.hypot(o.x - a.x1, o.z - a.z1) < 6)) { if (!(s.vLandT > G.T - .5) && s.human && s.leader && !s.leader.dead) fx('fxmsg', { k: 'fxvland', u: s.leader }); s.vLandT = G.T; } } // (a volley's come down among them)
         if (best) { arrowHit(a, best); a.done = true; } else { a.stuck = true; a.life = 3; }
       } else { a.stuck = true; a.life = 2.5; }

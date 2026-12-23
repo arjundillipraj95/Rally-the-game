@@ -15,7 +15,7 @@ export function crowdPlan(lists, t, near, max) {
   stamp++;
   pool.length = 0; order.length = 0; fallen.length = 0;
   for (const units of lists) for (const u of units) {
-    if (u.hidden || u.fog || u.kind === 'hound' || u.kind === 'ghost') continue; // (HOUND1: render/hound.js draws them)
+    if (u.hidden || u.fog || u.kind === 'hound' || u.kind === 'ghost' || u.kind === 'dragon') continue; // (HOUND1: render/hound.js draws them)
     const d = t ? Math.hypot(u.x - t.x, u.z - t.z) : 0;
     u._cd = d; order.push(u);
     if (u.kind === 'captain') continue;

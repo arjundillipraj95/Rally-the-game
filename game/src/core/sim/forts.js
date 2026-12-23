@@ -176,5 +176,5 @@ export const towerInReach = u => (G.wtowers || []).find(w => w.a !== G.ALLY[colo
 export function structureStands(x, z) {
   for (const cw of (G.layout && G.layout.cwalls) || []) { const st = G.cgates && G.cgates[cw.hid], h = G.holds && G.holds[cw.hid]; if (!st || !h || h.owner < 0) continue;
     for (let gi = 0; gi < cw.gates.length; gi++) if (!((st.broken >> gi) & 1) && Math.hypot(cw.x + Math.cos(cw.gates[gi]) * cw.r - x, cw.z + Math.sin(cw.gates[gi]) * cw.r - z) < 3) return true; }
-  return ((G.c2 && G.c2.breaks) || []).some(b => !b.post && b.kind !== 'hound' && b.hp > 0 && Math.hypot(b.x - x, b.z - z) < b.r + 2);
+  return ((G.c2 && G.c2.breaks) || []).some(b => !b.post && !b.beast && b.hp > 0 && Math.hypot(b.x - x, b.z - z) < b.r + 2);
 }

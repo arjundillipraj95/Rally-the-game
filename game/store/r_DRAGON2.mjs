@@ -1,0 +1,80 @@
+// DRAGON1, the fight (rules: core/sim/dragon.js, numbers: config/dragon.js): whose dragon it is, what each attack does and
+// how it's dodged, its defenders' classes, the last hit, 10:00. One champion with it, the rest kept far away. (node store/r_DRAGON2.mjs)
+import { chromium } from 'playwright';
+import { open, frames } from './stage.mjs';
+const br = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
+async function battle(c, prep) { // a Solo battle, you Marina's captain, god c's side in the lead at 8:00
+  const p = await open(br, 640, 360, { q: (process.env.Q ?? '?crown2=1') + '&champ=titus' }); p.on('pageerror', e => { console.log('ERR', e.message); fails++; });
+  await p.evaluate(() => { window.__noRender = true; }); await p.click('#segMode button[data-v="crown"]');
+  await p.evaluate(async () => { const H = await import('/src/app/home.js'), S = (await import('/src/app/state.js')).S; S.noIntro = true; H.soloStart({ al: [0, 1, 2, 3] }); }); await frames(p, 2);
+  await p.evaluate(async c => {
+    const S = { ...await import('/src/core/sim.js'), ...await import('/src/core/sim/dragon.js'), ...await import('/src/core/sim/melee.js'), ...await import('/src/core/sim/army.js'), ...await import('/src/core/sim/match.js'), ...await import('/src/core/sim/crown2.js'), champOf: (await import('/src/champions/index.js')).champOf }, C = await import('/src/config.js'), st8 = await import('/src/core/state.js'), { G } = window.__fb, me = G.teams[G.myTi].leader;
+    window.__msgs = []; st8.bus.on('msg', m => window.__msgs.push([m.k, ...(m.a || [])]));
+    const T = window.T = { S, C, st8, G, me, D: C.DRAGON, near: new Set([me]), at: [60, 60], pos: new Map(), b: () => S.dragonOf(),
+      step(n = 1, each) { for (let i = 0; i < n; i++) { for (const u of G.units) if (!u.neutral && !T.near.has(u)) { u.x = 70; u.z = 70; } const put = (u, q) => { if (q) { u.x = q[0]; u.z = q[1]; u.vx = u.vz = 0; } }; put(me, T.at); T.pos.forEach((q, u) => put(u, q)); if (!T.keep) me.hp = me.max; me.stun = 0; if (me.dead) me.dead = false; window.__fb.step(1); if (each && each(T.b()) === false) return; } },
+      till(st, max = 600) { let r = false; T.step(max, b => b && b.st === st ? (r = true, false) : undefined); return r; },
+      quiet(face = 0) { const b = T.b(); b.st = 'idle'; b.t0 = G.T; b.face = face; b.biteT = b.tailT = b.breathT = 1e9; b.sigT = -99; return b; },
+      // one attack, you standing at `at`: the health it costs, and how long from its start to the blow
+      one(set, at, n = 60) { const b = T.quiet(); T.at = at; T.step(2); T.keep = true; me.hp = me.max; me.armour = 0; const h0 = me.hp, t0 = G.T; let t = null; set(b); T.step(n, () => { if (t == null && me.hp < h0 - 5) t = G.T - t0; }); T.keep = false; return { took: Math.round(h0 - me.hp), t: t == null ? null : +t.toFixed(2) }; } };
+    const lead = (c2, v) => { G.c2.kills = { [G.ALLY[c2]]: { 0: v } }; }; T.lead = lead; G.T = 478; if (c != null) lead(c, 60);
+  }, c); if (prep) await p.evaluate(prep); return p;
+}
+const NAME = ['Marina', 'Ash', 'Onyx', 'Skye'];
+// ---- its coming: the leader's god; a tie goes to more castles
+{ const p = await battle(null, () => { const { G } = T; G.c2.kills = { [G.ALLY[2]]: { 0: 6 } }; G.holds.forEach(h => { h.owner = -1; }); const cs = G.holds.filter(h => h.kind === 'castle' && !h.mid).slice(0, 2); cs.forEach(h => { h.owner = G.ALLY[3]; }); });
+  const r = await p.evaluate(() => { T.step(90); const b = T.b(); return b && { c: b.c, pts: [0, 1, 2, 3].map(a => T.S.c2Points(a)) }; });
+  ok(r && r.pts[2] === r.pts[3] && r.c === 3, `tied on points (${r && r.pts.join(' ')}): the side with castles gets it, ${r && NAME[r.c]}`); await p.close(); }
+for (const c of (process.argv[2] || '1,0,2,3').split(',').map(Number)) {
+  const p = await battle(c); console.log('--', NAME[c]);
+  const come = await p.evaluate(c => { const { G, S } = T, ar = G.layout.arena.r; T.step(75); const b = T.b(), r = { c: b && b.c, st: b.st, max: b.max, gl0: G.c2.breaks.find(x => x.kind === 'glacier').hp, took: S.dragonX(T.me, b.units[0]) }; T.at = null; T.me.x = ar + 6; T.me.z = 0; r.block = S.c2Lake().block; T.at = [60, 60]; T.till('idle', 200); r.at = G.T; r.gl = G.c2.breaks.find(x => x.kind === 'glacier').hp; r.block2 = S.c2Lake().block; r.said = window.__msgs.some(m => m[0] === 'dragonComes' && m[1] === c); r.n = G.units.filter(u => u.kind === 'dragon').length; return r; }, c);
+  ok(come.c === c && come.n === 1 && come.said && come.max === 3000 && come.gl0 > 0 && come.gl === 0, `${NAME[c]}'s dragon comes, ${come.max} health; the ice is broken by it`);
+  ok(come.block && !come.block2 && Math.abs(come.at - 485) < .2 && come.took === 0, `nobody goes in, or hurts it, until ${come.at.toFixed(1)} s`);
+  const mine = c === 0; // (you're Marina's: her dragon is yours)
+  if (mine) { const r = await p.evaluate(() => { const { S, me, G, D } = T, r = {}, u = T.b().units[0]; r.hurt = T.one(b => { b.st = 'breath'; b.t0 = G.T; b.aa = 0; b.hitS = new Set(); }, [0, 10]).took; r.foe = T.st8.isEnemy(me, u);
+      T.at = [60, 60]; const bot = G.teams.map(s => s && s.leader).find(l => l && !l.dead && l.ti % 4 !== 0); r.foe2 = T.st8.isEnemy(bot, u); T.near.add(bot); T.at = [60, 60]; const wave = (off, pin) => { for (let i = 0; i < 40 && bot.dead; i++) T.step(30); T.step(5); const b = T.quiet(), q = [Math.sin(1 + off) * 12, Math.cos(1 + off) * 12]; b.sigN = 9; b.hp = u.hp = b.max; T.pos.set(bot, q); T.step(2); bot.dead = false; bot.stun = 0; bot.shieldT = 0; bot.inSafe = false; bot.hp = bot.max; bot.iframeT = 0; b.st = 'sign'; b.t0 = G.T; b.sa = 1; b.marks = []; const h = bot.hp, t0 = G.T; let t = null, far = 0; T.step(110, () => { if (!pin && G.T - t0 > 1.5) T.pos.delete(bot); far = Math.max(far, Math.hypot(bot.x, bot.z));  if (t == null && bot.hp < h - 20) t = G.T - t0; }); return { took: Math.round(h - bot.hp), t, far }; };
+      for (let k = 0; k < 4; k++) { r.in = wave(1.047, false); if (r.in.took) break; } /* (a computer may roll through it) */ r.out = wave(0, true); return r; });
+    ok(r.hurt === 0 && !r.foe && r.foe2, 'it neither hurts nor can be hurt by its own side'); ok(r.in.took >= 45 && r.in.far > 20 && r.in.t > 1.9 && r.in.t < 2.6, `the wave: ${r.in.took} and carried from 12 m to ${r.in.far.toFixed(0)} m (${r.in.t && r.in.t.toFixed(2)} s)`); ok(r.out.took === 0, `in a gap: ${r.out.took}`); }
+  else {
+    const a = await p.evaluate(() => { const { G, D } = T, go = st => b => { b.st = st; b.t0 = G.T; b.aa = 0; b.done = false; b.hitS = new Set(); b.foe = T.me; b.ax = 0; b.az = 6; }, r = {};
+      r.bite = T.one(b => { b.biteT = 0; }, [0, 6.6], 40); r.biteOff = T.one(go('bite'), [0, -7], 24); r.tail = T.one(go('tail'), [0, -9], 40); r.tailOff = T.one(go('tail'), [0, 9], 30); r.breath = T.one(go('breath'), [0, 12]); r.breathOff = T.one(go('breath'), [9, 9]); return r; });
+    ok(a.bite.took > 25 && a.bite.took < 50 && a.biteOff.took === 0, `bite ${a.bite.took}, only in front of it`);
+    ok(a.tail.took > 20 && a.tail.took < 40 && Math.abs(a.tail.t - .7) < .1 && a.tailOff.took === 0, `tail ${a.tail.took} behind it, ${a.tail.t} s after it shows`);
+    ok(a.breath.took > 50 && a.breath.took < 90 && Math.abs(a.breath.t - 1.2) < .1 && a.breathOff.took === 0, `breath ${a.breath.took} in the cone, ${a.breath.t} s after it shows`);
+    // its god's own attack at 70% and 35%, each once, 1.5 s ahead; and the way out of it
+    const s = await p.evaluate(c => { const { G, S, D } = T, r = {}, b0 = T.b(), u = b0.units[0]; const run = (at, share) => { const b = T.quiet(); b.hp = u.hp = b.max * share; T.at = [0, 14]; T.keep = true; T.me.hp = T.me.max; let sign = null, t = null; const h0 = T.me.hp; let q = null; T.step(170, b => { if (b.st === 'sign' && sign == null) { sign = G.T; q = { sa: b.sa, m: b.marks.slice() }; T.at = at === 'in' ? (b.c === 1 ? b.marks[0] : b.c === 2 ? [Math.sin(b.sa) * 12, Math.cos(b.sa) * 12] : b.c === 0 ? [Math.sin(b.sa + 1.047) * 12, Math.cos(b.sa + 1.047) * 12] : [0, 7]) : (b.c === 1 ? [-99, 0] : b.c === 2 ? [Math.sin(b.sa + .628) * 14, Math.cos(b.sa + .628) * 14] : b.c === 0 ? [Math.sin(b.sa) * 12, Math.cos(b.sa) * 12] : [0, 16]); if (b.c === 1 && at !== 'in') { for (let i = 0; i < 400; i++) { const a = Math.random() * 6.28, d = 7 + Math.random() * 20, x = Math.sin(a) * d, z = Math.cos(a) * d; if (b.marks.every(m => Math.hypot(m[0] - x, m[1] - z) > D.ember.r + 1)) { T.at = [x, z]; break; } } } } if (t == null && T.me.hp < h0 - 20) t = G.T - sign; }); T.keep = false; return { n: b.sigN, sign: sign != null, took: Math.round(h0 - T.me.hp), t }; };
+      T.at = [0, 14]; b0.sigN = 0; r.in = run('in', .69); r.out = run('out', .34); const b = T.quiet(); b.hp = u.hp = 100; let again = false; T.step(60, b => { if (b.st === 'sign') again = true; }); r.again = again; return r; }, c);
+    const EXP = { 1: 1.5, 2: 1.5, 3: 3.5 }[c];
+    ok(s.in.sign && s.in.n === 1 && s.in.took >= 45 && Math.abs(s.in.t - EXP) < .15, `its own attack at 70%: ${s.in.took} (${s.in.t && s.in.t.toFixed(2)} s after its wings open)`);
+    ok(s.out.sign && s.out.n === 2 && s.out.took === 0 && !s.again, `again at 35%, out of the marks costs ${s.out.took}; never a third`);
+    if (c === 2) {
+      const q = await p.evaluate(async () => { const W = await import('/src/core/world.js'), { S, G } = T, b = T.quiet(); b.sa = 0; b.sigT = G.T; const at = (x, z, h) => S.rockStops(x, W.groundY(x, z) + h, z), r = [at(0, 15, 1), at(0, 15, 4), at(6, 12, 1)]; b.sigT = G.T - 4.1; r.push(at(0, 15, 1)); return r; }); ok(q.join() === 'true,false,false,false', `its rocks stop an arrow low over them, for 4 s (${q.join()})`); }
+    if (c === 1) { const q = await p.evaluate(() => { const { G } = T, b = T.quiet(); b.marks = [[0, 14]]; b.sigT = G.T; b.burnT = G.T + .5; T.at = [0, 14]; T.keep = true; T.me.hp = T.me.max; T.step(30 * 5); const took = T.me.max - T.me.hp; T.keep = false; return Math.round(took); }); ok(q > 25 && q < 75, `the ground burns for 4 s: ${q} for standing in it`); }
+  }
+  if (c === 1) { // its defenders: Ash's own captain, given each class in turn
+    const k = await p.evaluate(() => { const { S, G, D, me } = T, g = G.teams.map(s => s && s.leader).find(l => l && l.ti % 4 === 1), b = T.quiet(), u = b.units[0], out = {}; T.near.add(g); T.at = [0, 12];
+      const cls = S.champOf(g.ti), was = cls.cls, ar = G.layout.arena.r;
+      for (const c of ['striker', 'vanguard', 'raider']) { cls.cls = c; b.seen = {}; T.quiet(); T.pos.set(g, [0, -ar + 3]); g.dead = false; g.hp = g.max; T.step(3); out[c] = { on: S.has(b, c), n: [...'012'].filter(i => b.on & (1 << i)).length, x: +S.dragonX(me, u).toFixed(2) };
+        const br = T.one(b => { b.st = 'breath'; b.t0 = G.T; b.aa = 0; b.hitS = new Set(); }, [0, 12], 60).took; out[c].breath = br;
+        T.pos.set(g, [0, -ar - 9]); T.step(45); out[c].still = S.has(b, c); T.step(30); out[c].off = !S.has(b, c); }
+      cls.cls = was; out.plain = T.one(b => { b.st = 'breath'; b.t0 = G.T; b.aa = 0; b.hitS = new Set(); }, [0, 12], 60).took; out.x0 = S.dragonX(me, u); T.pos.delete(g); T.near.delete(g); return out; });
+    ok(['striker', 'vanguard', 'raider'].every(c => k[c].on && k[c].n === 1), 'a defender in the arena lights his class, only his');
+    ok(Math.abs(k.striker.breath / k.plain - 1.25) < .06 && Math.abs(k.raider.breath / k.plain - 1) < .06, `a Striker: its blows ${k.plain} -> ${k.striker.breath}`); ok(k.vanguard.x === .8 && k.x0 === 1, `a Vanguard: it takes ${k.vanguard.x} of a blow`);
+    ok(['striker', 'vanguard', 'raider'].every(c => k[c].still && k[c].off), 'gone 2 s after he leaves');
+    const im = await p.evaluate(() => { const { S, G, me } = T, b = T.quiet(), u = b.units[0]; b.sigN = 9; b.hp = u.hp = b.max; T.at = [0, 7]; u.stun = 3; u.slowUntil = u.netUntil = G.T + 9; S.push(u, 30, 0, 0); T.step(2); const r = { free: !u.stun && !(u.slowUntil > G.T) && !(u.netUntil > G.T), moved: Math.hypot(u.x, u.z) }; const h = u.hp; S.hit(me, u, 1, { fixed: 100 }); T.step(1); r.took = h - b.hp; u.hp = u.max; T.step(1); r.heal = b.hp; r.h = h - r.took; const s = G.units.find(o => !o.leader && !o.neutral && !o.dead); r.men = null; void s; return r; });
+    ok(im.free && im.moved === 0, 'nothing stuns, slows, nets or moves it'); ok(im.took > 80 && im.took < 130 && im.heal <= im.h + .5, `a 100 blow: ${Math.round(im.took)}, and nothing heals it`);
+    const own = await p.evaluate(async () => { const { S, G, me } = T, P = await import('/src/core/sim/captain.js'), b = T.quiet(), u = b.units[0], r = {}; b.sigN = 9; b.hp = u.hp = b.max; T.at = [0, 6]; me.face = Math.PI; me.mounted = false; me.cd = 0; T.step(2); let n = 0; for (let i = 0; i < 90; i++) { if (me.cd <= 0) { P.captainAttack(me); n++;  } T.quiet(); b.sigN = 9; T.step(1); } r.hit = Math.round(b.max - b.hp); r.n = n; return r; });
+    ok(own.hit > 40, `your own basic attack hurts it: ${own.hit} in 3 s (${own.n} swings)`);
+    const win = await p.evaluate(() => { const { S, G, me } = T, b = T.quiet(), u = b.units[0]; b.hp = u.hp = 1; T.at = [0, 7]; T.step(1); S.hit(me, u, 1, { fixed: 100 }); T.step(20); const a = G.ALLY[me.ti % 4]; return { st: b.st, pts: G.c2.crownPts, a, hl: (G.teams[me.ti].hl || {}).crown, said: window.__msgs.filter(m => m[0] === 'dragonSlain')[0], play: G.state }; });
+    ok(win.st === 'dead' && Object.keys(win.pts).join() === String(win.a) && win.pts[win.a] === 8 && win.hl === 1 && win.said && win.play === 'play', `the last hit: 8 points to his side (${JSON.stringify(win.pts)}), and it's called`);
+    const t = await p.evaluate(async () => { const M = await import('/src/ui/messages.js'); return ['dragonComes', 'dragonSlain', 'dragonStands'].map(k => M.msgText(k, k === 'dragonSlain' ? [T.me.ti, 1] : [1])[0]); }); ok(t.join('|') === 'Ash descends.|You slayed the dragon.|Ash still stands.', t.join(' | ')); }
+  if (c === 3 || c === 0) { // 10:00 with it alive
+    const e = await p.evaluate(c => { const { G } = T, b = T.quiet(); T.at = [60, 60]; G.T = 598; T.step(90); const s = G.teams.findIndex(x => x && x.leader && x.leader.ti % 4 === c); return { state: G.state, pts: Object.values(G.c2.crownPts || {}).reduce((x, y) => x + y, 0), kept: G.teams.map(x => (x && x.hl && x.hl.kept) | 0), s, said: window.__msgs.some(m => m[0] === 'dragonStands'), hp: b.hp }; }, c);
+    ok(e.state === 'end' && e.hp > 0 && e.pts === 0 && e.said && e.kept[e.s] === 1 && e.kept.reduce((x, y) => x + y) === 1, `10:00, it stands: nobody the points, its side the title (${e.kept.join(' ')})`); }
+  if (c === 2) { // hard computers step out of its breath and off its lines
+    const d = await p.evaluate(() => { const { G } = T, bot = G.teams.map(s => s && s.leader).find(l => l && l !== T.me && l.ti % 4 !== 2); G.diff = 2; T.at = [60, 60]; T.near.add(bot); let n = 0, out = 0; for (let k = 0; k < 24; k++) { const b = T.quiet(); b.hp = b.units[0].hp = b.max; b.sigN = 9; const a = k * .26; bot.dead = false; bot.hp = bot.max; bot.stun = 0; bot.iframeT = 0; bot.x = Math.sin(a) * 10; bot.z = Math.cos(a) * 10; bot.vx = bot.vz = 0; T.step(2); b.face = a; const h = bot.hp; if (k % 2) { b.st = 'breath'; b.t0 = G.T; b.aa = a; b.hitS = new Set(); } else { b.st = 'sign'; b.t0 = G.T; b.sa = a; b.marks = []; } T.step(60, () => { b.biteT = b.tailT = b.breathT = 1e9; }); n++; if (bot.hp > h - 10) out++; } return { n, out }; });
+    ok(d.out / d.n >= .55, `a hard computer gets out of ${d.out} of ${d.n}`);
+    const men = await p.evaluate(() => { const { G } = T; const m = G.units.filter(u => !u.leader && !u.neutral && !u.dead), ar = G.layout.arena.r; T.quiet(); T.step(1); const s = m[0]; if (!s) return 'none'; T.near.add(s); s.x = ar + 1.5; s.z = .2; for (let i = 0; i < 60; i++) { T.step(1); s.vx = -6; } return Math.hypot(s.x, s.z) / ar; }); ok(men === 'none' || men > .97, `soldiers stay out (${typeof men === 'number' ? men.toFixed(2) : men})`); }
+  await p.close();
+}
+await br.close(); console.log(fails ? `${fails} FAILED` : 'ALL PASS'); process.exit(fails ? 1 : 0);

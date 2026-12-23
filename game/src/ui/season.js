@@ -96,7 +96,7 @@ export const POOL = [
   { id: 'castle', text: 'Take a castle', k: 'castle', n: 1 },
   { id: 'exec', text: 'Execute a captain', k: 'exec', n: 1 },
   { id: 'duel', text: 'Win a duel', k: 'duel', n: 1 },
-  { id: 'crown', text: 'Carry the Crown', k: 'crown', n: 1 },
+  { id: 'crown', text: 'Slay the dragon', k: 'crown', n: 1 },
   { id: 'parry', text: 'Parry 5 blows', k: 'parry', n: 5 },
   { id: 'bash', text: 'Shield-bash 4 times', k: 'bash', n: 4 },
   { id: 'chest', text: 'Slay the hound', k: 'chest', n: 1 },

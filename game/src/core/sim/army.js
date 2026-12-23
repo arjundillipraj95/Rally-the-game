@@ -31,7 +31,7 @@ export function setOrder(ti, o, pt) {
 export const routing = ti => G.teams[ti] && G.teams[ti].routT > 0;
 // F9: is his army on Hold (spearmen on Hold, still and facing, stop a charge: core/charge.js)
 export const onHold = u => !!G.teams[u.ti] && orderOf(u.ti) === 'hold';
-export const behind = (victim, from) => victim.kind !== 'hound' && Math.abs(angDiff(victim.face, Math.atan2(from.x - victim.x, from.z - victim.z))) > MORALE.flankAng;
+export const behind = (victim, from) => !victim.huge && Math.abs(angDiff(victim.face, Math.atan2(from.x - victim.x, from.z - victim.z))) > MORALE.flankAng;
 export function loseHeart(ti, amt) { const s = G.teams[ti]; if (s) s.morale = Math.max(0, s.morale - amt); }
 export function gainRally(u, amt) { if (!u || !u.leader) return; const s = G.teams[u.ti]; if (s) s.rally = Math.min(100, (s.rally || 0) + amt); }
 export function moraleTick(dt) {
@@ -189,7 +189,7 @@ export function buyUpgrade(ti, id) {
 export const orderOf = ti => { const s = G.teams[ti], L = s.leader, up = L && !L.dead; return s.human ? (s.order || 'follow') : s.shieldwallT > 0 && up ? 'shieldwall' : s.aiHold && s.holdPt && up ? 'hold' : up ? 'follow' : 'charge'; };
 export function canRespawn(ti) { const s = G.teams[ti]; return G.warmup ? true : G.mode === 'crown' ? true : G.mode === 'conquest' ? G.teams[colorOf(ti)].alive : G.mode === 'dm' ? s.tickets > 0 : true; }
 export function push(u, vx, vz, stun) {
-  if (u.eagle || u.ram || u.testudo || u.mega || u.kind === 'hound') return; // (OTHO5: the Mega can't be shoved) // (C3d, C3b: nothing moves him off his leap or his rush)
+  if (u.eagle || u.ram || u.testudo || u.mega || u.huge) return; // (OTHO5: the Mega can't be shoved) // (C3d, C3b: nothing moves him off his leap or his rush)
   if (u.remote) { u.kick.vx += vx; u.kick.vz += vz; u.kick.st = Math.max(u.kick.st, stun || 0); u.kick.dirty = true; }
   else { u.vx += vx; u.vz += vz; }
   if (stun) u.stun = Math.max(u.stun, stun);

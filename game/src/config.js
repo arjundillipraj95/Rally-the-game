@@ -1,9 +1,11 @@
 // Game data shared by the rules, the renderer and the UI. No engine code here,
 // so this file carries over unchanged if Rally ever moves to a native engine.
 export * from './config/hound.js'; // (HOUND1)
+export * from './config/dragon.js'; // (DRAGON1)
 export * from './config/champs.js'; // (C1: the champions' shared tables)
 import { UNITS } from './config/champs.js';
 import { HOUND } from './config/hound.js';
+import { DRAGON } from './config/dragon.js';
 import { HITFX } from './config/hitfx.js'; // (HIT3)
 const INF = UNITS.inf, HIT = UNITS.inf * UNITS.hit.foot, ARW = UNITS.inf * UNITS.hit.arrow; // (C1d: the baselines in hit points)
 
@@ -26,7 +28,7 @@ export const MODES = {
   dm:       { name: 'Deathmatch', time: 480, title: 'Tickets', desc: 'Each team has {tickets} tickets. A lost soldier costs 1, a lost captain 5. The leading captain carries a bounty worth double gold.' },
   ctf:      { name: 'Capture the Fort', time: 600, title: 'Captures', desc: 'A banner waits in the fort at the centre. Carry it home on foot to score. Allies pool captures; first side to {caps} wins.' },
   ctrl:     { name: 'Control', time: 600, title: 'Control Score', desc: 'Five points are scattered across the map. Whoever has the most soldiers on a point owns it, and every point you hold adds to your score each second. Allies pool their score; first alliance to {win} wins.' },
-  crown:    { name: 'The Crown', time: 600, title: 'Places held', desc: 'Four armies, one mountain, ten minutes. Take castles, keeps and villages to grow your army; slay the hound at 5:00; at 8:00 the captains climb for the Crown, frozen in the glacier. Most points at the end wins.' },
+  crown:    { name: 'The Crown', time: 600, title: 'Places held', desc: 'Four armies, one mountain, ten minutes. Take castles, keeps and villages to grow your army; slay the hound at 5:00; at 8:00 a god dragon descends for the side in the lead. Most points at the end wins.' },
 };
 // The Crown: the online mode's ten minutes, in phases. Times in seconds.
 // (F24) when a joined phone takes over from a silent host, and how long the old host may come back
@@ -171,24 +173,24 @@ export const CASTLE26 = {
   // (CASTLE7) a champion's wait to come back, by the match clock ([s, wait s], straight lines between: about 6 s early,
   // 20 s late, Arjun 16 Nov); he comes back at his side's castle nearest where he fell unless it was attacked in `calm` s
   // (CASTLE8) the nexus: health; points to the side that breaks it; its owners' morale -morale at once and no higher than
-  // `low` for lowT s; the Crown's side's morale never under crownFloor (its armies can't rout)
+  // `low` for lowT s
   // (CASTLE6) holding a castle: points at the end (middle, outer); +heal health every healEvery s for its side's men in
   // its yard while no enemy is in it; a Crown shard (the first side to take it) adds shardRally to each army's horn;
   // breaking a nexus takes up to nexusShards of its side's shards
   hold: { pts: { mid: 5, outer: 3 }, heal: 8, healEvery: 1, healChamp: 20, healMan: 10, shardRally: 25, nexusShards: 2 }, // (HEAL1, Arjun 25 Nov: every second, champions +20, soldiers +10, a "+20" over each champion healed; `heal` is the old flat 8, unused)
-  nexus: { hp: 3000, pts: 5, morale: 30, low: 50, lowT: 60, crownFloor: 50 },
+  nexus: { hp: 3000, pts: 5, morale: 30, low: 50, lowT: 60 },
   // (CASTLE9) computer champions: go for an open enemy nexus within nexusR m, and at a fortified castle, only with
   // minMen soldiers; fortify a castle of theirs within fortR m when they have its cost and fortSpare more; an attack
   // alert in the last alertT s makes a castle worth defending
   ai: { nexusR: 90, minMen: 3, fortR: 45, fortSpare: 20, alertT: 10 },
   // (AI3, Arjun 26 Nov) lanes: a left-laner defends an owned castle of his lane within defendR m (a right-laner any); the
   // jungler helps a lane mate within pushingR m of his next castle when it is within helpR m, steals an enemy camp within
-  // stealR m with no enemy champion within stealSafeR m. Sceptre/Crown plans: score lead >= strat.lead holds, within
-  // strat.close it's all in when strength >= strat.bold of the average (else third party); behind at the Crown all in from
-  // strat.strong; a man counts manW of a level. Lurk lurkR m off the prize; go in when its health < stealAt, or two sides'
+  // stealR m with no enemy champion within stealSafeR m. Hound plans: score lead >= strat.lead holds, within
+  // strat.close it's all in when strength >= strat.bold of the average (else third party). (DRAGON1) at the dragon everyone
+  // goes, a side weaker than strat.weak of the average waiting waitD s for its moment. A man counts manW of a level. Lurk lurkR m off the prize; go in when its health < stealAt, or two sides'
   // champions within prizeR m are below hurtAt on average, or after waitT s. Backdoor: a castle with no owner champion within emptyR m.
-  lanes: { defendR: 60, pushingR: 25, helpR: 80, stealR: 60, stealSafeR: 30, lurkR: 20, prizeR: 14, stealAt: .3, hurtAt: .6, waitT: 45, emptyR: 35, manW: .2,
-    strat: { lead: 8, close: 5, bold: 1.1, strong: .9 } },
+  lanes: { early: 14, defendR: 60, pushingR: 25, helpR: 80, stealR: 60, stealSafeR: 30, lurkR: 20, prizeR: 14, stealAt: .3, hurtAt: .6, waitT: 45, waitD: 18, emptyR: 35, manW: .2,
+    strat: { lead: 8, close: 5, bold: 1.1, weak: .7 } },
   respawn: { clock: [[0, 6], [180, 8], [360, 13], [480, 17], [600, 20]], calm: 8 },
   circle: { r: 4.5, fill: [10, 6, 4, 3], soldier: .1, soldierMax: .5, drain: 12, cam: .15 }, // (fill[0]: soldiers alone, Arjun 16 Nov; then 1, 2, 3+ champions)
 };
@@ -220,13 +222,13 @@ export const MAPS = {
   frost:  { id: 'frost',  name: 'Frost Hill',  desc: 'A snowy hill in the middle, walled off by pine forests and crags, with frozen ponds in two of the passes: on the ice you slide. Fighting downhill deals +20% damage and archers on top shoot 30% farther.', sky: 0xe4ecf2, fog: [60, 170], g1: 0xeef3f6, g2: 0xd7e0e8, g3: 0xb8c4ce, hill: 0x9aa6b2, rock: 0x8e969c },
 };
 
-export const KINDS = ['captain', 'foot', 'arch', 'thrower', 'sword', 'cav', 'ram', 'hound', 'ghost']; // (C2: the stone thrower) (C2b: the swordsman and the cavalryman) (HROLF1: Hrolf's rammers)
+export const KINDS = ['captain', 'foot', 'arch', 'thrower', 'sword', 'cav', 'ram', 'hound', 'ghost', 'dragon']; // (C2: the stone thrower) (C2b: the swordsman and the cavalryman) (HROLF1: Hrolf's rammers)
 // The Crown is for thinking: these small happenings stay out of the banners, the side feed and the
 // herald there (they still happen, and show in the results). Castles, the Crown, the war chest and the
 // last stands are the beats that move the plan, so they keep their voice.
 export const CALM = {
   quiet: new Set(['fortUp', 'rout', 'armourOn', 'duelNo', 'duelDraw', 'duelBroken', 'gateRepaired', 'bounty', 'bountyClaimed', 'flagTaken', 'pointCaptured', 'tickets0']),
-  herald: new Set(['c2chestSoon', 'c2chestUp', 'c2nightSoon', 'c2night', 'c2crack', 'start', 'first', 'castleDown', 'chestSoon', 'chestTaken', 'crownTaken', 'lastStand', 'last']),
+  herald: new Set(['c2chestSoon', 'c2chestUp', 'c2nightSoon', 'dragonComes', 'dragonSlain', 'dragonStands', 'c2crack', 'start', 'first', 'castleDown', 'chestSoon', 'chestTaken', 'crownTaken', 'lastStand', 'last']),
   heraldGap: 20000, // (in the Crown the herald speaks at most this often)
   bubbles: 1, bubbleGap: 5, // (speech bubbles: one at a time, and a longer pause between)
 };
@@ -244,6 +246,7 @@ export const STATS = {
   // `structX` times on gates, walls, the nexus, towers and stone throwers (about twice a thrower's per place)
   ram:     { hp: INF * 2, dmg: HIT, reach: 1.6, cd: 2.5, spd: 4.5, r: .9, block: 0, cost: 80, name: 'Rammers', structX: 3 },
   hound:   { hp: HOUND.hp, dmg: HOUND.bite.dmg, reach: HOUND.bite.reach, cd: 1, spd: HOUND.spd, r: HOUND.r, block: 0, cost: 0, name: 'The Gatehound' }, // (HOUND1)
+  dragon:  { hp: DRAGON.hp, dmg: DRAGON.bite.dmg, reach: DRAGON.bite.reach, cd: 1, spd: 0, r: DRAGON.r, block: 0, cost: 0, name: 'The god dragon' }, // (DRAGON1)
   ghost:   { hp: HOUND.ghosts.hp, dmg: HOUND.ghosts.dmg, reach: 1.1, cd: 1, spd: 6.8, r: .7, block: 0, cost: 0, name: 'Ghost hound' },
 };
 // (SPD1) one speed for every captain, the player's or the computer's: on foot, and the horse's multiple

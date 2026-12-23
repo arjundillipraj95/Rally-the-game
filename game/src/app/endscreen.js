@@ -146,6 +146,7 @@ function showMoments(h) {
     n('ridedown', 'Rode down a beaten captain', 'Rode down # beaten captains'),
     n('rampage', 'Went on a rampage', 'Went on # rampages'),
     n('castle', 'Brought down a castle', 'Brought down # castles'),
+    h.crown ? 'Dragonslayer: yours was the last hit' : h.kept ? 'Dragonkeeper: the dragon still stands' : null, // (DRAGON1)
     h.sceptre ? 'Houndslayer: yours was the last hit' : n('chest', 'Brought down the hound with your side', 'Brought down the hound with your side'),
     n('capkill', 'Cut down an enemy captain', 'Cut down # enemy captains'),
     n('disarm', 'Disarmed a captain with a perfect parry', 'Disarmed # captains with perfect parries'),
@@ -173,6 +174,7 @@ function showSideMoments() {
   const lines = [
     line('castle', 'Brought down a castle', 'Brought down # castles'),
     sum('chest') ? 'Slayed the hound' : null,
+    sum('crown') ? 'Slayed the dragon' : sum('kept') ? 'Kept the dragon alive' : null,
     line('duel', 'Won a duel', 'Won # duels'),
     line('exec', 'Executed a captain', 'Executed # captains'),
     line('capkill', 'Cut down an enemy captain', 'Cut down # enemy captains'),
@@ -231,7 +233,6 @@ function endText(w, why) {
   const names = allyNames(w), one = names.indexOf('&') < 0;
   if (why === 'castles') return `${names} tore down every enemy castle.`;
   if (why === 'crown') return `${names} ${one ? 'holds' : 'hold'} the Crown at the final trumpet.`;
-  if (why === 'crown2') return `The glacier broke and the battle ended: ${names} ${one ? 'wins' : 'win'} on points.`;
   if (why === 'points2') return `Time is up: ${names} ${one ? 'wins' : 'win'} on points.`;
   if (why === 'places') return `Nobody held the Crown: ${names} held the most of the land.`;
   if (why === 'tickets') return `${names} ${one ? 'is' : 'are'} the last side with tickets.`;

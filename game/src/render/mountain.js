@@ -339,7 +339,7 @@ export function updateMount(dt) {
   // the glacier: whole, cracking as captains hack at it, gone once broken (the Crown rises and spins)
   const gl = K.breaks.find(b => b.kind === 'glacier'), g = M.glacier;
   if (gl && g) {
-    const k = gl.hp / gl.max; g.ice.visible = gl.hp > 0 && summit.ice; g.crown.visible = summit.ice; g.beam.visible = summit.ice && summit.beam;
+    const k = gl.hp / gl.max; g.ice.visible = gl.hp > 0 && summit.ice; g.crown.visible = summit.ice && gl.hp > 0; g.beam.visible = g.crown.visible && summit.beam; // (DRAGON1: broken with the ice)
     // every blow that lands: the ice flashes, shivers and throws chips off the face toward whoever struck it
     if (g.lastHp != null && gl.hp < g.lastHp && gl.hp > 0) { g.flash = .14;
       let by = G.player && !G.player.dead && Math.hypot(G.player.x, G.player.z) < 6 ? G.player : null;

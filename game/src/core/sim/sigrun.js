@@ -190,7 +190,7 @@ function huntStrike(u, H) {
   if (tg.mounted) dismount(tg, true); // (no horse between them)
   if (tg.scutum) dropScutum(tg, 'ult'); tg.testudo = null; // (shields don't hold it)
   tg.howBy = 'hunt'; u.slowT = Math.max(u.slowT || 0, H.d.slow); tg.slowT = Math.max(tg.slowT || 0, H.d.slow);
-  const finish = tg.hp < tg.max * huntBelow(u, tg, H.d); // (HUNT1: a Hunted champion at 30%) // (FEEL6: healed above it before she reached him: 5x her blow, not the finish)
+  const finish = !tg.huge && tg.hp < tg.max * huntBelow(u, tg, H.d); // (HUNT1: a Hunted champion at 30%) // (FEEL6: healed above it before she reached him: 5x her blow, not the finish)
   hit(u, tg, 1, { fixed: finish ? tg.max * 10 : moveHit(u, 'ult', true), ult: true, unblockable: true, unparryable: true, kb: .3 });
   if (finish && !tg.dead && tg.hp > 0) { tg.hp = 0; } // (whatever else it went through: he falls)
   fx('fxmsg', { k: 'fxhuntend', u, a: tg, q: finish ? 'kill' : 'hit', heavy: true });

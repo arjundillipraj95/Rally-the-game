@@ -13,6 +13,8 @@ export const CAMVIEW = {
   // duel: two captains face to face; ring: a called duel's ring
   fight: 1.14, duel: 1.08, ring: 1.12,
   // (HOUND1) a boss within `near` m of you: the turning camera pulls out to `out` and looks `up` m higher; the high one to `high`
+  // (DRAGON1) dragon: the same for the god dragon, which stands twice as tall; come: within this of the arena you look up as it arrives, by comeUp
+  dragon: { near: 26, out: 2.1, up: 4.4, high: 1.3, come: 48, comeUp: 5 },
   boss: { near: 17, out: 1.5, up: 1.8, high: 1.16 },
   // the close moments keep the old low camera for their length: pitch (rad) and distance (m) it swings down to
   close: { pitch: .42, dist: 7.5 },

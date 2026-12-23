@@ -16,7 +16,7 @@ bus.on('shownMsg', ({ k, a }) => {
   if (G.state !== 'play' || !a) return;
   const T = G.T;
   if (k === 'castleDown') timeline.push({ T, k, a: [...a] });
-  else if (k === 'holdTaken' || k === 'chestTaken' || k === 'duelWon' || k === 'lastStand' || k === 'gateBroken' || k === 'breach') timeline.push({ T, k, a: [...a] });
+  else if (k === 'holdTaken' || k === 'chestTaken' || k === 'dragonSlain' || k === 'dragonStands' || k === 'duelWon' || k === 'lastStand' || k === 'gateBroken' || k === 'breach') timeline.push({ T, k, a: [...a] });
   else if (k === 'capDown' && !firstBlood && a[1] >= 0) { firstBlood = true; timeline.push({ T, k, a: [...a] }); } // (first blood only)
   // villages change hands all battle: keep the first few, and every big moment
   const small = timeline.filter(e => e.k === 'holdTaken' || e.k === 'breach');
@@ -31,7 +31,7 @@ function statsOf(i, w) {
     i, capK, menK, kills: capK + menK, falls: s.falls | 0, lost: s.lost | 0,
     earned: Math.round(s.earned || 0), purse: Math.round(s.endGold ?? s.gold ?? 0), dist: Math.round(s.dist || 0),
     castle: h.castle | 0, hold: h.hold | 0, chest: h.chest | 0, duel: h.duel | 0, exec: h.exec | 0, ride: h.ridedown | 0,
-    recruits: s.recruits | 0, assists: s.assists | 0, cover: s.cover | 0, objA: s.objA | 0, sceptre: h.sceptre | 0, nexus: h.nexus | 0, capkill: h.capkill | 0, streak: h.streak | 0, disarm: h.disarm | 0, crown: h.crown | 0,
+    recruits: s.recruits | 0, assists: s.assists | 0, cover: s.cover | 0, objA: s.objA | 0, sceptre: h.sceptre | 0, nexus: h.nexus | 0, capkill: h.capkill | 0, streak: h.streak | 0, disarm: h.disarm | 0, crown: h.crown | 0, kept: h.kept | 0,
     result: w < 0 ? 'draw' : G.ALLY[colorOf(i)] === w ? 'win' : 'lose',
   };
 }
@@ -62,7 +62,8 @@ export function ratingOf(x, c) {
 // another captain, so four captains who all fell a lot don't all get the same joke.
 function retro(x, c) {
   const good = [
-    [x.crown >= 1, 10, 'crown', () => pl(x.crown, 'Grabbed the Crown. Wore it well, briefly.', 'Grabbed the Crown # times. Can\'t keep his hands off it.')],
+    [x.crown >= 1, 10, 'crown', () => 'Slayed the dragon. Four gods took note.'], // (DRAGON1)
+    [x.kept >= 1, 7, 'kept', () => 'Stood by the dragon until the end.'],
     [x.castle >= 1, 9, 'castle', () => `${pl(x.castle, 'Brought down a castle', 'Brought down # castles')}. ${pick(['Masonry everywhere.', 'The stonemasons are furious.'])}`],
     [x.duel >= 1, 8, 'duel', () => `${pl(x.duel, 'Won a duel', 'Won # duels')}. Treats the ring like his living room.`],
     [x.exec >= 1, 7, 'exec', () => `${pl(x.exec, 'Executed a captain', 'Executed # captains')}. Nobody's inviting him to dinner.`],
@@ -107,7 +108,8 @@ function choose(list, used, none) {
 const K = v => () => v; // (a fixed bar)
 const AWARDS = [
   { id: 'butcher', name: 'The Butcher', honour: true, val: x => x.kills, min: (xs, m) => Math.max(15, m(x => x.kills) * 1.15), lead: 1.1, line: x => `Most kills: ${x.kills}` },
-  { id: 'crown', name: 'Crown Bearer', honour: true, val: x => x.crown, min: K(1), line: x => pl(x.crown, 'Grabbed the Crown', 'Grabbed the Crown # times') },
+  { id: 'crown', name: 'Dragonslayer', honour: true, val: x => x.crown, min: K(1), line: () => 'Landed the last hit on the dragon' }, // (DRAGON1)
+  { id: 'kept', name: 'Dragonkeeper', honour: true, all: true, val: x => x.kept, min: K(1), line: () => 'The dragon still stands' },
   { id: 'hound', name: 'Houndslayer', honour: true, val: x => x.sceptre, min: K(1), line: () => 'Landed the last hit on the hound' }, // (HOUND1)
   { id: 'conq', name: 'Conqueror', honour: true, val: x => x.castle, min: K(1), line: x => pl(x.castle, 'Brought down a castle', 'Brought down # castles') },
   { id: 'head', name: 'Headhunter', honour: true, val: x => x.capkill, min: K(3), lead: 1.25, line: x => `Cut down ${x.capkill} captains` },
@@ -127,6 +129,7 @@ function awardsFor(xs) {
   const mean = f => xs.reduce((t, x) => t + f(x), 0) / Math.max(1, n);
   for (const A of AWARDS) {
     if (out.length >= 7) break;
+    if (A.all) { for (const x of xs) if (A.val(x, xs) >= 1) out.push({ ...A, who: x.i, text: A.line(x) }); continue; } // (DRAGON1: every keeper's)
     const vs = xs.map(x => [A.val(x, xs), x]).sort((a, b) => b[0] - a[0] || (b[1].rating || 0) - (a[1].rating || 0)); // (a tie: the better-rated captain)
     const [bv, best] = vs[0] || [], second = vs[1] ? vs[1][0] : 0;
     if (!best || bv < A.min(xs, mean) || (A.lead && bv < second * A.lead) || (count[best.i] | 0) >= 2) continue;
@@ -182,6 +185,7 @@ const TL = {
   castleDown: (e, n) => `${n(e.a[0])}'s castle fell` + (e.a[1] >= 0 ? ` to ${n(e.a[1])}` : ''),
   holdTaken: (e) => `${allyName(e.a[0])} took ${(G.holds && G.holds[e.a[2]] && G.holds[e.a[2]].name) || 'a village'}`,
   chestTaken: (e) => `${allyName(e.a[0])} slayed the hound`,
+  dragonSlain: (e, n) => `${n(e.a[0])} slayed the dragon`, dragonStands: (e) => `${TEAMS[e.a[0]].name} still stood at the end`, // (DRAGON1)
   duelWon: (e, n) => `${n(e.a[0])} beat ${n(e.a[1])} in a duel`,
   lastStand: (e, n) => `${n(e.a[0])} made a last stand`,
   gateBroken: (e, n) => `${n(e.a[1])} broke ${n(e.a[0])}'s gate`,

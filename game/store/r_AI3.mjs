@@ -57,9 +57,9 @@ const sim = await page.evaluate(async () => {
 });
 console.log(JSON.stringify(sim));
 for (const l of ['left', 'right', 'jungle']) { const [g, n] = sim.lane[l]; ok(n > 20 && g / n >= .8, `before the hound the ${l} computers' plans are their lane's job: ${g} of ${n}`); }
-const ks = Object.entries(sim.strat); const sc = ks.filter(([k]) => k.endsWith('hound')), cr = ks.filter(([k]) => k.endsWith('crown'));
+const ks = Object.entries(sim.strat); const sc = ks.filter(([k]) => k.endsWith('hound')), cr = ks.filter(([k]) => k.endsWith('dragon'));
 ok(sc.length === 4 && sc.every(([, v]) => ['allin', 'split', 'hold', 'third'].includes(v.split(' ')[0])), `at the hound every side picks a plan (${sc.map(([k, v]) => k.split(':')[0] + ' ' + v).join(', ')})`);
-ok(sim.T < 480 || cr.length === 4, `at the Crown every side picks a plan (${cr.map(([k, v]) => k.split(':')[0] + ' ' + v).join(', ')})`);
+ok(sim.T < 480 || (cr.length === 4 && cr.filter(([, v]) => v.startsWith('guard')).length === 1 && cr.every(([, v]) => ['guard', 'allin', 'third'].includes(v.split(' ')[0]))), `at the dragon its side guards it and the rest go for it (${cr.map(([k, v]) => k.split(':')[0] + ' ' + v).join(', ')})`);
 ok(sim.calls.filter(c => sim.myBots.includes(c[1])).length >= (sim.T >= 480 ? 2 : 1), `your side's computer calls its plan to you (${JSON.stringify(sim.calls.filter(c => sim.myBots.includes(c[1])))})`);
 ok(sim.calls.every(c => sim.myBots.includes(c[1])), 'only a side with a player hears a call');
 ok(sim.taken >= 4, `castles change hands (${sim.taken})`);

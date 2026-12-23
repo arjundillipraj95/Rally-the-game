@@ -2,6 +2,7 @@
 import { setSword, giveHorse } from './cavalry.js'; // (C2b)
 import { STAMINA, CROWN2, FEEL, CROWN, ECON, TEAMS, STATS, HUMAN_CAPTAIN, START_SQUAD, FULL_SQUAD, FOOT_TIERS, ARCH_TIERS, CAPTAIN_TIERS, CAPTAIN_COMBAT, CHEST, PLACES, CROWN26 } from '../../config.js';
 import { G, colorOf, activeArmies, activeFrom, gateOff, ARMIES, rules, matchTime, isC2, capOf } from '../state.js';
+import { adoptDragon, dragonResume } from './dragon.js'; // (DRAGON1)
 import { adoptBeast, houndResume, isBeast } from './hound.js'; // (HOUND1, FIX14)
 import { groundY, gatePos, makeLayout, clamp, rnd } from '../world.js';
 import { buildNav } from '../nav.js';
@@ -41,7 +42,7 @@ export function mkUnit(ti, x, z, kind, human = false) {
     // player captains: current weapon, jump state, javelin ammo, sword combo, buffered attack press
     weapon: kind === 'captain' ? champWeapon(ti, G.teams[ti] && G.teams[ti].weapon) : undefined, // (C1a: one of his champion's weapons)
     jy: 0, jvy: 0, jumpCd: 0, javAmmo: CAPTAIN_COMBAT.jav.ammo + tier, javRegen: 0, combo: 0, lastSwingT: -9, atkBuf: 0, st: STAMINA.max, stT: -9,
-    neutral: false, post: null, pk: 0, px: 0, pz: 0, pface: 0, rest: false, tface: 0 }; // (F4: a garrison's man fills these in; every unit has them so they all share one shape)
+    neutral: false, huge: false, post: null, pk: 0, px: 0, pz: 0, pface: 0, rest: false, tface: 0 }; // (F4: a garrison's man fills these in; every unit has them so they all share one shape)
   if (u.leader) applyChamp(u); // (C1d: his page's health and blow)
   else if (kind === 'foot' || kind === 'arch' || kind === 'thrower' || kind === 'ram') { u.max *= inflHp(ti); u.hp = u.max; } // (C1e: his champion's influence)
   if (kind === 'arch') u.fireArrows = !!base.fireArrows; // (C4: her Agni Villalar)
@@ -111,6 +112,7 @@ function c2Home(ti, extra, near) {
 // and carries on; men's plans start fresh, horses go back to the stables and duels are called off.
 // FIX14: the mountain's neutral men (camps, garrisons, the hound) come over too, each still at his post
 function keepNeutral(o, u) {
+  if (o.kind === 'dragon') { adoptDragon(u, o.post); return; } // (DRAGON1)
   if (isBeast(o)) { adoptBeast(u, o.post, o.pk); u.bornT = G.T; if (o.pk) u.prey = G.ALLY[o.pk - 1]; return; }
   Object.assign(u, { neutral: true, post: o.post, pk: o.pk, px: o.px, pz: o.pz, pface: o.pface, tface: o.pface, rest: false });
   if (o.boss) { const k = u.hp / u.max; u.boss = true; u.max = CROWN26.boss.hp; u.hp = u.max * k; u.dmg = CROWN26.boss.dmg; }
@@ -118,7 +120,7 @@ function keepNeutral(o, u) {
 }
 function keepPosts() {
   for (const b of G.c2.breaks) { if (b.post && b.kind === 'camp' && !b.units.some(u => u && !u.dead)) b.back = G.T + CROWN2.camp.back; } // (a cleared camp fills again)
-  houndResume();
+  houndResume(); dragonResume();
 }
 export function adoptBattle() {
   G.role = 'host';

@@ -54,7 +54,7 @@ function pick(kind, u) {
 export const bubbles = []; // {u, text, t, dur, big}
 let quietT = 2, marchT = 12;
 // Put words in a soldier's mouth. `force` skips the pacing (the player's own orders).
-export function say(u, kind, force = false) { if (u && (u.kind === 'hound' || u.kind === 'ghost')) return; // (HOUND1: a beast has nothing to say)
+export function say(u, kind, force = false) { if (u && u.post && u.post.beast) return; // (HOUND1: a beast has nothing to say)
  
   if (!u || u.auto || !poolOf(kind, u)) return; // (OTHO7: the Autootho only click and creak)
   const crown = G.mode === 'crown' && !force;
@@ -134,7 +134,7 @@ bus.on('shownMsg', m => {
     if (u) setTimeout(() => say(u, ours ? 'cheer' : 'lost', ours), 400);
   }
   if (T0 && (m.k === 'upgrade' && m.a[0] === G.myTi || m.k === 'chestTaken' && m.a[0] === G.ALLY[colorOf(G.myTi)])) { const u = someone(myMen(T0, 20)); if (u) setTimeout(() => say(u, m.k === 'upgrade' ? 'upgraded' : 'crown', true), 400); } // (C3j)
-  { const P = G.player, mine = m.k === 'castleDown' && m.a[1] === G.myTi || m.k === 'chestTaken' && m.a[0] === G.ALLY[colorOf(G.myTi)] || m.k === 'crownTaken' && m.a[0] === G.myTi; // (LINES2: his castle, the Sceptre, the Crown)
+  { const P = G.player, mine = m.k === 'castleDown' && m.a[1] === G.myTi || m.k === 'chestTaken' && m.a[0] === G.ALLY[colorOf(G.myTi)] || m.k === 'dragonSlain' && m.a[0] === G.myTi; // (LINES2: his castle, the Sceptre, the Crown)
     if (mine && P && !P.dead && champOf(G.myTi).lines) setTimeout(() => say(P, m.k === 'castleDown' ? 'me_castle' : 'me_crown', true), 1100); }
   if (T0 && m.k === 'castleDown') { const u = someone(myMen(T0, 20)); if (u) setTimeout(() => say(u, colorOf(m.a[0]) === colorOf(G.myTi) ? 'lost' : 'cheer', true), 400); }
   if (T0 && (m.k === 'breach' || m.k === 'gateBroken')) { const u = someone(G.units.filter(o => !o.dead && !o.leader && colorOf(o.ti) === colorOf(m.a[0]) && Math.hypot(o.x - T0.x, o.z - T0.z) < 24)); if (u) say(u, 'breach'); }

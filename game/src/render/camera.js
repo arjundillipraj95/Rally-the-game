@@ -1,10 +1,11 @@
 // Third-person camera that follows your captain (or an ally's once you fall).
 import { G, isEnemyTi, bus, colorOf } from '../core/state.js';
-import { FEEL, EXEC, CASTLE26, TEAMS } from '../config.js';
+import { FEEL, EXEC, CASTLE26, TEAMS, DRAGON } from '../config.js';
 import { CAMVIEW } from '../config/cam.js';
 import { BODYHIT } from '../config/bodyhit.js'; // (HIT4)
 import { circleOf } from '../core/sim/capture.js'; // (CASTLE4)
 import { houndOf } from '../core/sim/hound.js'; // (HOUND1)
+import { dragonOf } from '../core/sim/dragon.js'; // (DRAGON1)
 import { groundY, terrainMeshY, rnd, W } from '../core/world.js';
 import { camera, view, fovMode, resize } from './scene.js';
 
@@ -90,7 +91,8 @@ function direct(tgt, dt) {
     else if (duel && near <= 6) { dir.want = .86; dir.wantLift = -.6; }
     else { dir.want = 1 + .38 * scale; dir.wantLift = 2.2 * scale; }
     if (!tgt.dead && G.c2 && circleOf(tgt)) dir.want = Math.max(dir.want, 1 + CASTLE26.circle.cam); // (CASTLE4: in a capture circle, pulled back)
-    { const b = houndOf(), H = CAMVIEW.boss, on = !!b && b.hp > 0 && !tgt.dead && !tgt.duelId && Math.hypot(b.x - tgt.x, b.z - tgt.z) < H.near, out = !on ? 1 : camMode.fixed ? H.high : [H.out, 1 + (H.out - 1) * .66, 1 + (H.out - 1) * .33].find(o => backIn(tgt, o)) || 1; dir.wantUp = on ? H.up * (out > 1 ? 1 : .5) : 0; if (on) dir.want = Math.max(dir.want, out); } // (HOUND1: back, and looking up a little, so the whole hound is in the picture)
+    { const h = houndOf(), d = dragonOf(), b = d && d.hp > 0 ? d : h, H = b === d && d ? CAMVIEW.dragon : CAMVIEW.boss, far = b ? Math.hypot(b.x - tgt.x, b.z - tgt.z) : 1e9, on = !!b && b.hp > 0 && !tgt.dead && !tgt.duelId && !b.notYet && far < H.near, out = !on ? 1 : camMode.fixed ? H.high : [H.out, 1 + (H.out - 1) * .66, 1 + (H.out - 1) * .33].find(o => backIn(tgt, o)) || 1;
+      dir.wantUp = on ? H.up * (out > 1 ? 1 : .5) : b && b.notYet && !tgt.dead && far < H.come && G.T - b.t0 > .3 && G.T - b.t0 < DRAGON.arrive.up ? H.comeUp : 0; if (on) dir.want = Math.max(dir.want, out); } // (HOUND1, DRAGON1: back, and looking up a little, so the whole beast is in the picture)
     if (performance.now() < beatUntil) { dir.want = Math.max(dir.want, 1.35); dir.wantLift = Math.max(dir.wantLift, 2.6); dir.t = .1; }
     if (tgt.dead) { dir.want = FEEL.death.zoom; dir.wantLift = FEEL.death.lift; } // (F5: back and up over a fallen captain)
   }

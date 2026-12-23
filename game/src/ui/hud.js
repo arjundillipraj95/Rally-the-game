@@ -15,12 +15,13 @@ import { fabriOk, costOf } from '../core/sim/army.js';
 import { LEVELS } from '../config.js';
 import { SLOTS, cdLeft, slotDef, unlocked } from '../core/sim/abilities.js';
 import { battleHud } from './battlehud.js';
+import { bossBar } from './bossbar.js';
 
 const $ = id => document.getElementById(id);
 export const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
 // the mountain: tap the Points panel for where every point stands: each castle and keep, each village (and who
-// holds it), the war chest and the Crown (who took them, when), and the enemy captains your side has cut down
+// holds it), the hound and the dragon (who took them, when), and the enemy captains your side has cut down
 let capSig = '';
 $('points').addEventListener('click', () => { if (!isC2()) return; const el = $('capList'); el.hidden = !el.hidden; capSig = ''; $('points').classList.toggle('open', !el.hidden); });
 function capList() {
@@ -31,9 +32,9 @@ function capList() {
   const short = n => String(n).replace(/^Castle /, '').replace(/^the /, '').replace(/[<>&]/g, '');
   const place = h => `<div class="pl${h.owner === own ? ' me' : ''}">${dots(h.owner)}<span>${short(h.name)}</span></div>`;
   const cas = G.holds.filter(h => h.kind === 'castle'), vil = G.holds.filter(h => h.kind === 'village');
-  const ch = K.breaks.find(b => b.kind === 'hound'), gl = K.breaks.find(b => b.kind === 'glacier');
+  const ch = K.breaks.find(b => b.kind === 'hound'), dg = K.breaks.find(b => b.kind === 'dragon');
   const chestTxt = glory.chest ? `${dots(glory.chest.a)} ${side(glory.chest.a)} · ${fmt(glory.chest.T)}` : K.chest === 1 && ch ? `In the arena · ${Math.ceil(ch.hp)}/${ch.max}` : K.chest >= 2 ? 'Slain by the gods' : `Comes at ${fmt(C.chest)}`;
-  const crownTxt = glory.crown ? `${dots(glory.crown.a)} ${side(glory.crown.a)} · ${fmt(glory.crown.T)}` : T >= C.night && gl ? `Glacier ${Math.ceil(gl.hp)}/${gl.max}` : `Wakes at ${fmt(C.night)}`;
+  const crownTxt = glory.crown ? `${dots(glory.crown.a)} ${side(glory.crown.a)} · ${fmt(glory.crown.T)}` : dg ? `${dots(dg.a)} ${TEAMS[dg.c].name} · ${Math.ceil(dg.hp)}/${dg.max}` : `Comes at ${fmt(C.night)}`; // (DRAGON1)
   const foes = G.teams.map((t, i) => i).filter(i => G.teams[i] && G.teams[i].active && G.ALLY[colorOf(i)] !== own);
   const caps = foes.map(i => { const c = claimed[own + ':' + i], k = (K.kills[own] || {})[i];
     const who = c ? (c.by === G.myTi ? (c.v >= P.killCaptain ? 'you' : 'your men') : (c.v >= P.killCaptain ? nameOf(c.by) : `${nameOf(c.by)}'s men`)) : '';
@@ -51,7 +52,7 @@ function capList() {
   const html = `<div>${castles}
     ${nx ? `<h4>Nexus <em>${CASTLE26.nexus.pts} each</em></h4>${nx}` : ''}</div>
     <div><h4>Hound <em>${P.chest}</em></h4><div class="gl">${chestTxt}</div>
-    <h4>The Crown <em>${P.crown}</em></h4><div class="gl">${crownTxt}</div>
+    <h4>Dragon <em>${P.crown}</em></h4><div class="gl">${crownTxt}</div>
     <h4>Enemy captains <em>${P.killCaptain} / ${P.killArmy}</em></h4>${caps}</div>`;
   if (html === capSig) return; capSig = html; el.innerHTML = html;
 }
@@ -122,15 +123,9 @@ export function updateHud(lastSnapAt) {
         pe.className = m == null ? 'h' : ['dg', 'g', 'a', 'r', 'dr'][k] || 'nf'; } } } }
   const sq = squadOf(G.myTi), cap = capOf(G.myTi), used = armyPlaces(G.myTi); $('squadN').textContent = G.mode === 'crown' ? `${used}/${cap}` : sq.length; // (C2: places; a stone thrower takes five)
   if (isC2()) { // the mountain's phase, under the clock
-    const T = G.T, C = CROWN2, K = G.c2, ph = !K ? '' : T < C.chest ? `Hound in ${fmt(C.chest - T)}` : K.phase === 'open' && K.chest === 1 ? (K.breaks.some(b => b.kind === 'hound') ? '' : 'Arena open') : T < C.night ? `The Crown wakes in ${fmt(C.night - T)}` : 'Night · captains to the glacier';
+    const T = G.T, C = CROWN2, K = G.c2, ph = !K ? '' : T < C.chest ? `Hound in ${fmt(C.chest - T)}` : K.phase === 'open' && K.chest === 1 ? (K.breaks.some(b => b.kind === 'hound') ? '' : 'Arena open') : T < C.night ? `Dragon in ${fmt(C.night - T)}` : K.breaks.some(b => b.kind === 'dragon' && b.hp > 0) ? '' : 'Night';
     capList();
-    // the hound's and the glacier's health, big and in the middle for everyone: the hound while it's in the
-    // arena, the glacier once night falls (or once anyone's chipped it)
-    { const ch = K && K.chest === 1 && K.breaks.find(b => b.kind === 'hound' && b.hp > 0), gl = K && K.breaks.find(b => b.kind === 'glacier'),
-        b = ch || (gl && gl.hp > 0 && (T >= C.night || gl.hp < gl.max) ? gl : null), box = $('glacier'), on = !!b;
-      if (box && box.hidden === on) box.hidden = !on;
-      if (box && on) { box.classList.toggle('chest', !!ch); box.classList.toggle('rage', !!ch && ch.rage); const lbl = ch ? 'The Gatehound' : 'The Glacier'; if (box.firstChild.textContent !== lbl) box.firstChild.textContent = lbl;
-        const n = `${Math.ceil(b.hp)} / ${b.max}`; $('glacierBar').style.transform = `scaleX(${b.hp / b.max})`; if ($('glacierN').textContent !== n) { $('glacierN').textContent = n; box.classList.remove('hit'); void box.offsetWidth; box.classList.add('hit'); } box.classList.toggle('crack', !ch && T >= C.crack); } }
+    bossBar(); // (HOUND1, DRAGON1)
     { // (HUD1) your side's buff from a camp's mini captain, with its seconds left
       const t = G.teams[G.myTi], b = t && t.buff && t.buff.until > T ? t.buff : null, B = CROWN26.buffs, el = $('buffTag');
       const txt = !b ? '' : b.kind === 'drum' ? `War drum · +${Math.round((B.drum.dmg - 1) * 100)}% damage · ${Math.ceil(b.until - T)}s` : `Swift · +${Math.round((B.swift.spd - 1) * 100)}% speed · ${Math.ceil(b.until - T)}s`;
@@ -138,7 +133,7 @@ export function updateHud(lastSnapAt) {
     }
     const el = $('phaseTag'); if (el && el.textContent !== ph) { el.textContent = ph; el.classList.toggle('hot', K && (K.phase === 'open' || K.phase === 'night')); }
   } else if ($('phaseTag').textContent) $('phaseTag').textContent = '';
-  if (!isC2() && $('glacier') && !$('glacier').hidden) $('glacier').hidden = true;
+  if (!isC2()) bossBar();
   const c = k => sq.filter(u => u.kind === k).length; $('squadMix').textContent = (c('sword') || c('cav') ? `S${c('sword')} C${c('cav')}` : `F${c('foot')} A${c('arch')}`) + (c('thrower') ? ` T${c('thrower')}` : '') + (c('ram') ? ` R${c('ram')}` : ''); // (HROLF1: rammers) // (C2b)
   { // your army's morale, and the rally horn on the order button
     const T = G.teams[G.myTi], m = Math.max(0, Math.min(100, (T && T.morale) ?? 100)), mb = $('moraleBar');

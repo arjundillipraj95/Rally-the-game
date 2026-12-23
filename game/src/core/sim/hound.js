@@ -11,19 +11,20 @@ import { fx, say } from './util.js';
 import { mkUnit } from './match.js';
 import { hit, startSwing } from './melee.js';
 import { push, speedOf } from './army.js';
+import { dieDragon, dragonX } from './dragon.js'; // (DRAGON1)
 import { faceTo, fortifyGates, go, moveToward } from './step.js'; // (later files: through the entry, so files still load in the old order)
 
 export const HOUND_ID = 990000; // (the hound; its ghosts are the next four)
 export const HOUND_ST = ['idle', 'enter', 'bite', 'crouch', 'leap', 'land', 'howl', 'scrape', 'charge', 'dazed', 'dead'];
 export const houndOf = () => (G.c2 && G.c2.breaks.find(b => b.kind === 'hound')) || null;
-export const isBeast = u => u.kind === 'hound' || u.kind === 'ghost';
+export const isBeast = u => u.kind === 'hound' || u.kind === 'ghost' || u.kind === 'dragon';
 const ice = () => G.c2.breaks.find(b => b.kind === 'glacier' && b.hp > 0) || null;
 const arenaR = () => G.layout.arena.r;
 
 // its record (every phone makes the same one)
 export function houndBreak() {
   const x = arenaR() * HOUND.at;
-  const b = { brk: true, kind: 'hound', awake: true, x, z: 0, face: Math.PI / 2, r: HOUND.r, hp: HOUND.hp, max: HOUND.hp, units: [], st: 'idle', t0: G.T, ax: x, az: 0, aa: 0, rage: false };
+  const b = { brk: true, beast: true, kind: 'hound', awake: true, x, z: 0, face: Math.PI / 2, r: HOUND.r, hp: HOUND.hp, max: HOUND.hp, units: [], st: 'idle', t0: G.T, ax: x, az: 0, aa: 0, rage: false };
   G.c2.breaks.push(b); return b;
 }
 // one of its bodies: the hound (k 0) or a ghost (1-4), made by the rules or by a joined phone's maker `mk`
@@ -31,7 +32,7 @@ export function houndBody(b, k, x, z, mk = null) {
   const kind = k ? 'ghost' : 'hound', u = mk ? mk(HOUND_ID + k, kind, NEUTRAL_TI, x, z) : mkUnit(NEUTRAL_TI, x, z, kind);
   u.id = HOUND_ID + k; b.units[k] = u; return adoptBeast(u, b, k);
 }
-export function adoptBeast(u, b, k) { u.neutral = true; u.post = b; u.pk = k; u.rest = false; b.units[k] = u; return u; }
+export function adoptBeast(u, b, k) { u.neutral = true; u.post = b; u.pk = k; u.rest = false; u.huge = !k; b.units[k] = u; return u; }
 export function houndLands() {
   const b = houndBreak(), u = houndBody(b, 0, 0, 0), T = G.T;
   Object.assign(b, { biteT: T + 1, pounceT: T + HOUND.enter + 3, chargeT: 0, sx: Math.cos(0) * 3, sz: 0 });
@@ -48,7 +49,7 @@ export function houndResume() {
 
 // how much of a blow the hound takes: a soldier's half, and half as much again while it's dazed
 export function houndX(a, b) {
-  if (b.kind !== 'hound') return 1; const p = b.post; if (a && a.ti != null) p.by = a.ti;
+  if (b.kind === 'dragon') return dragonX(a, b); if (b.kind !== 'hound') return 1; const p = b.post; if (a && a.ti != null) p.by = a.ti;
   return (a && a.leader ? 1 : HOUND.menX) * (p.st === 'dazed' ? HOUND.daze.x : 1);
 }
 const open = (o, ar) => !o.dead && !o.neutral && !o.inSafe && !o.flood && !(o.chasmT > 0) && Math.hypot(o.x, o.z) < ar + 1;
@@ -147,6 +148,7 @@ function beastDown(u, ang) { if (u.dead) return; u.dead = true; u.deadT = 0; u.f
 function houndGone(b) { enter(b, 'dead'); b.hp = 0; for (const u of b.units) if (u) beastDown(u, 0); }
 // one of them cut down (neutral.js dieNeutral): a ghost pays nothing; the hound pays the side of whoever struck last
 export function dieBeast(u, killer, ang) {
+  if (u.kind === 'dragon') { dieDragon(u, killer); return; } // (DRAGON1)
   if (u.kind === 'ghost') { beastDown(u, ang); return; }
   const b = u.post; if (b.st === 'dead') return; const ti = killer && G.teams[killer.ti] ? killer.ti : b.by ?? -1; houndGone(b);
   const a = ti >= 0 ? G.ALLY[colorOf(ti)] : null; c2PrizeTo(a, ti);

@@ -1,7 +1,8 @@
 // Battle rules: holds, the chest, the flag.
 import { castlePlan, castleThreat, castleReady } from './ai26.js'; // (CASTLE9)
 import { lanePlan, laneOf } from './lanes.js'; // (AI3)
-import { CROWN2, CROWN26, CROWN, TEAMS, CASTLE_R, HOLDS, CHEST } from '../../config.js';
+import { CROWN2, CROWN26, CROWN, TEAMS, CASTLE_R, HOLDS, CHEST, DRAGON } from '../../config.js';
+import { dragonOf } from './dragon.js'; // (DRAGON1)
 import { G, colorOf, NEUTRAL_TI, activeArmies, matchTime } from '../state.js';
 import { rnd, W } from '../world.js';
 import { fx, say } from './util.js';
@@ -111,11 +112,11 @@ export function holdPlan(u, s) {
   const hs = G.holds; if (!hs || !hs.length) return null;
   { const lp = lanePlan(u); if (lp !== undefined) return lp; } // (AI3: his lane's job)
   const a = allianceOf(u.ti);
-  if (G.c2) { // the mountain: the hound while it's in the arena, the glacier at night (some go, some hold)
+  if (G.c2) { // the mountain: the hound while it's in the arena, the dragon at night (its own side guards it; of the rest some go, some hold)
     const K = G.c2, keep = s.plan && s.plan.kind === 'spot' && Math.random() > .1;
     if (K.chest === 1) { const b = K.breaks.find(x => x.kind === 'hound' && x.hp > 0); if (b && (keep || Math.random() < .6)) return { kind: 'spot', x: b.x, z: b.z, stop: 1 }; }
     { const jc = jungleCamp(u, s); if (jc) return { kind: 'spot', x: jc.x, z: jc.z, stop: 2, camp: jc.id }; } // (AI2)
-    if (K.phase === 'night' && K.breaks.some(b => b.kind === 'glacier' && b.hp > 0)) { s.glacierBias = s.glacierBias ?? Math.random(); if (s.glacierBias < .6 || G.T > CROWN2.crack - (G.layout.map26 ? CROWN26.allGo : 20)) return { kind: 'spot', x: 0, z: 0, stop: 1.5 }; }
+    { const d = dragonOf(); if (d && d.hp > 0) { s.glacierBias = s.glacierBias ?? Math.random(); if (d.a === a || s.glacierBias < DRAGON.go || G.T > CROWN2.crack - (G.layout.map26 ? CROWN26.allGo : 20)) return { kind: 'spot', x: 0, z: 0, stop: DRAGON.r + 1.5 }; } } // (DRAGON1)
   }
   { const cp = castlePlan(u, s); if (cp && !(s.plan && s.plan.kind === 'hold' && hs[s.plan.id] && hs[s.plan.id].owner === a && castleThreat(hs[s.plan.id]))) return cp; } // (CASTLE9: an open nexus, a castle to fortify)
   if (s.plan && s.plan.kind === 'hold') { const h = hs[s.plan.id]; if (h && (h.owner !== a || h.contested) && !(G.crown && h.safe && h.owner !== a) && (h.chest === 2 || Math.random() > .12)) return s.plan; }

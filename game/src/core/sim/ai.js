@@ -18,6 +18,7 @@ import { champOf } from '../../champions/index.js';
 import { aiAbilities } from './abilities.js';
 import { aiPull } from './pulldown.js';
 import { houndDodge } from './hound.js'; // (HOUND1)
+import { dragonDodge, dragonRun } from './dragon.js'; // (DRAGON1)
 
 // ---------- AI ----------
 function planLeader(u, s) {
@@ -201,9 +202,9 @@ export function thinkLeader(u, s, dt) {
   s.thinkT -= dt;
   if (s.thinkT <= 0 || !s.plan) { s.thinkT = rnd(1.2, 2.4); planLeader(u, s); aiHold(u, s); }
   const foe = u.foe, fd = u.fd;
-  if (G.c2 && !u.duelId && u.stun <= 0) { const q = houndDodge(u); if (q) { go(u, q.x, q.z, speedOf(u), dt, .1); return; } }
+  if (G.c2 && !u.duelId && u.stun <= 0) { const q = houndDodge(u) || dragonDodge(u); if (q) { go(u, q.x, q.z, speedOf(u), dt, .1); return; } }
   const rg = rangedOf(u) && !u.duelId; // (RANGE1: a ranged champion fights from her range, on foot)
-  if (foe && (u.duelId || (fd < (rg ? rangeOf(u) : u.mounted ? 12 : 10) && !u.carrying && !(s.plan && s.plan.kind === 'escort' && fd > 5)))) {
+  if (foe && (u.duelId || (!dragonRun(u, s, foe, fd) && fd < (rg ? rangeOf(u) : u.mounted ? 12 : 10) && !u.carrying && !(s.plan && s.plan.kind === 'escort' && fd > 5)))) {
     if (rg) { if (u.mounted) dismount(u, false); else aiRanged(u, foe, fd, dt); }
     else if (u.mounted) {
       if (spearNear(u, 7)) dismount(u, false);
