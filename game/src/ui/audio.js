@@ -90,13 +90,21 @@ function place(x, z) {
   return { v: clamp(1.15 - d / 45, 0, 1), pan, far: clamp(d / 45, 0, 1) };
 }
 // Routes a source: gain -> (distance dulling) -> pan -> dry out + reverb send.
+// (HIT4) a special's own hit goes past the dip: while `boom(fn)` runs, its sounds take a bus of their own; `hush` dips
+// everything else (effects and music) to `to` for a split second, then lets it back over `back` s
+let boomBus = null, boomWet = null, inBoom = false, hushUntil = 0;
+export function boom(fn) { if (!ac) return; if (!boomBus) { boomBus = ac.createGain(); boomBus.connect(out); boomWet = ac.createGain(); boomWet.connect(verb); } boomBus.gain.value = boomWet.gain.value = levelNow().f; inBoom = true; try { fn(); } finally { inBoom = false; } }
+export function hush(sec, to = .1, back = .15, at = 0) {
+  if (!ac || !sfxBus) return; const t = ac.currentTime + at, { m, f } = levelNow(); hushUntil = t + sec;
+  for (const [g, v] of [[sfxBus.gain, f], [sfxWet.gain, f], ...(mus ? [[mus.gain, m]] : []), ...(M.droneOut ? [[M.droneOut.gain, m]] : [])]) { g.cancelScheduledValues(t); g.setTargetAtTime(v * to, t, .012); g.setTargetAtTime(v, t + sec, back); }
+}
 function route(src, gain, pl, send = .22) {
   const g = ac.createGain(); g.gain.value = gain;
   const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 16000 - 13500 * pl.far; lp.Q.value = .5;
   let node = src.connect(g).connect(lp);
   if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pl.pan; node = node.connect(p); }
-  node.connect(sfxBus);
-  const s = ac.createGain(); s.gain.value = send + .45 * pl.far; node.connect(s).connect(sfxWet);
+  node.connect(inBoom ? boomBus : sfxBus);
+  const s = ac.createGain(); s.gain.value = send + .45 * pl.far; node.connect(s).connect(inBoom ? boomWet : sfxWet);
   return g;
 }
 let voices = 0;

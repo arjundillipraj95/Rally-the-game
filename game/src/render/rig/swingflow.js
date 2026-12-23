@@ -9,8 +9,11 @@ const F = ANIM.flow, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 
 // at a blow's start: the clip's speed after it lands (after) and how long the blow is held (end, s from its start)
+// (HIT4) a champion's own timing for a clip (his page's look.swingAt), else the shared one: `hit` is the moment in the clip
+// his blade is on the man in front of him, `hd` when the rules land the blow: measured with his own sword, not guessed
+export const swingAt = (h, clip) => (h.cl && h.cl.swingAt && h.cl.swingAt[clip]) || ANIM.swing[clip];
 export function swingFlow(u, h, clip, dur) {
-  const S = ANIM.swing[clip], k = u.swingKind | 0, end0 = .38 + ANIM.swingTail;
+  const S = swingAt(h, clip), k = u.swingKind | 0, end0 = .38 + ANIM.swingTail;
   h.swAfter = S && S.after; h.swEnd = end0; h.swHold = null;
   if (!S || !dur || h.weapon !== 'sword' || u.mounted || h.U || !F.kinds.includes(k)) return;
   const C = CAPTAIN_COMBAT.sword, hd = S.hd || ANIM.hitDelay;
@@ -47,7 +50,7 @@ export function stabArm(R, h, T, u, top) {
 // the moment it lands, held, then eased out
 export function bashBody(R, h, T) {
   if (h.swClip !== 'shieldBash' || h.swT == null || h.U || !R.mx || !R.mx.Spine) return;
-  const B = F.bash, S = ANIM.swing.shieldBash, hd = S.hd || ANIM.hitDelay, t = T - h.swT, end = h.swEnd || .68;
+  const B = F.bash, S = swingAt(h, 'shieldBash'), hd = S.hd || ANIM.hitDelay, t = T - h.swT, end = h.swEnd || .68;
   if (t < 0 || t > end) return;
   const w = ease(t / hd) * (t < hd + B.hold ? 1 : 1 - ease((t - hd - B.hold) / Math.max(.05, end - hd - B.hold)));
   R.mx.Spine.rotateX(B.lean * w);

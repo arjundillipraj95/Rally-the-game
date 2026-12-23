@@ -4,6 +4,8 @@
 // localStorage 'rally.models' = '0') turns it off and the game looks as before.
 // Captains only for now: a few skinned meshes are cheap; soldiers (hundreds) need baked instancing.
 // SPLIT2: loading and making a figure are in heroload.js, horses in herohorse.js, distant figures in herofar.js.
+import { basicOn } from '../core/sim/basics.js'; // (HIT4)
+import { hitHop, hitLetGo, hitYaw } from './bodyhit.js'; // (HIT4)
 import { SOLDFX } from '../config/soldfx.js';
 import * as THREE from 'three';
 import { poseFx, reachFx } from './rig/posefx.js'; // (POSE1)
@@ -19,7 +21,7 @@ import { still, facing } from '../core/charge.js';
 import { abOn, abOld } from './batch.js';
 import { foldShow } from './rig/fold.js';
 import { strikeYaw, lookAlong } from './rig/strikeface.js';
-import { swingFlow, bashBody, stabArm } from './rig/swingflow.js';
+import { swingFlow, swingAt, bashBody, stabArm } from './rig/swingflow.js';
 import { aimShaft } from './rig/shaft.js';
 import { duelLook, champSwing } from './rig/champgear.js';
 import { skyShot } from './devifx.js';
@@ -164,6 +166,7 @@ function locoClip(u, h, sp) {
   return [name, clampN(sp / (L.stride[name] * h.sc / C.dur), L.rate[0], L.rate[1])]; // (his feet keep time with the ground)
 }
 function clipHero(u, a, h, dt, sp, blocking, hurt, P, rate, tag) {
+  const HB = hitLetGo(u, sp); if (HB) { tag = 'loco'; hurt = false; blocking = false; h.an = null; h.impT = null; h.turn = null; sp = 0; a.stumble = 0; } // (HIT4: a special landed on him: his body is the hit's, over a plain stand)
   const R = h.R, T = G.T, C = SRC.cap.clips, kind = u.swingKind | 0;
   if (h.cg) duelLook(R, h.cg, h.cl, !!u.duelId); // (C4g: daggers in a duel)
   // what has just happened
@@ -176,7 +179,9 @@ function clipHero(u, a, h, dt, sp, blocking, hurt, P, rate, tag) {
   h.swPrev = u.swing || 0;
   if (blocking && !h.wasBlocking) h.blkN = (h.blkN || 0) + 1; h.wasBlocking = blocking;
   const pre = u.predImpT != null && u.predImpT !== h.predSeen; if (pre) { h.predSeen = u.predImpT; h.predAt = performance.now(); } // (FEEL4: his own blow, shown at once)
-  if ((pre || (hurt && !(performance.now() - (h.predAt ?? -1e9) < FEEL.own.pred.hold))) && !blocking && !(a.stumble > 0)) { h.impN = (h.impN || 0) + 1; h.impT = T; h.impR = 0; }
+  const bo = hurt || pre ? basicOn(u) : null; if (bo && bo.look && !bo.look.hold) hurt = false; // (HIT4: a light basic is a small rock of the body (soldiers.js), not the hit clip)
+  if (((pre && !(bo && bo.look && !bo.look.hold)) || (hurt && !(performance.now() - (h.predAt ?? -1e9) < FEEL.own.pred.hold))) && !blocking && !(a.stumble > 0)) { h.impN = (h.impN || 0) + 1; h.impT = T; h.impR = 0; }
+  if (HB) { h.swClip = null; h.bashSeen = u.fxBashT; }
   if (u.fxBashT != null && u.fxBashT !== h.bashSeen && !h.U) { h.bashSeen = u.fxBashT; h.impN = (h.impN || 0) + 1; h.impT = T; h.impR = ANIM.impact.bashRate; } // (FEEL1b: bashed: staggered back, slower)
   const d = h.face == null ? 0 : wrapA(u.face - h.face); h.face = u.face;
   const bashed = h.impR && h.impT != null && T - h.impT < C[ANIM.impact.clips[h.impN % ANIM.impact.clips.length]].dur / h.impR; // (FEEL1b: the bash's stagger plays even while he's stunned)
@@ -184,7 +189,7 @@ function clipHero(u, a, h, dt, sp, blocking, hurt, P, rate, tag) {
   if (Math.abs(d) > ANIM.turn.min && sp < ANIM.turn.maxSpeed && tag === 'loco' && !h.U) h.turn = { d, key: 'turn' + T };
   if (h.turn && (code || tag !== 'loco')) h.turn = null;
   // the move his clips should show, most pressing first
-  const X = u.act && ANIM.acts[u.act.name] ? u.act : null, xKey = X ? X.name + X.t : null;
+  const X = !HB && u.act && ANIM.acts[u.act.name] ? u.act : null, xKey = X ? X.name + X.t : null;
   if (X && ANIM.acts[X.name].pose && (!u.posefx || u.posefx.key !== xKey)) u.posefx = { name: ANIM.acts[X.name].pose, t: X.t, key: xKey }; // (POSE1: the act's own body pose over its clip)
   else if (u.posefx && u.posefx.key && u.posefx.key !== xKey && BODY[u.posefx.name] && BODY[u.posefx.name].whileAct) u.posefx = null; // (a pose that lasts as long as its act)
   if (h.xHeld && (!X || !X.hold || xKey !== h.xHeld.key)) { const then = ANIM.acts[h.xHeld.name].then; if (then) h.xAfter = { name: then, key: then + T, steps: ANIM.acts[then].steps, legs: ANIM.acts[then].legs, rate: ANIM.acts[then].rate, cut: ANIM.acts[then].cut }; h.xHeld = null; }
@@ -193,7 +198,7 @@ function clipHero(u, a, h, dt, sp, blocking, hurt, P, rate, tag) {
   let W = null;
   if (code) W = null;
   else if (h.turn) W = { key: h.turn.key, steps: [ANIM.turn.clip], legs: true, rate: ANIM.turn.rate, fade: ANIM.fast, turn: true };
-  else if (h.swClip && h.swT != null && T - h.swT < (h.swEnd || .38 + ANIM.swingTail)) W = { key: 'sw' + h.swN, steps: h.swHold ? [ANIM.clipOf[h.swClip] || h.swClip, h.swHold] : [ANIM.clipOf[h.swClip] || h.swClip], hold: !!h.swHold, swing: ANIM.swing[h.swClip], fade: ANIM.fast, legs: ANIM.swingLegs.includes(h.swClip) }; // (FEEL1: a bash then holds the shield up)
+  else if (h.swClip && h.swT != null && T - h.swT < (h.swEnd || .38 + ANIM.swingTail)) W = { key: 'sw' + h.swN, steps: h.swHold ? [ANIM.clipOf[h.swClip] || h.swClip, h.swHold] : [ANIM.clipOf[h.swClip] || h.swClip], hold: !!h.swHold, swing: swingAt(h, h.swClip), fade: ANIM.fast, legs: ANIM.swingLegs.includes(h.swClip) }; // (FEEL1: a bash then holds the shield up)
   else if (blocking && T - h.blockHitT >= 0 && T - h.blockHitT < C[bh.clip].dur / bh.rate) W = { key: 'bh' + h.blockHitT, steps: [bh.clip], rate: bh.rate, fade: ANIM.fast };
   else if (blocking) W = { key: 'blk' + h.blkN, steps: ANIM.block, hold: true };
   else if (h.impT != null && T - h.impT < C[imp.clips[h.impN % imp.clips.length]].dur / (h.impR || imp.rate)) W = { key: 'imp' + h.impN, steps: [imp.clips[h.impN % imp.clips.length]], rate: h.impR || imp.rate, fade: ANIM.fast };
@@ -296,8 +301,8 @@ export function drawHero(u, a, dt) {
   }
   // the blow landing: a white flash through him (his own body's material only: the gear is shared)
   const fl = Math.max(0, Math.min(1, a.flash || 0)); if (R.mesh.material.emissive && fl !== h.fl) { h.fl = fl; { const K = fl * FEEL.light.flash[0], C = FEEL.light.red; R.mesh.material.emissive.setRGB(K * C[0], K * C[1], K * C[2]); } } // (HIT1: a quick mild red, Arjun 11 Dec; was white)
-  top.position.set(u.x, (u.y || 0) + (a.lift || 0) - (a.sink || 0) + (h.U ? 0 : .998 * h.sc), u.z);
-  top.rotation.set(0, (R.clip ? strikeYaw(u, h, G.T) : u.face) + (a.yaw || 0) + turn, 0); // (F26: a spear strike turns him so the clip's strike lands along his facing)
+  top.position.set(u.x, (u.y || 0) + (a.lift || 0) - (a.sink || 0) + (h.U ? 0 : R.dropW ? .998 * h.sc + (R.dropY - .998 * h.sc) * R.dropW + hitHop(u) : .998 * h.sc), u.z); // (HIT4: dropW: on his lowest foot or knee; the hop)
+  top.rotation.set(0, (R.clip ? strikeYaw(u, h, G.T) : u.face) + (a.yaw || 0) + turn + (u.hitBody ? hitYaw(u) : 0), 0); // (F26: a spear strike turns him so the clip's strike lands along his facing)
   if (h.U && u.eagle) { const y = u.y || 0, vy = (y - (h.py ?? y)) / Math.max(dt, 1e-3); h.py = y; top.rotation.order = 'YXZ'; top.rotation.x = Math.max(-.45, Math.min(.45, -vy * .05)); } else h.py = null; // (HROLF2: Gristle bounds: nose up on the rise, down onto the landing)
   if (u.ram && !h.U && R.clip) { top.rotation.order = 'YXZ'; h.lean = (h.lean || 0) + ((ANIM.acts.ram.lean || 0) - (h.lean || 0)) * Math.min(1, dt * 18); top.rotation.x = h.lean; } else h.lean = 0; // (RAM2: leaning into the charge)
   if (roll) { R.root.rotateZ(roll); R.root.position.y -= .25 * Math.sin(Math.abs(roll) / 2) * h.sc; } // (the side roll: a full turn about his forward axis, tucked low)

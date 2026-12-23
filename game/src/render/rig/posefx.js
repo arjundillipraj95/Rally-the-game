@@ -41,7 +41,8 @@ function empty(R, on) {
 }
 export function poseFx(R, u, T, top) {
   const P = u.posefx; if (!P || !R.mx) { if (R.propOn) prop(R, false); if (R.hidOn) empty(R, false); if (R.twirlOn) twirl(R, null, 0); if (R.slideOn) slide(R, null); R.xbAim = null; setHands(R, handsNow(R, u, null)); return; } // (HAND2: his battle hands)
-  const turns = poseAt(P, T); if (!turns) { u.posefx = null; prop(R, false); empty(R, false); twirl(R, null, 0); slide(R, null); R.xbAim = null; setHands(R, handsNow(R, u, null)); return; }
+  const wt = P.out != null ? Math.max(0, 1 - (T - P.out) / (P.outT || .15)) : 1; R.dropW = 0; // (HIT4: a pose told to let go, eased out)
+  const turns = wt > 0 ? poseAt(P, T) : null; if (!turns) { u.posefx = null; prop(R, false); empty(R, false); twirl(R, null, 0); slide(R, null); R.xbAim = null; setHands(R, handsNow(R, u, null)); return; }
   prop(R, POSES[P.name].prop === 'horn' && !(T - P.t > POSES[P.name].propTo)); empty(R, !!POSES[P.name].hide); setHands(R, handsNow(R, u, POSES[P.name].hands)); // (HAND1) (HAND2: over his battle hands)
   const D = POSES[P.name]; R.xbAim = D.xbow || null; // (HOME3: where Otho's crossbow points during this pose)
   if (!turns.size && !D.aim && !D.aimKeys && !D.twirl && !D.shift) return;
@@ -52,16 +53,21 @@ export function poseFx(R, u, T, top) {
     bone.parent.updateWorldMatrix(true, false); bone.parent.getWorldQuaternion(_p);
     for (let i = 0; i < 3; i++) { if (!v[i]) continue;
       _a.copy(AX[i]).applyQuaternion(_r); // (his axis, in the world)
-      _q.setFromAxisAngle(_a, v[i]); // (the turn in the world) -> in the parent's space, on the bone
+      _q.setFromAxisAngle(_a, v[i] * wt); // (the turn in the world) -> in the parent's space, on the bone
       bone.quaternion.premultiply(_q.premultiply(_p.clone().invert()).multiply(_p));
     }
     bone.updateMatrixWorld(true);
   }
-  const mix = D.mix && D.aimKeys ? mixAt(D, T - P.t) : 1, was = mix < 1 ? Object.keys(D.aimKeys[0][1]).map(n => R.mx[n] && [R.mx[n], R.mx[n].quaternion.clone()]).filter(Boolean) : null;
+  const mix = (D.mix && D.aimKeys ? mixAt(D, T - P.t) : 1) * wt, was = mix < 1 ? Object.keys(D.aimKeys[0][1]).map(n => R.mx[n] && [R.mx[n], R.mx[n].quaternion.clone()]).filter(Boolean) : null;
   if (D.aim || D.aimKeys) aimBones(R, D.aimKeys ? aimAt(D.aimKeys, T - P.t, P) : D.aim, top, D.aimYaw || 0);
   twirl(R, D.twirl, T - P.t); slide(R, D.shift); reachFx(R, u, T, 'head');
   if (was) { for (const [b, q] of was) b.quaternion.copy(q.slerp(b.quaternion, mix)); R.mx.Hips.updateMatrixWorld(true); }
+  if (D.plant) { R.dropW = mix; R.dropY = lowest(R, top); } // (HIT4)
 }
+// (HIT4) `plant`: how far his lowest foot or knee is below his root (m): heroes.js stands him on it, so a man on one knee kneels
+// on the ground and doesn't hang over it
+const LOW = [['LeftFoot', .1], ['RightFoot', .1], ['LeftToeBase', .03], ['RightToeBase', .03], ['LeftLeg', .09], ['RightLeg', .09]], _lw = new THREE.Vector3(), _lr = new THREE.Vector3();
+function lowest(R, top) { const y0 = top.getWorldPosition(_lr).y, s = top.getWorldScale(_lw).y; let lo = 1e9; for (const [n, r] of LOW) { const b = R.mx[n]; if (b) lo = Math.min(lo, b.getWorldPosition(_lw).y - r * s); } return y0 - lo; }
 // (SIG1) `mix: [s in, s out]`: how much of the aimed bones is the pose's and how much the clip's: a battle pose eases in and out
 function mixAt(D, t) { const [a, b] = D.mix, end = D.keys[D.keys.length - 1][0]; return ease(Math.min(1, a ? Math.max(0, t / a) : 1, b ? Math.max(0, (end - t) / b) : 1)); }
 // (HOME3) `shift: { R: [x, y, z], L: ... }`: what his hand holds slid in his fist for this pose (in the hand socket's

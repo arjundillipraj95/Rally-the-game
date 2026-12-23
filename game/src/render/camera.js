@@ -2,17 +2,23 @@
 import { G, isEnemyTi, bus, colorOf } from '../core/state.js';
 import { FEEL, EXEC, CASTLE26, TEAMS } from '../config.js';
 import { CAMVIEW } from '../config/cam.js';
+import { BODYHIT } from '../config/bodyhit.js'; // (HIT4)
 import { circleOf } from '../core/sim/capture.js'; // (CASTLE4)
 import { groundY, terrainMeshY, rnd, W } from '../core/world.js';
 import { camera, view, fovMode, resize } from './scene.js';
 
-export const cam = { yaw: 0, pitch: .42, shake: 0, snap: 0, kx: 0, kz: 0 }; // (snap: for this many frames the camera is put straight where it belongs, no glide: a cut under black, F5)
+export const cam = { yaw: 0, pitch: .42, shake: 0, snap: 0, kx: 0, kz: 0, ky: 0 }; // (ky: HIT4, a drop or a bounce) // (snap: for this many frames the camera is put straight where it belongs, no glide: a cut under black, F5)
 // (F5) your fallen captain: the camera stays on him until you're back (ui/death.js sets and clears it)
 export const deathCam = { u: null };
 // (F6) a kick: the camera is knocked this far (metres) and eases back by itself
 export function camKick(dx, dz) { if (reduceMotion) return; cam.kx += dx; cam.kz += dz; }
 // the match's opening (main.js): when set, it may move the camera after the follow camera has placed it
 export const introCam = { on: null };
+// (HIT4) your camera swung to the side for a special, so the enemy it lands on isn't behind you: [rad, until (game s)]
+let side = null;
+export function sideView(rad, sec) { side = [rad, G.T + sec]; }
+export const clearSide = () => { if (side) side[1] = Math.min(side[1], G.T); };
+export const sideNow = () => (side && G.T < side[1] ? side[0] : 0);
 export const CAM_PITCH = .42; // a little higher than eye level, so the squad behind you doesn't wall off the fight
 // CAM2 (Arjun 26 Nov): the turning third-person camera is the default again; CAM1's fixed high camera (config/cam.js) is
 // Settings > Camera > High. Kept per phone (rally-cammode). ?cam=old|turn: turning; ?cam=high|45|50|55: high.
@@ -92,8 +98,9 @@ function direct(tgt, dt) {
   if (ex) { dir.want = camMode.fixed ? 1 : .68; dir.wantLift = -.9; dir.t = .4; }
   const U = !ex && !tgt.dead && ultCam.want; if (U) { dir.want = U[0]; dir.wantLift = U[1]; dir.t = Math.min(dir.t, .05); } // (ULTFX1)
   dir.cin += ((ex ? 1 : 0) - dir.cin) * Math.min(1, dt * (ex ? 4 : 2)); // (CAM1: the close moment's swing down to the low camera, and back up)
-  const wantOrbit = exU ? angTo(cam.yaw, exU.face + dir.side * 1.25) : 0;
-  dir.orbit += (wantOrbit - dir.orbit) * Math.min(1, dt * (exU ? 3.5 : 1.6));
+  const sv = exU || camMode.fixed || camLook.on ? 0 : sideNow(); // (HIT4; the high camera sees them both already)
+  const wantOrbit = exU ? angTo(cam.yaw, exU.face + dir.side * 1.25) : sv; if (sv) dir.sideT = G.T;
+  dir.orbit += (wantOrbit - dir.orbit) * Math.min(1, dt * (exU ? 3.5 : sv ? BODYHIT.view.in : G.T - (dir.sideT ?? -9) < 2 ? BODYHIT.view.out : 1.6));
   const k = Math.min(1, dt * (U ? U[2] : ex ? 4 : dir.want < dir.zoom ? 1.4 : .7)); // (eases out slowly, comes back in a little quicker)
   dir.zoom += (dir.want - dir.zoom) * k; dir.lift += (dir.wantLift - dir.lift) * k;
 }
@@ -111,6 +118,7 @@ export function followCamera(dt) {
   const k = cam.snap > 0 ? 1 : glideK(dt, 8);
   if (cam.snap > 0) { cam.snap--; cam.kx = cam.kz = 0; }
   if (cam.kx || cam.kz) { camera.position.x += cam.kx; camera.position.z += cam.kz; cam.kx = cam.kz = 0; } // (the follow below eases it back)
+  if (cam.ky) { if (!reduceMotion) camera.position.y += cam.ky; cam.ky = 0; } // (HIT4)
   camera.position.x += (cx - camera.position.x) * k; camera.position.z += (cz - camera.position.z) * k; camera.position.y += (py + h - camera.position.y) * k;
   const ground = Math.max(groundY(camera.position.x, camera.position.z), terrainMeshY(camera.position.x, camera.position.z)) + 1; if (camera.position.y < ground) camera.position.y = ground;
   if (cam.shake > 0 && !reduceMotion) { camera.position.x += rnd(-1, 1) * cam.shake * .3; camera.position.y += rnd(-1, 1) * cam.shake * .3; }
@@ -149,6 +157,7 @@ function fixedFollow(tgt, dt) {
   const k = cam.snap > 0 ? 1 : glideK(dt, 8);
   if (cam.snap > 0) { cam.snap--; cam.kx = cam.kz = 0; }
   if (cam.kx || cam.kz) { camera.position.x += cam.kx; camera.position.z += cam.kz; cam.kx = cam.kz = 0; }
+  if (cam.ky) { if (!reduceMotion) camera.position.y += cam.ky; cam.ky = 0; } // (HIT4)
   camera.position.x += (cx - camera.position.x) * k; camera.position.z += (cz - camera.position.z) * k; camera.position.y += (cy - camera.position.y) * k;
   const ground = Math.max(groundY(camera.position.x, camera.position.z), terrainMeshY(camera.position.x, camera.position.z)) + 1; if (camera.position.y < ground) camera.position.y = ground;
   if (cam.shake > 0 && !reduceMotion) { camera.position.x += rnd(-1, 1) * cam.shake * .3; camera.position.y += rnd(-1, 1) * cam.shake * .3; }

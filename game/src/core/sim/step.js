@@ -1,4 +1,5 @@
 // Battle rules: one step of the battle (update), driving the player's captain.
+import { dragStep } from './drag.js'; // (HIT4)
 import { recordTick } from './rewind.js';
 import { STAMINA, CROWN2, FEEL, ECON, TEAMS, DIFF, UPGRADES, CHARGE, PARRY, FORT, RIDE, MORALE, STREAK, UNITS } from '../../config.js';
 import { G, bus, isEnemy, colorOf, ARMIES, noCastle, capOf, isC2 } from '../state.js';
@@ -242,6 +243,7 @@ export function update(dt, input) {
     if (u.rt <= 0) { u.rt = rnd(.25, .4); [u.foe, u.fd] = u.neutral ? neutralFoe(u) : nearestFoe(u, 50); }
     if (u.foe && u.foe.dead) { u.foe = null; u.fd = 1e9; }
     if (u.foe) u.fd = Math.hypot(u.foe.x - u.x, u.foe.z - u.z);
+    if (u.drag) dragStep(u, dt); // (HIT4: driven back by a Ram)
     if (u.flood) continue; // (F7a: the flood has him)
     if (u.marchT > 0 && u.remote) marchStep(u, dt, false); // (F7: a joined phone walks its own captain out; here, the dust and the count)
     if (u.marchT > 0 && !u.human) { marchStep(u, dt); continue; } // (F7: stepping out of the yard, no thinking)

@@ -16,10 +16,10 @@ export const HITFX = {
   base: { clang },
   // Titus, gladius and scutum (HIT2): a crescent across a sword hit, a ground ring under the bash, flames on the Ram
   titus: {
-    slash: { glint: glint(1.6, 2.4), crescent: { tex: 'crescent', size: [3, 4], life: .18, hold: .2, grow: 2.5, color: '#ffe6c0', aim: 'swing', lite: false }, thump: 1 },
+    slash: { glint: glint(1, 1.5, { life: .1 }), crescent: { tex: 'crescent', size: [2.1, 2.9], life: .14, hold: .2, grow: 2.6, color: '#ffe6c0', aim: 'swing', lite: false }, thump: .7 }, // (HIT4: a quick light hit)
     bash: { glint: glint(2.2, 3.2, { life: .15 }), dust: 1, ring: gring(4.2, '#ffd9a0'), thump: 1.3 },
-    ram: { glint: glint(2.6, 3.8, { life: .16 }), dust: 0, chips: 0, thump: 1.6,
-      burst: { tex: 'burst', size: [2.6, 4.8], life: .36, hold: .3, grow: 2.2, color: '#ffe2b8', aim: 'rand' },
+    ram: { glint: glint(1.5, 2.3, { life: .12 }), dust: 0, chips: 0, thump: 1.6, // (HIT4: small enough that the freeze shows his body fold, not a ball of fire)
+      burst: { tex: 'burst', size: [1.1, 2.6], life: .2, hold: .2, grow: 2.2, op: .7, color: '#ffe2b8', aim: 'rand' },
       ring: gring(5.5, '#ffc98a', { life: .45, hold: .1, grow: 1.4, op: .85 }) },
     wall: { glint: glint(3, 4.2, { life: .18 }), dust: 1, chips: .15, thump: 2,
       burst: { tex: 'burst', size: [3, 5.6], life: .42, hold: .3, grow: 2, color: '#ffe2b8', aim: 'rand' },

@@ -11,6 +11,8 @@ import { horseHit } from './heroes.js';
 import { cam, camKick } from './camera.js';
 import { buzz } from '../ui/audio.js';
 import { pow } from './effects.js';
+import { newBasics } from '../core/sim/basics.js'; // (HIT4)
+import { BASICS } from '../config/bodyhit.js';
 
 bus.on('fxmsg', d => {
   if (d.k !== 'fxchamp' || !d.u || d.u.dead) return;
@@ -48,10 +50,11 @@ bus.on('fxmsg', d => {
 bus.on('predhit', d => {
   const u = d.u, me = d.a; if (!u || u.dead || !me) return;
   const a = stateOf(u), P = FEEL.own.pred, sev = P.sev[d.heavy ? 1 : 0], ang = Math.atan2(me.x - u.x, me.z - u.z);
+  u.hitBasic = { T: G.T, ti: me.ti, third: !!d.heavy }; const look = newBasics(me.ti) ? (d.heavy ? BASICS.third : BASICS.light) : null; a.flashR = look ? look.flash : 6; // (HIT4)
   a.flash = Math.min(1, Math.max(a.flash || 0, sev));
-  if (!(u.fz > 0)) u.fz = FEEL.light.stop[0] + (FEEL.light.stop[1] - FEEL.light.stop[0]) * sev; // (the beat of weight, as the hit itself)
-  reel(u, ang, 4 + 9 * sev);
-  if (!u.mounted && d.heavy) { a.stumble = .4; dust(u.x, u.z); u.fxBashT = G.T; }
+  if (!(look && !look.hold) && !(u.fz > 0)) u.fz = FEEL.light.stop[0] + (FEEL.light.stop[1] - FEEL.light.stop[0]) * sev; // (the beat of weight, as the hit itself)
+  reel(u, ang, (4 + 9 * sev) * (look ? look.reel : 1));
+  if (!u.mounted && d.heavy) { if (!u.leader) a.stumble = .4; dust(u.x, u.z); u.fxBashT = G.T; }
   else if (u.mounted) horseHit(u, ang, sev);
   a.predT = u.predAtMs = performance.now(); u.predImpT = G.T;
 });

@@ -3,6 +3,7 @@ import { crowdWaits, crowdX } from './crowd.js'; // (CROWD1)
 import { reached } from './rewind.js';
 import { pursuitHit } from './cavalry.js'; // (C2b)
 import { SHIELD_BASH } from '../../config.js'; // (HROLF1)
+import { ownFeel } from './basics.js'; // (HIT4)
 import { megaSweep } from './mega.js'; // (OTHO5)
 import { takenX } from './eagle.js';
 import { shields, coverOf, dropScutum, blockedBy } from './scutum.js';
@@ -144,7 +145,7 @@ export function resolveSwing(u) {
       if (o.dead || !isEnemy(o, u)) continue;
       if (Math.hypot(o.x - u.x, o.z - u.z) > 3.1 + (pend.reachB || 0)) continue;
       if (Math.abs(angDiff(u.face, Math.atan2(o.x - u.x, o.z - u.z))) > 1.25) continue;
-      hit(u, o, m);
+      hit(u, o, m, { swing: true });
     }
     return;
   }
@@ -162,7 +163,7 @@ export function resolveSwing(u) {
     if (s.points <= 0) destroyCastle(tg.castle, u.ti);
     return;
   }
-  const reach = rideReach(u) + (pend.reachB || 0), ex = pend.kb || pend.heavy || pend.stun || pend.bash ? { kb: pend.kb || 1, heavy: !!pend.heavy, stun: pend.stun, shove: pend.shove, bash: pend.bash, unblockable: pend.streak, unparryable: pend.streak || pend.bash, streak: pend.streak } : undefined;
+  const reach = rideReach(u) + (pend.reachB || 0), ex = pend.kb || pend.heavy || pend.stun || pend.bash || u.leader ? { swing: true, third: mult >= 1.35, kb: pend.kb || 1, heavy: !!pend.heavy, stun: pend.stun, shove: pend.shove, bash: pend.bash, unblockable: pend.streak, unparryable: pend.streak || pend.bash, streak: pend.streak } : undefined;
   const exS = pend.side != null ? Object.assign({}, ex, { side: pend.side }) : ex; // (a duel blow carries its side)
   let landed = false;
   const slack = u.human ? .9 : .5; // (a player's blow at a man who has just stepped back still connects)
@@ -243,6 +244,11 @@ export function hit(a, b, mult = 1, extra) {
   if (a.ripN > 0 && a.riposteT > G.T) { a.ripN--; mult *= PARRY.riposteMult; extra = Object.assign({}, extra, { unblockable: true }); }
   if (a.mega && !(extra && extra.megaSwept)) { extra = Object.assign({}, extra, { fixed: a.dmg, kb: .25, megaSwept: true }); megaSweep(a, b, hit); if (!b.leader) b.stun = Math.max(b.stun || 0, a.megaD.stagger); } // (OTHO5: the Mega's sweep)
   let heavy = !!(extra && extra.heavy);
+  // (HIT4, Arjun 23 Dec: "basic attacks should not leave the opponent unable to act") a champion's swing at another champion,
+  // outside a duel, hurts, pushes and rocks him, but never stops him moving, striking or using a special: no stun from the
+  // third hit, from behind, on the beat or after an evade. Soldiers still stagger; specials and ults still lock.
+  const free = !!(extra && extra.swing && a.leader && b.leader && !(a.duelId && a.duelId === b.duelId));
+  if (extra && extra.swing && a.leader) b.hitBasic = { T: G.T, ti: a.ti, third: !!extra.third };
   // a captain's blow from behind: harder, and he reels (enemy captains too: circle him)
   const back = a.leader && !a.mounted && behind(b, a) && !(extra && extra.fixed != null); // (C3d: a set amount, wherever it comes from)
   if (back) { mult *= BACKSTAB.mult; extra = Object.assign({}, extra, { stun: Math.max((extra && extra.stun) || 0, BACKSTAB.stun), unparryable: true }); if (a.human || b.human) fx('fxmsg', { k: 'fxback', u: b, a }); }
@@ -256,7 +262,7 @@ export function hit(a, b, mult = 1, extra) {
   const readOk = dside == null || (b.human ? guardMatches(b, dside) : Math.random() < DUEL_DIR.read[G.diff]);
   const onGuard = !b.human && b.duelId && b.guardT > 0 && b.stun <= 0 && !b.mounted && readOk && Math.abs(angDiff(b.face, Math.atan2(a.x - b.x, a.z - b.z))) < 1.2;
   if (onGuard && a.leader && !heavy && !(extra && (extra.unblockable || extra.unparryable)) && Math.random() < GUARD.parry && spendSt(b, STAMINA.block)) { if (a.isMe && G.capStats) G.capStats.parried++; parry(b, a, false, true); return; }
-  if (b.heavyCharge > 0 || b.ahT > 0) b.chargeBrokeT = G.T; // (hit while winding up a heavy blow: it's lost)
+  if (!free && (b.heavyCharge > 0 || b.ahT > 0)) b.chargeBrokeT = G.T; // (hit while winding up a heavy blow: it's lost)
   let dmg = a.dmg * rnd(.8, 1.2) * mult * aiDmg(a.ti);
   if (!a.leader && a.aura) dmg *= 1 + auraBonus(a.ti);
   if (a.y - b.y > .8) dmg *= 1.2; // fighting downhill
@@ -301,11 +307,11 @@ export function hit(a, b, mult = 1, extra) {
     const guard = frontal && (blocked || b.guardUp || (b.human && b.blocking) || b.guardT > 0 || b.blockT > 0);
     blocked = false; b.guardUp = false; b.gT = SHIELD.open; b.guardT = 0; b.guardCd = Math.max(b.guardCd || 0, 1.2); b.blockT = 0;
     extra = Object.assign({}, extra, { stun: Math.min(guard ? BASH.open : BASH.stun, extra.stunMax ?? 9) }); // (C3a: a champion's cap)
-    if (b.windup > 0) { b.windup = 0; b.glint = false; }
+    if (b.windup > 0 && !free) { b.windup = 0; b.glint = false; }
     fx('fxmsg', { k: 'fxbash', u: b, a, heavy: guard }); if (guard) hl(a.ti, 'bash');
   }
   // a heavy blow (or any big hit) knocks a man out of his own wind-up
-  if (b.windup > 0 && (heavy || mult >= 1.35 || (extra && extra.unblockable))) { b.windup = 0; b.glint = false; b.stun = Math.max(b.stun, .5); fx('fxmsg', { k: 'fxint', u: b }); }
+  if (b.windup > 0 && !free && (heavy || mult >= 1.35 || (extra && extra.unblockable))) { b.windup = 0; b.glint = false; b.stun = Math.max(b.stun, .5); fx('fxmsg', { k: 'fxint', u: b }); }
   const hx = (a.x + b.x) / 2, hz = (a.z + b.z) / 2, hy = (a.y + b.y) / 2 + 1.2;
   b.hitAng = Math.atan2(a.x - b.x, a.z - b.z); b.hitT = G.T; // (where the blow came from: he reels away from it)
   const shove = !!(extra && extra.shove);
@@ -316,6 +322,7 @@ export function hit(a, b, mult = 1, extra) {
     spark(hx, hy, hz, '#fff3b0', 7, a.leader ? { hit: 'clang', by: a.ti, ang: Math.atan2(b.x - a.x, b.z - a.z) } : null); sound('clang', hx, hz); b.blockT = Math.max(b.blockT, .2);
     if (a.leader || b.leader) fx('fxmsg', { k: 'fxblk', u: b, a }); // (F6: a blow on a shield with a captain in it is a moment on every phone)
     if (b.isMe) fx('buzz', FEEL.hurt.blockBuzz);
+  } else if (extra && extra.felt === 2) { // (HIT4: a special with its own look and sound on a champion: none of the basic hit's)
   } else {
     spark(hx, hy, hz, b.neutral ? NEUTRAL.css : TEAMS[colorOf(b.ti)].css, 6, a.leader ? { hit: extra && extra.bash ? 'bash' : 'slash', by: a.ti, ang: Math.atan2(b.x - a.x, b.z - a.z) } : null); sound('hit', hx, hz);
     if (Math.random() < .4) fx('splat', { x: b.x + rnd(-.4, .4), z: b.z + rnd(-.4, .4), s: rnd(.6, 1.1), ti: b.ti });
@@ -334,15 +341,15 @@ export function hit(a, b, mult = 1, extra) {
   if (b.human && b.remote && !blocked) b.lastBlow = { a, dmg, heavy, t: G.T }; // (their parry press may still be on its way)
   if (broke) { gainRally(a, RALLY.guardBreak); b.stun = Math.max(b.stun, onGuard ? GUARD.broken : HEAVY.guardBreak); if (onGuard) { b.guardT = 0; b.guardCd = 2; } fx('fxmsg', { k: 'fxbreak', u: b }); }
   if (a.remote || b.remote) fx('netFlush');
-  if (a.isMe) { // your own blows: a beat of hit-stop, longer for heavy hits and kills, and a deeper thud
-    const heavy = !blocked && (mult >= 1.35 || b.hp <= 0), O = FEEL.own, kind = blocked ? 'blocked' : heavy ? 'heavy' : shove ? 'shove' : 'hit';
-    fx('hitstop', O.stop[kind]);
-    if (!blocked) fx('shake', O.shake[kind]);
+  if (a.isMe && !(extra && extra.felt)) { // your own blows: a beat of hit-stop, longer for heavy hits and kills, and a deeper thud
+    const heavy = !blocked && (mult >= 1.35 || b.hp <= 0), O = ownFeel(a.ti), kind = blocked ? 'blocked' : heavy ? 'heavy' : shove ? 'shove' : 'hit';
+    if (O.stop[kind]) fx('hitstop', O.stop[kind]);
+    if (!blocked && O.shake[kind]) fx('shake', O.shake[kind]);
     if (O.buzz[kind]) fx('buzz', O.buzz[kind]); // (F6: you feel your own blow land)
     if (heavy) sound('heavy', hx, hz);
   }
   const ang = Math.atan2(b.x - a.x, b.z - a.z);
-  push(b, Math.sin(ang) * kb, Math.cos(ang) * kb, blocked ? (shove ? .25 : 0) : broke ? HEAVY.guardBreak : (extra && extra.stun) || (b.leader && !(extra && (extra.fixed || extra.ult)) ? 0 : .22)); // (INPUT1, Arjun 12 Dec: a basic blow flinches a champion, it no longer locks his moves)
+  push(b, Math.sin(ang) * kb, Math.cos(ang) * kb, free ? 0 : blocked ? (shove ? .25 : 0) : broke ? HEAVY.guardBreak : (extra && extra.stun) || (b.leader && !(extra && (extra.fixed || extra.ult)) ? 0 : .22)); // (INPUT1, Arjun 12 Dec: a basic blow flinches a champion, it no longer locks his moves)
   // heavy blows, slams and captains' finishers launch the body; now and then any captain's kill does
   if (b.hp <= 0) {
     const was = b.dead; die(b, a, ang, mult >= 1.35 || (extra && extra.unblockable) || (a.leader && Math.random() < .18) ? 1 : 0);

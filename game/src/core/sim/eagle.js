@@ -52,12 +52,11 @@ function land(u, E) {
   const d = E.d, slot = d.slot || 'ult', champ = moveHit(u, slot, true); // (BAL1: 5x his blow; HROLF1: Thunder Drop, a special: 2x)
   for (const o of G.units) {
     if (o.dead || o === u || Math.hypot(o.x - E.x, o.z - E.z) > d.r + (o.r || 0)) continue;
-    if (isEnemy(u, o)) hit(u, o, 1, { fixed: o.leader ? champ : moveHit(u, slot, false), ult: slot === 'ult', unblockable: true, unparryable: true, stun: o.leader ? (d.champStun || .22) : d.down, kb: d.kb || 1.3 });
+    if (isEnemy(u, o)) hit(u, o, 1, { fixed: o.leader ? champ : moveHit(u, slot, false), ult: slot === 'ult', unblockable: true, unparryable: true, stun: o.leader ? (d.champStun || .22) : d.down, kb: d.kb || 1.3, felt: o.leader ? 2 : 1 });
     else if (d.guard) guard(o, d); // (his side's men and champions)
   }
   if (d.guard) guard(u, d);
-  fx('fxmsg', { k: 'fxeagleland', u, q: `${E.x.toFixed(2)},${E.z.toFixed(2)}` });
-  sound('heavy', E.x, E.z);
+  fx('fxmsg', { k: 'fxeagleland', u, q: `${E.x.toFixed(2)},${E.z.toFixed(2)}` }); // (HIT4: its own sound, ui/bodysfx.js)
 }
 const guard = (o, d) => { (o.fxT || (o.fxT = {})).eagleGuard = G.T + d.guardT; o.eagleGuardK = d.guard; };
 // what a blow or arrow does to b, by his Eagle's fall: less in the air, less shield-up after a landing nearby

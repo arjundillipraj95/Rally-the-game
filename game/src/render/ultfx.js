@@ -96,9 +96,6 @@ bus.on('fxmsg', e => {
     if (a === me && camPlan) camPlan.close = now() + ULTFX.hunt.closeT; else if (a === me) camPlan = { t0: now() - 9, kind: 'hunt', hold: 0, close: now() + ULTFX.hunt.closeT };
     sfx.ultLand(tg ? tg.x : a.x, tg ? tg.z : a.z);
     a.posefx = { name: 'roar', t: G.T + .5 }; // (POSE1: Sigrun roars over him)
-  } else if (e.k === 'fxeagleland') {
-    const d = champOf(u.ti).ult; if (!d || d.slot === 'special') return; // (Thunder Drop is a special: FX1c)
-    sfx.ultLand(u.x, u.z);
   } else if (e.k === 'fxrage' && !(u.rage && u.rage.d && u.rage.d.amber)) { u.posefx = { name: 'roar', t: G.T }; // (POSE1: Berserkergang: she roars, arms flung wide)
   } else if (e.k === 'fxround') { u.posefx = { name: 'toast', t: G.T }; // (POSE1: A Round for the Table: the horn raised)
   } else if (e.k === 'fxrage' && u.rage && u.rage.d && u.rage.d.amber) {

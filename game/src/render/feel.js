@@ -4,6 +4,7 @@
 // sparks, a sound, both bodies held still for a beat, a camera kick, and a buzz when it's yours.
 // Every number is in FEEL (config.js). Nothing here allocates per hit: the flashes and stars live in one pool,
 // drawn in one call, and that call isn't made at all while the pool is empty.
+import { newBasics } from '../core/sim/basics.js'; // (HIT4)
 import { horseHit } from './heroes.js';
 import * as THREE from 'three';
 import { FEEL } from '../config.js';
@@ -103,7 +104,7 @@ bus.on('fxmsg', d => {
     const sx = u.x + Math.sin(ang) * .55, sz = u.z + Math.cos(ang) * .55;
     burst(1, sx, u.y + 1.25, sz, SHIELD, .45, F.flash, F.flashT); feelStats.flash++;
     sfx.shield(sx, sz); feelStats.sound++;
-    hold(u, a, F, mine);
+    if (!(a && newBasics(a.ti))) hold(u, a, F, mine); // (HIT4: a blocked basic: just the clang)
     if (a) reel(a, ang + Math.PI, F.recoil); // (the attacker rocks back off it)
     reel(u, ang, F.jolt);
     if (mine) {
@@ -123,10 +124,11 @@ bus.on('fxmsg', d => {
   for (let i = 0; i < n; i++) burst(2, u.x, u.y + 1.7, u.z, STAR, .1, F.star, F.starT, (Math.random() - .5) * 4 - Math.sin(ang) * 1.5, 3 + Math.random() * 2, (Math.random() - .5) * 4 - Math.cos(ang) * 1.5, 9, (Math.random() - .5) * 10);
   feelStats.flash++;
   dust(u.x, u.z);
+  const lite = !!a && newBasics(a.ti) && !d.heavy; // (HIT4: a man cut down by a light basic doesn't stop the world)
   sfx.cut(u.x, u.z); sfx.yelp(u.x, u.z); feelStats.sound++;
-  hold(u, a, F, mine);
-  cam.shake = Math.max(cam.shake, F.shake[a === me ? 1 : 0]);
-  if (a === me) { camKick(-Math.sin(ang) * F.kick, -Math.cos(ang) * F.kick); feelStats.kick++; buzz(F.buzz); feelStats.buzz++; }
+  if (!lite) hold(u, a, F, mine);
+  cam.shake = Math.max(cam.shake, F.shake[a === me && !lite ? 1 : 0]);
+  if (a === me) { const kk = lite ? F.kick * .35 : F.kick; camKick(-Math.sin(ang) * kk, -Math.cos(ang) * kk); feelStats.kick++; buzz(F.buzz); feelStats.buzz++; }
 });
 
 // ---------- (FX1) a special landing on a champion: both feel it ----------

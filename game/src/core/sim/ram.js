@@ -20,6 +20,7 @@ import { champOf } from '../../champions/index.js';
 import { FORT, RALLY } from '../../config.js';
 import { shields, coverOf, blockedBy } from './scutum.js';
 import { fx, sound } from './util.js';
+import { drag } from './drag.js'; // (HIT4)
 
 const fmt = (...v) => v.map(n => n.toFixed(2)).join(',');
 export function startRam(u, at, d) {
@@ -88,7 +89,7 @@ function contacts(u, R) {
     }
     // (FEEL2a, Arjun 26 Nov: a special isn't stopped by soldiers: a braced line is knocked aside like any men)
     R.hit.add(o.id); // a soldier: a knock, shoved off the path to his side, a stumble
-    hit(u, o, 1, { fixed: moveHit(u, 'sp1', false), stun: d.stumble, kb: .05, unblockable: true, unparryable: true });
+    hit(u, o, 1, { fixed: moveHit(u, 'sp1', false), stun: d.stumble, kb: .05, unblockable: true, unparryable: true, felt: 1 });
     const side = s >= 0 ? 1 : -1; push(o, R.dz * side * d.shove, -R.dx * side * d.shove, d.stumble);
     R.men++; // (FEEL2a: no longer slowed or stopped by men)
   }
@@ -129,10 +130,11 @@ function champ(u, o, R, k) {
     two = G.units.find(p => p !== o && p.leader && !p.dead && isEnemy(u, p) && !inAir(p) && !R.hit.has(p.id) && Math.hypot(p.x - c.x, p.z - c.z) < c.r + (p.r || .5));
   }
   const wall = !two && Math.hypot(c.x - o.x, c.z - o.z) < d.kb * .8;
-  hit(u, o, 1, { fixed: moveHit(u, 'sp1', true) * (wall ? d.wall / d.champ : 1), stun: wall ? d.wallStun : d.stun, kb: .05, unblockable: true, unparryable: true });
+  hit(u, o, 1, { fixed: moveHit(u, 'sp1', true) * (wall ? d.wall / d.champ : 1), stun: wall ? d.wallStun : d.stun, kb: .05, unblockable: true, unparryable: true, felt: 2 });
   if (!o.dead) {
     if (o.remote) push(o, (c.x - o.x) / .25, (c.z - o.z) / .25, wall ? d.wallStun : d.stun);
-    else { o.x = c.x; o.z = c.z; o.vx = o.vz = 0; }
+    else if (o.eagle || o.pounce || o.ram) { o.x = c.x; o.z = c.z; o.vx = o.vz = 0; }
+    else drag(o, c.x, c.z); // (HIT4: driven there over BODYHIT.slide s, not put there)
   }
   R.hit.add(o.id);
   if (two) { // knocked into another champion: he takes `chainX` of it and a short stagger, pushed on a little
@@ -141,5 +143,5 @@ function champ(u, o, R, k) {
     if (!two.mounted) push(two, R.dx * d.kb * .5 / .25, R.dz * d.kb * .5 / .25, d.chainStun);
     fx('fxmsg', { k: 'fxramchain', u: two, a: o });
   }
-  fx('fxmsg', { k: wall ? 'fxramwall' : 'fxramhit', u: o, a: u }); sound('heavy', o.x, o.z);
+  fx('fxmsg', { k: wall ? 'fxramwall' : 'fxramhit', u: o, a: u, q: `${R.dx.toFixed(2)},${R.dz.toFixed(2)},${Math.hypot(c.x - o.x, c.z - o.z).toFixed(2)}` }); if (wall) sound('heavy', o.x, o.z);
 }

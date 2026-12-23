@@ -59,6 +59,25 @@ const XB = [1.4, -.2, .5, .009, .007, -.023], XB_FORE = [0, -.02, .1]; // (XB_FO
 const C = (k, t) => [t, [.01, -.03 + .02 * Math.cos(k * Math.PI / 2), -.02 - .02 * Math.sin(k * Math.PI / 2)]]; // (the winch, a turn in four points)
 const WIND = [[0, XB_FORE], C(0, .3), ...[1, 2, 3, 4, 5, 6, 7, 8].map(k => C(k, .3 + k * .12)), [1.6, XB_FORE]]; // (two turns of the winch, then back to the fore-stock)
 const TINK_T = { Neck: [.12, 0, 0], Head: [.3, .15, 0], Spine: [-.06, 0, 0] };
+// (HIT4) limbs for a special's hit, pointed in his own frame (x his left, y up, z ahead)
+const FOLD_L = { RightArm: [-.45, -.5, 1], RightForeArm: [-.1, -.55, 1], LeftArm: [.45, -.45, 1], LeftForeArm: [.1, -.6, 1],
+  RightUpLeg: [-.18, -.85, .5], RightLeg: [-.06, -1, .3], RightFoot: [-.1, .25, 1], LeftUpLeg: [.2, -.8, .62], LeftLeg: [.06, -1, .42], LeftFoot: [.1, .35, 1] };
+const DRAG_L = { RightArm: [-.8, -.35, .75], RightForeArm: [-.45, -.1, 1], LeftArm: [.85, -.3, .7], LeftForeArm: [.4, 0, 1],
+  RightUpLeg: [-.26, -.75, .72], RightLeg: [-.12, -.9, .55], RightFoot: [-.12, .5, 1], LeftUpLeg: [.28, -.7, .85], LeftLeg: [.12, -.85, .62], LeftFoot: [.12, .55, 1] };
+const TIP_L = { RightArm: [-1, .25, .35], RightForeArm: [-.6, .8, .5], LeftArm: [1, .35, .3], LeftForeArm: [.5, .9, .45],
+  RightUpLeg: [-.2, -1, -.35], RightLeg: [-.05, -1, -.5], RightFoot: [-.15, -.5, 1], LeftUpLeg: [.2, -.9, .5], LeftLeg: [.05, -1, .25], LeftFoot: [.12, .2, 1] };
+const SET_L = { RightArm: [-.4, -1, .2], RightForeArm: [-.1, -.7, .8], LeftArm: [.4, -1, .25], LeftForeArm: [.1, -.6, .9],
+  RightUpLeg: [-.24, -1, .1], RightLeg: [-.1, -1, -.3], RightFoot: [-.15, -.25, 1], LeftUpLeg: [.24, -1, .35], LeftLeg: [.08, -1, -.25], LeftFoot: [.15, -.25, 1] };
+const KNEE_L = { RightArm: [-.35, -1, .45], RightForeArm: [-.05, -1, .25], LeftArm: [.5, -.75, .7], LeftForeArm: [-.1, -.35, 1],
+  RightUpLeg: [-.16, -1, .08], RightLeg: [-.05, -.12, -1], RightFoot: [0, -.75, -.6], LeftUpLeg: [.26, -.18, 1], LeftLeg: [.05, -1, .02], LeftFoot: [.12, -.2, 1] };
+const RISE_L = { RightArm: [-.55, -.9, .35], RightForeArm: [-.2, -.7, .8], LeftArm: [.5, -.8, .6], LeftForeArm: [0, -.6, 1],
+  RightUpLeg: [-.2, -1, -.12], RightLeg: [-.06, -.85, -.6], RightFoot: [-.1, -.6, .8], LeftUpLeg: [.26, -.7, .8], LeftLeg: [.06, -1, -.3], LeftFoot: [.12, -.22, 1] };
+const AIR_L = { RightArm: [-1, .2, .15], RightForeArm: [-.75, .75, .3], LeftArm: [1, .3, .1], LeftForeArm: [.8, .65, .35],
+  RightUpLeg: [-.3, -.9, .45], RightLeg: [-.1, -1, -.35], RightFoot: [-.1, -.9, .6], LeftUpLeg: [.34, -.95, .15], LeftLeg: [.1, -1, -.6], LeftFoot: [.1, -1, .4] };
+const LAND_L = { RightArm: [-1, -.35, .4], RightForeArm: [-.7, -.2, .8], LeftArm: [1, -.3, .45], LeftForeArm: [.7, -.15, .8],
+  RightUpLeg: [-.5, -.62, .75], RightLeg: [-.05, -1, -.55], RightFoot: [-.2, -.25, 1], LeftUpLeg: [.5, -.6, .8], LeftLeg: [.05, -1, -.5], LeftFoot: [.2, -.25, 1] };
+const SWAY = s => ({ RightArm: s > 0 ? [-1, .75, .2] : [-1, -.55, .25], RightForeArm: s > 0 ? [-.7, .9, .4] : [-.8, -.2, .6], LeftArm: s > 0 ? [1, -.55, .25] : [1, .75, .2], LeftForeArm: s > 0 ? [.8, -.2, .6] : [.7, .9, .4],
+  RightUpLeg: [-.3 - .12 * s, -1, .15 + .15 * s], RightLeg: [-.05, -1, -.25], RightFoot: [-.15, -.25, 1], LeftUpLeg: [.3 - .12 * s, -1, .15 - .15 * s], LeftLeg: [.05, -1, -.25], LeftFoot: [.15, -.25, 1] });
 export const POSES = {
   bowRest: { square: true, shift: DSH, hands: { L: 'hold', R: 'pinch' }, aim: BOWREST, keys: [[0, { Head: [-.05, 0, 0] }], [1, { Head: [-.05, 0, 0] }]] },
   arrowSight: { square: true, shift: DSH, hands: { L: 'hold', R: 'pinch' }, aimKeys: [[0, BOWREST], [.2, { ...BOWREST, RightForeArm: [-.1, -1, .05] }], [.8, SIGHT], [1.5, SIGHT], [2.0, BOWREST]],
@@ -114,4 +133,15 @@ export const POSES = {
   ramPush: { whileAct: true, keys: [[0, {}], [.12, { Spine: [.15, 0, 0], Spine2: [.1, 0, 0], LeftArm: [-.55, 0, 0], LeftForeArm: [-.3, 0, 0], Head: [-.3, 0, 0] }], [99, { Spine: [.15, 0, 0], Spine2: [.1, 0, 0], LeftArm: [-.55, 0, 0], LeftForeArm: [-.3, 0, 0], Head: [-.3, 0, 0] }]] },
   // Eagle's fall and Thunder Drop (act 'eagle': land at 1.0 s): bent over, the blade driven point-down into the floor
   slam: { keys: [[0, {}], [.8, {}], [1, SLAM], [1.45, SLAM], [1.75, {}]] },
+  // (HIT4, Arjun 23 Dec) what a special does to the champion it lands on (config/bodyhit.js; times from the pose's start,
+  // the hit's freeze shows the frame `lead` in). plant: his lowest foot or knee is kept on the ground; mix: limbs eased in, out
+  foldBack: { plant: true, mix: [.05, .3], aimKeys: [[0, FOLD_L], [.06, FOLD_L], [.34, DRAG_L], [.48, TIP_L], [.66, SET_L], [.86, SET_L]],
+    keys: [[0, {}], [.06, { Spine: [.62, 0, 0], Spine1: [.25, 0, 0], Spine2: [.35, 0, 0], Neck: [.2, 0, 0], Head: [.35, 0, 0] }], [.34, { Spine: [.42, 0, 0], Spine1: [.15, 0, 0], Spine2: [.2, 0, 0], Head: [-.1, 0, 0] }],
+      [.48, { Spine: [-.32, 0, .05], Spine2: [-.18, 0, 0], Head: [-.12, 0, 0] }], [.66, { Spine: [.22, 0, 0], Spine2: [.08, 0, 0] }], [.86, {}]] },
+  oneKnee: { plant: true, mix: [.05, .34], aimKeys: [[0, KNEE_L], [.46, KNEE_L], [.72, RISE_L], [1.02, SET_L]],
+    keys: [[0, {}], [.06, { Spine: [.6, 0, 0], Spine1: [.2, 0, 0], Spine2: [.28, 0, 0], Neck: [.2, 0, 0], Head: [.4, 0, 0] }], [.22, { Spine: [.5, 0, 0], Spine1: [.15, 0, 0], Spine2: [.2, 0, 0], Head: [.4, 0, 0] }],
+      [.46, { Spine: [.48, 0, 0], Spine1: [.12, 0, 0], Spine2: [.18, 0, 0], Head: [.15, 0, 0] }], [.72, { Spine: [.3, 0, 0], Spine2: [.08, 0, 0], Head: [-.05, 0, 0] }], [1.02, {}]] },
+  hopWobble: { plant: true, mix: [.04, .25], aimKeys: [[0, AIR_L], [.26, AIR_L], [.36, LAND_L], [.52, SWAY(1)], [.7, SWAY(-1)], [.86, SET_L], [1.06, SET_L]],
+    keys: [[0, {}], [.05, { Spine: [-.12, 0, 0], Head: [.25, 0, 0] }], [.26, { Spine: [.05, 0, 0], Head: [.3, 0, 0] }], [.36, { Spine: [.5, 0, 0], Spine2: [.12, 0, 0], Head: [-.15, 0, 0] }],
+      [.52, { Hips: [0, 0, .1], Spine: [.12, 0, .26], Spine2: [0, 0, .1], Head: [0, 0, -.2] }], [.7, { Hips: [0, 0, -.08], Spine: [.1, 0, -.2], Spine2: [0, 0, -.08], Head: [0, 0, .15] }], [.86, { Spine: [.06, 0, .07] }], [1.06, {}]] },
 };

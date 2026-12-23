@@ -14,6 +14,7 @@ import { reel } from './soldiers.js';
 import { hitFx } from './hitfx.js'; // (HIT2)
 import { FEEL } from '../config.js';
 import { horseHit } from './heroes.js';
+import { bodyHit, strikeMoment, dragMark, sideFor } from './bodyhit.js'; // (HIT4)
 
 const skids = []; // { u, dx, dz, t0 }: a champion sliding back from the hit, kicking up dust
 let edge = null; // your own screen's red edge, when you're the one rammed
@@ -33,12 +34,14 @@ bus.on('fxmsg', e => { if (e && e.u) setFc(e.u); // (BAL1)
     const m = decal(pathTex, (d.w + .35) * 2, len, { from: 0, color: FC }); place(m, x, z, a, .1);
     live.set(e.u.id, { u: e.u, x, z, a, len, t0: G.T, d, end: null, m, dustT: 0 });
     bus.emit('sfx', { name: 'ramWhoosh', x, z }); // (HIT3: the rush's whoosh)
+    sideFor(e.u, x + Math.sin(a) * len * .7, z + Math.cos(a) * len * .7, len * .75, d.wind + d.dur * len / d.dist); // (HIT4: your camera to the side, if there's a champion down the path)
     if (e.fromNet && !e.u.mounted) e.u.act = { name: 'ram', t: G.T };
     spark(x + Math.sin(a) * .6, (e.u.y || 0) + 1.3 * body.champ, z + Math.cos(a) * .6, '#ffe7a3', 6); // (the scutum catches the light as he sets)
   } else if (e.k === 'fxramend') { const L = live.get(e.u.id); if (L) L.end = G.T; if (e.fromNet && e.u.act && e.u.act.name === 'ram') e.u.act = null; }
   else if (e.k === 'fxramhit' || e.k === 'fxramwall') {
     const u = e.u, wall = e.k === 'fxramwall', y = (u.y || 0) + 1.1 * body.champ;
-    const A0 = e.a || u, hs = hitFx({ x: u.x, y, z: u.z, hit: wall ? 'wall' : 'ram', by: A0.ti, ang: Math.atan2(u.x - A0.x, u.z - A0.z) }), HK = hs ? hs.K : null; if (hs) bus.emit('sfx', { name: 'ramBoom', x: u.x, z: u.z }); // (HIT3: the boom) // (HIT2: Titus's Ram: a flame burst, a glint, a ground ring, a little dust and fewer chips)
+    const A0 = e.a || u, hs = hitFx({ x: u.x, y, z: u.z, hit: wall ? 'wall' : 'ram', by: A0.ti, ang: Math.atan2(u.x - A0.x, u.z - A0.z) }), HK = hs ? hs.K : null; const [bx, bz, bl] = String(e.q || '').split(',').map(Number), ba = Number.isFinite(bx) && (bx || bz) ? Math.atan2(bx, bz) : Math.atan2(u.x - A0.x, u.z - A0.z), felt = !wall; // (HIT4: which way it drives him, how far)
+    if (felt) { bodyHit(u, A0, 'ram', ba); strikeMoment(A0, [u], 'ram', u.x, u.z); if (!u.mounted && (bl || 0) > .4) dragMark(u.x, u.z, ba, bl); } else if (hs) bus.emit('sfx', { name: 'ramBoom', x: u.x, z: u.z }); // (HIT3: the boom) // (HIT2: Titus's Ram: a flame burst, a glint, a ground ring, a little dust and fewer chips)
     if (!hs) spark(u.x, y, u.z, FC, wall ? 26 : 16); else if (HK.dust) for (let i = 0; i < HK.dust; i++) dust(u.x, u.z);
     if (!hs) shockwave(u.x, u.z, wall ? 5 : 3, FC); // (HIT2 draws its own ground ring)
     { // (RAM2: the shield meets him: a gold starburst where they touch, wood and grit flying on through)
@@ -50,10 +53,10 @@ bus.on('fxmsg', e => { if (e && e.u) setFc(e.u); // (BAL1)
     if (wall) { if (!hs) shockwave(u.x, u.z, 3, 0xfff1c2); for (let i = 0; i < (HK ? 2 : 8); i++) dust(u.x + (Math.random() - .5) * 1.6, u.z + (Math.random() - .5) * 1.6); }
     if (!hs) pow(u.x, y + 1.2, u.z, wall ? 'WALL SLAM!' : 'BASH!', FC, wall ? 3 : 2); // (HIT2: no word over Titus's Ram, Arjun 11 Dec)
     const me = G.player, near = me && Math.hypot(me.x - u.x, me.z - u.z) < 12;
-    if (near) bus.emit('shake', wall ? .5 : .28);
-    if (e.a && e.a === G.player || u === G.player) bus.emit('hitstop', wall ? .12 : .07); // (your own ram, or rammed yourself: the world holds a beat)
-    if (u === G.player) hurtEdge();
-    if (e.a) reel(u, Math.atan2(e.a.x - u.x, e.a.z - u.z), wall ? 9 : 7); // (FX1: his body rocks from the side it came)
+    if (near && wall) bus.emit('shake', .5); else if (near && !mine(e)) bus.emit('shake', .22);
+    if (wall && mine(e)) bus.emit('hitstop', .12); // (your own ram, or rammed yourself: the world holds a beat; HIT4: not into a wall, bodyhit.js holds it)
+    if (u === G.player && wall) hurtEdge();
+    if (e.a && wall) reel(u, Math.atan2(e.a.x - u.x, e.a.z - u.z), wall ? 9 : 7); // (FX1: his body rocks from the side it came)
     { const hs = e.a && u.mounted && horseHit(u, Math.atan2(e.a.x - u.x, e.a.z - u.z), wall ? 1.6 : 1.3); if (hs) bus.emit('sfx', { name: hs, x: u.x, z: u.z }); } // (FX2: rammed in the saddle, his horse rears)
     if (e.a) { const l = Math.hypot(u.x - e.a.x, u.z - e.a.z) || 1; skids.push({ u, dx: (u.x - e.a.x) / l, dz: (u.z - e.a.z) / l, t0: G.T }); }
     if (wall && !u.mounted) u.act = { name: 'knockdown', t: G.T, down: (e.a && champOf(e.a.ti).sp1 && champOf(e.a.ti).sp1.wallStun) || 1 }; // (FALL1: down as long as the wall slam's stun)
@@ -77,7 +80,8 @@ export function drawRam() {
   drawBursts();
   for (let i = skids.length - 1; i >= 0; i--) { const S = skids[i], t = G.T - S.t0; // the slide back: dust off his heels
     if (t > .35 || S.u.dead) { skids.splice(i, 1); continue; }
-    puff({ x: S.u.x - S.dx * .3, y: (S.u.y || 0) + .1, z: S.u.z - S.dz * .3, vx: -S.dx * 1.5 + (Math.random() - .5), vy: .6, vz: -S.dz * 1.5 + (Math.random() - .5), life: .5, c: '#cdb58a', s: 7 });
+    if (G.T - (S.dT || 0) < .035) continue; S.dT = G.T; const sd = (S.n = (S.n || 0) + 1) % 2 ? .22 : -.22; // (HIT4: a spray of grit off each heel in turn, low, so the furrows show)
+    puff({ x: S.u.x - S.dx * .35 + S.dz * sd, y: (S.u.y || 0) + .08, z: S.u.z - S.dz * .35 - S.dx * sd, vx: S.dz * sd * 9 + (Math.random() - .5), vy: 1.1 + Math.random(), vz: -S.dx * sd * 9 + (Math.random() - .5), life: .32, c: Math.random() < .5 ? '#8a7352' : '#b39a70', s: 2.4 + Math.random() * 1.6 });
   }
   if (!live.size) return;
   for (const [id, L] of live) {

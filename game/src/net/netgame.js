@@ -29,6 +29,7 @@ import { cam, CAM_PITCH } from '../render/camera.js';
 import { pingTick, pingPong, pingMedian } from './ping.js';
 import { sameBuild } from './version.js'; // (P0.7b)
 import { guessHit } from './hitguess.js'; // (HIT3)
+import { ownFeel, newBasics } from '../core/sim/basics.js'; // (HIT4)
 import { shouldStepDown, myHubRtt } from './stepdown.js'; // (NET2)
 import { setLag } from '../core/sim/rewind.js'; // (NET3)
 import { freshGates } from '../core/sim/forts.js';
@@ -350,6 +351,9 @@ function clientApply(hp) {
   const mine = secs[6] ? secs[6].split(';').map(r => r.split(',')).find(r => +r[0] === myTi) : null;
   let myId = null;
   if (mine) { myId = p36(mine[1]); C.meInfo = { dead: +mine[2], horseHp: +mine[3], horseCd: +mine[4], summon: +mine[5], kn: +mine[6], kvx: +mine[7], kvz: +mine[8], kst: +mine[9], hp: +mine[10], halt: mine[11] === '1', streak: +mine[12] || 0, armour: +mine[13] || 0, slowT: +mine[14] || 0, slowK: +mine[15] || 1 }; }
+  // (HIT4) a special that landed has its own look and sound: the man it hit doesn't show the basic hit's as well
+  for (const m of (hp.m || [])) if (m[0] > C.lastMsgN && (m[1] === 'fxramhit' || m[1] === 'fxeagleland')) { const u = C.byId.get(m[2]); if (!u) continue; if (m[1] === 'fxramhit') { u.predHitAt = u.predAtMs = performance.now(); continue; }
+    const [x, z] = String(m[6] || '').split(',').map(Number), r = (leapOf(u.ti) || {}).r || 4; for (const o of C.byId.values()) if (o.leader && !o.dead && isEnemyTi(o.ti, u.ti) && Math.hypot(o.x - x, o.z - z) < r + 2) o.predHitAt = performance.now(); }
   const seen = new Set();
   if (secs[2]) for (const row of secs[2].split(';')) {
     const f = row.split(','), id = p36(f[0]), kt = parseInt(f[1], 16);
@@ -367,11 +371,12 @@ function clientApply(hp) {
     if (u.hp < oldHp - .5 && id !== myId) {
       const shown = performance.now() - (u.predHitAt || 0) < 600; // this client already showed the impact
       u.predHitAt = 0;
-      if (!shown) bus.emit('spark', { x: u.x, y: u.y + 1.2, z: u.z, c: (fl & 4) ? '#fff3b0' : u.neutral ? NEUTRAL.css : TEAMS[colorOf(u.ti)].css, n: 5, ...(guessHit(u, fl & 4) || {}) }); // (HIT3: with the look of the champion who struck him)
+      const gh = guessHit(u, fl & 4); if (gh && !shown) u.hitBasic = { T: G.T, ti: gh.by, third: gh.hit === 'bash' }; // (HIT4)
+      if (!shown) bus.emit('spark', { x: u.x, y: u.y + 1.2, z: u.z, c: (fl & 4) ? '#fff3b0' : u.neutral ? NEUTRAL.css : TEAMS[colorOf(u.ti)].css, n: 5, ...(gh || {}) }); // (HIT3: with the look of the champion who struck him)
       if (fl & 4) { if (!shown) sfx.clang(u.x, u.z); }
       else { if (!shown) sfx.hit(u.x, u.z);
         const me = G.player; // a client's own blows landing: the same hit-stop the host gets
-        if (!shown && me && performance.now() - (C.lastAtkAt || 0) < 700 && Math.hypot(u.x - me.x, u.z - me.z) < 5) { bus.emit('hitstop', .05); cam.shake = Math.max(cam.shake, .15); }
+        if (!shown && me && performance.now() - (C.lastAtkAt || 0) < 700 && Math.hypot(u.x - me.x, u.z - me.z) < 5 && !newBasics(me.ti)) { bus.emit('hitstop', .05); cam.shake = Math.max(cam.shake, .15); }
         if (Math.random() < .35) bus.emit('splat', { x: u.x + rnd(-.4, .4), z: u.z + rnd(-.4, .4), s: rnd(.6, 1.1), ti: u.ti }); }
     }
     if ((fl & 1) && u.swing <= 0 && id !== myId) { u.swing = .38; sfx.swing(u.x, u.z); if (kind === 'captain') u.swingKind = (fl >> 22) & 7; }
@@ -557,7 +562,7 @@ export function clientTick(dt) {
         bus.emit('spark', { x: hx, y: (me.y + t.y) / 2 + 1.2, z: hz, c: shield ? '#fff3b0' : t.neutral ? NEUTRAL.css : TEAMS[colorOf(t.ti)].css, n: 5, hit: shield ? 'clang' : me.swingKind === 6 ? 'bash' : 'slash', by: me.ti, ang: Math.atan2(t.x - me.x, t.z - me.z) }); // (HIT1: his own blow's sparks)
         if (shield) sfx.clang(hx, hz); else sfx.hit(hx, hz);
         // (a raised shield shows on every phone, so a clang here is the clang the host rolls too)
-        { const O = FEEL.own, kind = shield ? 'blocked' : spear ? 'shove' : 'hit'; bus.emit('hitstop', O.stop[kind]); if (!shield) cam.shake = Math.max(cam.shake, O.shake[kind]); if (O.buzz[kind]) buzz(O.buzz[kind]); }
+        { const O = ownFeel(me.ti), kind = shield ? 'blocked' : spear ? 'shove' : me.swingKind === 6 && O !== FEEL.own ? 'heavy' : 'hit'; if (O.stop[kind]) bus.emit('hitstop', O.stop[kind]); if (!shield) cam.shake = Math.max(cam.shake, O.shake[kind]); if (O.buzz[kind]) buzz(O.buzz[kind]); }
         t.predHitAt = performance.now();
         if (!shield) bus.emit('predhit', { u: t, a: me, heavy: me.swingKind === 6 }); // (FEEL4: his body takes it now, not when the host's word comes)
       }

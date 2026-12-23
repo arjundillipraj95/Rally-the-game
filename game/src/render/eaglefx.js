@@ -5,9 +5,12 @@
 import { bus, G, isEnemy } from '../core/state.js';
 import { champOf } from '../champions/index.js';
 import { body } from '../core/body.js';
-import { spark, dust, shockwave, pow } from './effects.js';
+import { spark, dust, shockwave } from './effects.js';
 import { ringTex, eagleTex, decal, place, drop, starburst, FC, setFc } from './fxkit.js';
 import { impact } from './feel.js';
+import { bodyHit, strikeMoment, crackMark, stoneRing, sideFor } from './bodyhit.js'; // (HIT4)
+import { BODYHIT } from '../config/bodyhit.js';
+import { sfx, hush } from '../ui/audio.js';
 import { leapOf } from '../core/sim/eagle.js'; // (HROLF1: Thunder Drop too)
 
 const live = new Map(); // unit id -> { u, x, z, t0, d, ring, inner, bird }
@@ -24,21 +27,22 @@ bus.on('fxmsg', e => { if (e && e.u) setFc(e.u); // (BAL1)
     const ring = decal(ringTex, d.r * 2, d.r * 2, { color: rc }), inner = decal(ringTex, d.r * 2, d.r * 2, { opacity: .8, color: rc }), bird = decal(eagleTex, 4.4, 2.75, { add: false, opacity: 0, color: 0x000000 });
     place(ring, x, z); place(inner, x, z, 0, .14); bird.visible = false;
     live.set(e.u.id, { u: e.u, x, z, t0, d, ring, inner, bird });
+    { const wait = Math.max(0, d.crouch - (G.T - t0)), fall = d.air - BODYHIT.hush.pre, tg = e.u === G.player; // (HIT4: a rising sound through the leap, then a split second of quiet; your camera to the side)
+      sfx.fallRise(x, z, wait + fall, d.slot === 'special'); if (G.player && Math.hypot(G.player.x - x, G.player.z - z) < 14) hush(BODYHIT.hush.pre, BODYHIT.hush.to, BODYHIT.hush.back, wait + fall);
+      if (tg) sideFor(e.u, x, z, d.r + 2.5, wait + d.air, BODYHIT.view.leap); }
     if (e.fromNet && !late) e.u.act = { name: 'eagle', t: G.T }; // (the host's rules set it there; a lock-on's leap began a crouch ago, its act already sent)
   } else if (e.k === 'fxeagleland') {
     const [x, z] = at(e.q); clear(e.u.id);
-    shockwave(x, z, 5, FC); shockwave(x, z, 3, 0xfff1c2); spark(x, (e.u.y || 0) + .6, z, FC, 30);
-    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; dust(x + Math.sin(a) * 2.2, z + Math.cos(a) * 2.2); }
-    { // (FX1) the slam lands: a big flash, the ground ring blown out, and every enemy in it reels (a champion's screen flashes red)
-      const d = leapOf(e.u.ti), r = (d && d.r) || 4, gy = (e.u.y || 0) + .8; starburst(x, gy + .6, z, 6); shockwave(x, z, r * 1.6, 0xfff1c2);
-      const blast = decal(ringTex, r * 2.4, r * 2.4, { opacity: 1, color: FC }); place(blast, x, z, 0, .15); flash.push({ m: blast, t0: G.T });
-      pow(x, gy + 2.2, z, d && d.slot === 'special' ? 'THUD!' : 'SLAM!', FC, 3);
-      for (const o of G.units) if (!o.dead && o !== e.u && isEnemy(o, e.u) && Math.hypot(o.x - x, o.z - z) < r + .6) impact(o, e.u, o.leader ? 1.3 : .6);
-    }
-    const me = G.player, dd = me && !me.dead ? Math.hypot(me.x - x, me.z - z) : 99;
-    if (dd < 12) bus.emit('shake', .55);
-    if (e.u === me || dd < 4.5) bus.emit('hitstop', .1);
-    if (e.fromNet) { bus.emit('sfx', { name: 'heavy', x, z }); setTimeout(() => standUp(e.u), 250); }
+    // (HIT4) two different landings: Eagle's fall breaks the ground under a white flash and puts them on a knee; Thunder
+    // Drop is all earth: stones jump round the circle and they bounce
+    const d = leapOf(e.u.ti), r = (d && d.r) || 4, gy = (e.u.y || 0) + .8, drop1 = !!(d && d.slot === 'special'), kind = drop1 ? 'thud' : 'eagle', hit = [];
+    if (drop1) { stoneRing(x, z, r); for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; dust(x + Math.sin(a) * r * .55, z + Math.cos(a) * r * .55); dust(x + Math.sin(a) * r, z + Math.cos(a) * r); } shockwave(x, z, r * 1.3, 0xd9c3a0); }
+    else { shockwave(x, z, r * 1.6, 0xfff1c2); shockwave(x, z, 3, FC); spark(x, (e.u.y || 0) + .6, z, FC, 24); starburst(x, gy + .6, z, 6); crackMark(x, z, r); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; dust(x + Math.sin(a) * 2.2, z + Math.cos(a) * 2.2); }
+      const blast = decal(ringTex, r * 2.4, r * 2.4, { opacity: 1, color: FC }); place(blast, x, z, 0, .15); flash.push({ m: blast, t0: G.T }); }
+    for (const o of G.units) if (!o.dead && o !== e.u && isEnemy(o, e.u) && Math.hypot(o.x - x, o.z - z) < r + .6) { if (o.leader) { hit.push(o); bodyHit(o, e.u, kind, Math.atan2(o.x - x, o.z - z)); } else impact(o, e.u, .6); }
+    strikeMoment(e.u, hit, kind, x, z, { ult: !drop1, near: 4.5 });
+    const me = G.player, dd = me && !me.dead ? Math.hypot(me.x - x, me.z - z) : 99; if (dd < 12) bus.emit('shake', Math.max(.3, .6 - dd * .03));
+    if (e.fromNet) { setTimeout(() => standUp(e.u), 250); }
   }
 });
 // every frame (render/overlay.js): the circle pulses and its inner ring closes in; the shadow runs ahead of him

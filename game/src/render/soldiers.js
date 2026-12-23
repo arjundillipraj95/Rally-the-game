@@ -3,6 +3,7 @@
 // Each soldier has a small skeleton (root, body, legs, arms, shield, spear) posed every frame.
 // Factions change the look only: Romans (galea, scutum, gladius), Greeks (bronze Corinthian helmet,
 // round hoplon), barbarians (hair and beards, bare chests, round wooden shields, axes).
+import { basicOn } from '../core/sim/basics.js'; // (HIT4)
 import * as THREE from 'three';
 import { TEAMS, CRESTS, EXEC, NEUTRAL, FEEL, QUALITY } from '../config.js';
 import { G, isEnemyTi, isFfa, colorOf, bus, ARMIES } from '../core/state.js';
@@ -528,23 +529,27 @@ function pose(u, dt) {
   // got hit: flash toward white and get knocked back on a spring that overshoots and settles
   if (a.hp != null && u.hp < a.hp - .5 && !(performance.now() - (a.predT || 0) < FEEL.own.pred.hold && !(a.predT = 0))) { // (FEEL4: shown already)
     const dmg = a.hp - u.hp, sev = Math.min(1, dmg / 18), blocked = u.blockT > 0 || (u.human && u.blocking);
-    a.flash = Math.min(1, Math.max(a.flash || 0, sev));
-    if (!(u.fz > 0) && nearCam(u, FEEL.light.near)) u.fz = FEEL.light.stop[0] + (FEEL.light.stop[1] - FEEL.light.stop[0]) * sev; // (F6: every blow that lands has a beat of weight, on every phone)
+    // (HIT4) a blocked blow is a clang, not a wound: no red; a basic of the new kind is a short blink and a small rock; a
+    // special that landed on his body (bodyhit.js) says it with the body, so the red is faint; a champion's basic never
+    // takes another champion's legs
+    const basic = basicOn(u), look = basic && basic.look, body = !!u.hitBody && G.T - u.hitBody.t0 < .3; a.flashR = look ? look.flash : body ? 10 : 6;
+    if (!blocked) a.flash = Math.min(1, Math.max(a.flash || 0, sev * (body ? .35 : 1)));
+    if (!(look && !look.hold) && !body && !(u.fz > 0) && nearCam(u, FEEL.light.near)) u.fz = FEEL.light.stop[0] + (FEEL.light.stop[1] - FEEL.light.stop[0]) * sev; // (F6: every blow that lands has a beat of weight, on every phone)
     if (dmg > u.max * .3 && Math.random() < .35) a.dizzy = 1.4; // a real clout (a third of his health) leaves him seeing stars
     // which way the blow came from: he reels away from it (back from the front, sideways from a flank,
     // pitched forward from behind). The host knows; a joining phone takes the nearest enemy.
     let h = u.hitT != null && G.T - u.hitT < .4 ? u.hitAng : null;
     if (h == null) { let bd = 16, best = null; for (const o of G.units) { if (o.dead || !isEnemyTi(o.ti, u.ti)) continue; const dd = (o.x - u.x) ** 2 + (o.z - u.z) ** 2; if (dd < bd) { bd = dd; best = o; } } if (best) h = Math.atan2(best.x - u.x, best.z - u.z); }
-    const fwd = h == null ? -1 : -Math.cos(h - u.face), lat = h == null ? 0 : -Math.sin(h - u.face), kick = blocked ? 2 + 3 * sev : 4 + 9 * sev;
+    const fwd = h == null ? -1 : -Math.cos(h - u.face), lat = h == null ? 0 : -Math.sin(h - u.face), kick = body ? 0 : (blocked ? 2 + 3 * sev : 4 + 9 * sev) * (look ? look.reel : 1);
     a.stagV = (a.stagV || 0) + fwd * kick; a.stagRV = (a.stagRV || 0) + lat * kick * .8; a.stagYV = (a.stagYV || 0) + lat * 5 * sev; // (a kick to the springs)
     // a proper clout: he stumbles back a step, arms thrown up, and kicks up dust
-    if (!blocked && dmg >= 20 && !u.mounted) { a.stumble = .4; dust(u.x, u.z); }
+    if (!blocked && dmg >= 20 && !u.mounted && !body) { if (!(u.leader && basic)) a.stumble = .4; dust(u.x, u.z); }
     if (!blocked && dmg >= 26 && powCd <= 0 && nearCam(u, 12)) {
       powCd = .55; // (the sound only: the comic words are kept for the big moments)
       if (Math.random() < .25) bus.emit('sfx', { name: 'bonk', x: u.x, z: u.z });
     }
   }
-  a.hp = u.hp; if (a.flash > 0) a.flash = Math.max(0, a.flash - dt * 6);
+  a.hp = u.hp; if (a.flash > 0) a.flash = Math.max(0, a.flash - dt * (a.flashR || 6));
   a.stag = a.stag || 0; a.stagY = a.stagY || 0; a.stagV = a.stagV || 0; a.stagYV = a.stagYV || 0;
   a.stagV += (-a.stag * 140 - a.stagV * 13) * dt; a.stag += a.stagV * dt;
   a.stagYV += (-a.stagY * 120 - a.stagYV * 12) * dt; a.stagY += a.stagYV * dt;
