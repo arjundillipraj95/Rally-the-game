@@ -1,7 +1,8 @@
 // Battle rules: setting up a match, armies, units, the march out of home.
 import { setSword, giveHorse } from './cavalry.js'; // (C2b)
-import { STAMINA, CROWN2, FEEL, CROWN, ECON, TEAMS, STATS, HUMAN_CAPTAIN, START_SQUAD, FULL_SQUAD, FOOT_TIERS, ARCH_TIERS, CAPTAIN_TIERS, CAPTAIN_COMBAT, CHEST, PLACES } from '../../config.js';
+import { STAMINA, CROWN2, FEEL, CROWN, ECON, TEAMS, STATS, HUMAN_CAPTAIN, START_SQUAD, FULL_SQUAD, FOOT_TIERS, ARCH_TIERS, CAPTAIN_TIERS, CAPTAIN_COMBAT, CHEST, PLACES, CROWN26 } from '../../config.js';
 import { G, colorOf, activeArmies, activeFrom, gateOff, ARMIES, rules, matchTime, isC2, capOf } from '../state.js';
+import { adoptBeast, houndResume, isBeast } from './hound.js'; // (HOUND1, FIX14)
 import { groundY, gatePos, makeLayout, clamp, rnd } from '../world.js';
 import { buildNav } from '../nav.js';
 import { fx, say } from './util.js';
@@ -108,6 +109,17 @@ function c2Home(ti, extra, near) {
 // Host handover: the host's phone left mid-battle and this phone takes over. It has only what the
 // snapshots carried, so it rebuilds full soldiers from them (where they stand, how hurt they are)
 // and carries on; men's plans start fresh, horses go back to the stables and duels are called off.
+// FIX14: the mountain's neutral men (camps, garrisons, the hound) come over too, each still at his post
+function keepNeutral(o, u) {
+  if (isBeast(o)) { adoptBeast(u, o.post, o.pk); u.bornT = G.T; if (o.pk) u.prey = G.ALLY[o.pk - 1]; return; }
+  Object.assign(u, { neutral: true, post: o.post, pk: o.pk, px: o.px, pz: o.pz, pface: o.pface, tface: o.pface, rest: false });
+  if (o.boss) { const k = u.hp / u.max; u.boss = true; u.max = CROWN26.boss.hp; u.hp = u.max * k; u.dmg = CROWN26.boss.dmg; }
+  o.post.units[o.pk] = u;
+}
+function keepPosts() {
+  for (const b of G.c2.breaks) { if (b.post && b.kind === 'camp' && !b.units.some(u => u && !u.dead)) b.back = G.T + CROWN2.camp.back; } // (a cleared camp fills again)
+  houndResume();
+}
 export function adoptBattle() {
   G.role = 'host';
   const old = G.units.filter(u => !u.dead), byId = new Map(); let maxId = 0;
@@ -118,9 +130,10 @@ export function adoptBattle() {
     const u = mkUnit(o.ti, o.x, o.z, o.kind, human);
     u.id = o.id; u.face = o.face; u.hp = Math.max(1, u.max * clamp(o.hp / (o.max || 1), 0, 1)); u.armour = o.armour || 0;
     if (human && o.weapon) u.weapon = o.weapon;
-    byId.set(u.id, u); maxId = Math.max(maxId, u.id);
+    byId.set(u.id, u); if (o.neutral) { keepNeutral(o, u); continue; } maxId = Math.max(maxId, u.id); // (FIX14: the neutral men keep their own ids)
     if (u.leader) G.teams[u.ti].leader = u;
   }
+  if (G.c2) keepPosts();
   G.teams.forEach((s, i) => { // (a captain who was down when the host left: down here too, back when his time's up)
     if (!s.active || s.leader) return;
     const [x, z] = homeAt(i, 7), L = mkUnit(i, x, z, 'captain', s.human); L.dead = true; L.deadT = 99; L.id = ++maxId; s.leader = L; s.leaderDeadT = Math.max(1, s.leaderDeadT || 0);
