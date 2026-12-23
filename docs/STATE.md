@@ -33,6 +33,7 @@ Last updated: 2026-12-23 (ARMY2, GOLD4, HIT4, HOUND1, FIX14).
 ## On launch26 only (23 Dec), waiting for Arjun's "ship": HOUND1, FIX14
 - HOUND1 (card): the Gatehound replaces the Sceptre at 5:00: Arjun's model, two phases, ghosts, last hit pays 5 points and a level on
   every castle held. `config/hound.js`, `core/sim/hound.js`, `net/houndnet.js`, `render/hound.js`. r_HOUND1, r_HOUND1-join, shot_HOUND1.
+  HOUND2 (same card): gentler on champions after Arjun's playtest (bite 35/2 s, pounce 45 at anyone, charge 60).
 - FIX14 (card): the host leaving a battle no longer crashes it (live bug since F4: neutral men lost). r_FIX14.
 - Old failures, same without these: r_C5b (6), r_AI1 (1), r_F7, r_FIX4, r_NET2 (2), c2bits, r_MATCH1 (stops when a player leaves).
 - Next, each on Arjun's go: WARD1 (castle level 4), DRAGON1 (the god dragon at 8:00, its model is with us), BOSSART (motion sheets

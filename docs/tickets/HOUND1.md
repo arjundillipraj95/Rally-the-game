@@ -31,3 +31,8 @@ Status: built on launch26 23 Dec (Arjun's "go", test site only). NOT on main unt
 ## Done when
 store/r_HOUND1.mjs (roles off, on), r_HOUND1-join.mjs, r_FIX14.mjs, crown2sim and crown2online (roles off, on). r_SCEP1 is gone.
 Look: store/shot_HOUND1.mjs. In computer battles one side alone needed about 40 s; contested fights took 55 to 135 s.
+
+## HOUND2 (23 Dec, Arjun after playing: "The hound felt too strong"; his "Go both")
+Alone with his army a computer champion died in 4 of 6 test fights with most of his men untouched: the pounce picked champions
+and each bite took a tenth of him. Now: bite 35 every 2 s (1.6 s in its rage), pounce 45 at anyone in range and never twice in a
+row, charge 60. Health and warnings unchanged. After it: 1 death in 9 fights; one army alone needs 37 to 82 s.

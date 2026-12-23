@@ -43,7 +43,7 @@ function enter(b, st, more) { b.st = st; b.t0 = G.T; if (more) Object.assign(b, 
 export function houndResume() {
   const b = houndOf(); if (!b || b.st === 'dead') return; const T = G.T;
   if (b.st !== 'crouch' && b.st !== 'scrape' && b.st !== 'dazed') { b.st = 'idle'; b.t0 = T; }
-  Object.assign(b, { sx: b.x, sz: b.z, biteT: T + 1, pounceT: T + 3, chargeT: T + HOUND.charge.first, again: false, howled: true, foe: null });
+  Object.assign(b, { sx: b.x, sz: b.z, biteT: T + 1, pounceT: T + 3, chargeT: T + HOUND.charge.first, howled: true, foe: null });
 }
 
 // how much of a blow the hound takes: a soldier's half, and half as much again while it's dazed
@@ -81,8 +81,9 @@ function think(b, u, dt) {
   const at = F.filter(o => near(b, o) < H.sees).sort((p, q) => near(b, p) - near(b, q)), foe = at[0]; if (!foe) return;
   const caps = at.filter(o => o.leader);
   if (b.rage && T >= b.chargeT) { const far = caps.filter(o => near(b, o) >= H.charge.min).pop(), line = far && chargeLine(b, far); if (line) { enter(b, 'scrape', line); b.chargeT = T + H.charge.every; return; } }
-  if (T >= b.pounceT) { const P = H.pounce, inR = l => l.filter(o => near(b, o) > P.min && near(b, o) < P.range + P.r), pick = inR(caps), men = inR(at), t = pick.length ? pick[(Math.random() * pick.length) | 0] : men[men.length >> 1];
-    if (t) { b.pounceT = T + P.every; b.again = b.rage; aimPounce(b, t); return; } }
+  if (T >= b.pounceT) { const P = H.pounce, inR = l => l.filter(o => near(b, o) > P.min && near(b, o) < P.range + P.r), l = inR(at), t = l[(Math.random() * l.length) | 0]; // (HOUND2: a champion or a man, whoever)
+   
+    if (t) { b.pounceT = T + P.every; aimPounce(b, t); return; } }
   const d = near(b, foe) - HOUND.r - foe.r, want = Math.atan2(foe.x - b.x, foe.z - b.z);
   b.face = turn(b.face, want, dt * H.turn);
   if (d < H.bite.reach && Math.abs(angDiff(b.face, want)) < H.bite.arc) { if (T >= b.biteT) { b.biteT = T + (b.rage ? H.bite.rage : H.bite.every); b.bit = false; b.foe = foe; enter(b, 'bite', { ax: foe.x, az: foe.z }); } return; }
@@ -108,9 +109,7 @@ const DO = {
     for (const o of foes()) if (Math.hypot(o.x - b.ax, o.z - b.az) < P.r + o.r * .5) { const a = Math.atan2(o.x - b.ax, o.z - b.az); strike(u, o, P.dmg, { kb: .01, stun: o.leader ? 0 : P.stun }); if (!o.dead && !(o.iframeT > 0)) push(o, Math.sin(a) * P.push, Math.cos(a) * P.push, 0); }
     enter(b, 'land');
   },
-  land(b, u, t) { if (t < HOUND.pounce.hold) return;
-    if (b.again) { b.again = false; const P = HOUND.pounce, l = foes().filter(o => near(b, o) > 2 && near(b, o) < P.range + P.r), c = l.filter(o => o.leader), o = (c.length ? c : l)[0]; if (o) { aimPounce(b, o); return; } }
-    enter(b, 'idle'); },
+  land(b, u, t) { if (t >= HOUND.pounce.hold) enter(b, 'idle'); },
   howl(b, u, t) {
     const H = HOUND.howl; if (!b.howled && t >= H.t * .35) { b.howled = true; say('houndHowl');
       for (const o of foes()) if (!o.leader && near(b, o) < H.r) { o.slowUntil = G.T + H.slowT; o.slowK = H.slow; }
