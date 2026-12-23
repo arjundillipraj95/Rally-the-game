@@ -92,11 +92,12 @@ function crackLines(g, hot) {
   for (let i = 0; i < 11; i++) line(0, 0, i / 11 * Math.PI * 2 + (r() - .5) * .3, 150 + r() * 90, 11);
 }
 const marks = []; // { m, t0, life, glow }
+const markMat = (t, add) => new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, fog: !add });
 // a picture laid on the ground as it lies: w across, l along `face`, its near edge at (x, z) (from 0) or its middle (.5)
 function lay(t, x, z, w, l, face, from, add) {
   const g = new THREE.PlaneGeometry(w, l, 8, 8), p = g.attributes.position, s = Math.sin(face), c = Math.cos(face);
   for (let i = 0; i < p.count; i++) { const u = p.getX(i), v = p.getY(i) + l * (.5 - from), X = x + u * c + v * s, Z = z - u * s + v * c; p.setXYZ(i, X, terrainMeshY(X, Z) + (add ? .06 : .045), Z); }
-  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, fog: !add }));
+  const m = new THREE.Mesh(g, markMat(t, add));
   m.renderOrder = add ? 2 : 1; m.frustumCulled = false; scene.add(m); return m;
 }
 function keep(M) { marks.push(M); bodyHitStats.marks++; while (marks.length > 14) lose(marks.shift()); }
@@ -106,9 +107,17 @@ export function crackMark(x, z, r) { const f = Math.random() * 6.28, d = r * K.m
   keep({ m: lay(texes().crack, x, z, d, d, f, .5, false), t0: G.T, life: K.marks.crack }); keep({ m: lay(texes().crackGlow, x, z, d, d, f, .5, true), t0: G.T, life: .8, glow: true }); }
 // stones round the circle: up with the blow, down again, left lying
 const N = 72, stones = []; let mesh = null; const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3();
-export function stoneRing(x, z, r) {
+function stoneMesh() {
   if (!mesh) { mesh = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.5, 0), new THREE.MeshLambertMaterial({ color: 0x8a7a66 }), N); mesh.frustumCulled = false; mesh.count = 0; scene.add(mesh); }
-  const n = K.marks.stoneN; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + Math.random() * .25, d = r * (.72 + Math.random() * .38), up = K.marks.stoneUp * (.6 + Math.random() * .6);
+  return mesh;
+}
+// (SMOOTH1) one of each kind of mark, for their programs and pictures to be ready before the first hit (warm.js); not drawn
+export function hitPieces() {
+  const g = new THREE.Group(), T = texes(), geo = new THREE.PlaneGeometry(1, 1); for (const [t, add] of [[T.drag, false], [T.crack, false], [T.crackGlow, true]]) g.add(new THREE.Mesh(geo, markMat(t, add)));
+  const s = stoneMesh(), c = new THREE.InstancedMesh(s.geometry, s.material, 1); g.add(c); return g;
+}
+export function stoneRing(x, z, r) {
+  stoneMesh(); const n = K.marks.stoneN; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + Math.random() * .25, d = r * (.72 + Math.random() * .38), up = K.marks.stoneUp * (.6 + Math.random() * .6);
     stones.push({ x: x + Math.sin(a) * d, z: z + Math.cos(a) * d, a, up, out: .3 + Math.random() * .5, s: .12 + Math.random() * .17, t0: G.T, rot: Math.random() * 6, vr: 6 + Math.random() * 8 }); if (i % 2) dust(x + Math.sin(a) * d, z + Math.cos(a) * d); }
   while (stones.length > N) stones.shift(); bodyHitStats.marks++;
 }

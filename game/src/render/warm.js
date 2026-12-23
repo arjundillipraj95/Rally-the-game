@@ -7,6 +7,7 @@ import { CHAMPS } from '../champions/index.js';
 import { G } from '../core/state.js';
 import { heroesOn, make } from './heroload.js';
 import { warmFar } from './herofar.js';
+import { hitPieces } from './bodyhit.js';
 
 const kept = [], seen = new Set(); // (the materials are kept: a program lives only as long as something uses it)
 let light = null;
@@ -18,10 +19,10 @@ function build(root) {
   root.traverse(o => { for (const m of [].concat(o.material || [])) { kept.push(m); for (const k of ['map', 'normalMap', 'alphaMap', 'roughnessMap', 'metalnessMap', 'emissiveMap']) { const t = m[k]; if (t && t.image && !seen.has(t)) { seen.add(t); renderer.initTexture(t); } } } });
   renderer.compile(root, camera, stage());
 }
-function figure(id, kind, mounted) {
+function figure(id, kind, mounted, tier = 0) {
   const old = G.champs, ti = G.myTi === 0 ? 1 : 0; let h = null;
   G.champs = (old || []).slice(); G.champs[ti] = id;
-  try { h = make({ id: -1, ti, kind, mounted, tier: 0, x: 0, y: 0, z: 0, hp: 1, max: 1, leader: kind === 'captain' }); }
+  try { h = make({ id: -1, ti, kind, mounted, tier, x: 0, y: 0, z: 0, hp: 1, max: 1, leader: kind === 'captain' }); }
   catch (e) { console.warn('warm', id, kind, e.message); } finally { G.champs = old; }
   if (!h) return;
   const top = h.U || h.R.root; scene.remove(top); build(top);
@@ -41,6 +42,8 @@ export function warmMenu() {
   for (const c of Object.values(CHAMPS)) { const rec = c.recruits || [];
     jobs.push(() => figure(c.id, 'captain', false), () => figure(c.id, 'captain', true));
     for (const k of rec) if (k !== 'thrower') jobs.push(() => figure(c.id, k, k === 'cav')); }
+  for (const [id, k] of [['titus', 'foot'], ['titus', 'arch'], ['hrolf', 'ram']]) for (const t of [1, 2]) jobs.push(() => figure(id, k, false, t)); // (ARMY2: upgraded soldiers' looks)
+  jobs.push(() => build(hitPieces())); // (HIT4: the marks a special leaves)
   next();
 }
 export function warmBattle() { try { renderer.compile(scene, camera); } catch (e) { console.warn('warm', e.message); } }

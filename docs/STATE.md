@@ -3,7 +3,19 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-22 (SMOOTH1, LOOK1).
+Last updated: 2026-12-23 (ARMY2, GOLD4, HIT4).
+
+## On the test site, waiting for Arjun's "ship" (built 23 Dec): ARMY2, GOLD4, HIT4
+- ARMY2 (card): no watchtower to buy (`G.wtowers` is Otho's machines' list now), no hidden Horse upgrade; rammers' Iron Head and
+  Roofed Ram (`RAM_TIERS`, rig/ramlook.js). Joined phones now see upgraded soldiers and Otho's men as they are. r_ARMY2.
+- GOLD4 (card): income 3/s + 1.5/s a castle; a side 5+ points ahead is WANTED from 2:00 to 8:00: 150 a champion, 100 each for a
+  castle (`BOUNTY`, sim/bounty.js); held-castle gold paid once, not every tick. r_GOLD4.
+- HIT4 (card, motion sheets): Ram folds and drives back, Eagle's fall to one knee, Thunder Drop bounces (config/bodyhit.js);
+  Titus's basics light and on time; no champion's basic locks a champion. r_HIT4, r_HIT4-join, clip_HIT4.
+- Open, ask him: a visible first upgrade for Titus's archers and Otho's Autootho; do the timed ride-by and pull-off keep their stun?
+- Next, design first: soldiers join your fight (they strike whom you strike, 3 s); the other specials and basics as HIT4.
+- Tests that fail the same on 39ba1d1 (old numbers or set-ups, not regressions): r_FEEL2, r_FEEL4, r_RAM2, r_C3b, r_C3d,
+  r_CASTLE1, r_HROLF1 (Last Round); r_C3k is random.
 
 ## Shipped to main 22 Dec: SMOOTH1 + LOOK1
 - SMOOTH1 (card): shaders built on the menu, soldiers decide 30 times a second (config/smooth.js, sim/cadence.js), men out of the

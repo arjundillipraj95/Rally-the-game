@@ -46,9 +46,9 @@ export function floatText(x, y, z, text, color) { floats.push({ x, y, z, text, c
 export let pows = [];
 // Only one on screen at a time, and only the big moments: a new word replaces the old one unless the old one
 // is fresh and matters more (pri 3: a captain falls, an execution, a gate; 2: armour, unhorsed; 1: your own timing).
-let powQuiet = 0; export function hushPows(sec) { pows = []; powQuiet = performance.now() + sec * 1000; } // (HIT4: a special landing reads clean)
+let powQuiet = 0; export function hushPows(sec) { pows = []; powQuiet = G.T + sec; } // (HIT4: a special landing reads clean)
 export function pow(x, y, z, text, color = '#ffd23a', pri = 2) {
-  if (performance.now() < powQuiet) return;
+  if (G.T < powQuiet && powQuiet - G.T < 3) return;
   const cur = pows[0];
   if (cur && cur.t < .45 && cur.pri > pri) return;
   pows = [{ x, y, z, text, color, t: 0, rot: rnd(-.25, .25), pri }];

@@ -1,4 +1,4 @@
-// FEEL1 (Arjun 25 Nov): Titus's slash, slash, shield bash. Done when: three Attack presses play slash1, slash3 and the
+// FEEL1 (Arjun 25 Nov): Titus's slash, slash, shield bash. Done when: three Attack presses play slash1, attack and the
 // bash (drawn on the block clip, the shield in front); each blow is held to the next press (no idle between them); the
 // bash steps him in further than standing; the bash leans his body in; no page errors. Run from game/.
 import { chromium } from 'playwright';
@@ -28,7 +28,7 @@ const rec = await page.evaluate(async () => {
   out.lean -= spine0 ?? 0; return out;
 });
 const names = [...new Set(rec.clips.map(s => s.split('/')[0].split(':')[1]))];
-ok(names.join() === 'slash1,slash3,shieldBash', 'three presses: slash1, slash3, shield bash', names);
+ok(names.join() === 'slash1,attack,shieldBash', 'three presses: slash1, attack, shield bash', names);
 ok(rec.clips.some(s => s.endsWith('shieldBash/block')), 'the bash is drawn on the block clip (shield in front)', rec.clips.filter(s => s.includes('shieldBash')));
 ok(rec.clips.some(s => s.endsWith('shieldBash/blockIdle')), 'then holds it up (blockIdle)');
 ok(rec.idleBetween === 0, 'each blow is held to the next press (frames of idle between)', rec.idleBetween);
