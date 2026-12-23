@@ -124,6 +124,19 @@ export function netHostTick() {
   session.NET.flush = false;
   netHostSend(false);
 }
+const SNAP = { cut: 3900, max: 6000, arrows: 250, msgs: 600 }; // (characters; ms an arrow or a moment is repeated for)
+function trimSnap(NET, pres, now) {
+  const at = NET.sentAt || (NET.sentAt = new Map()), parts = pres.s.split('|'), A = parts[3] ? parts[3].split(';') : [], key = r => 'a' + r.slice(0, r.indexOf(',')), age = k => { if (!at.has(k)) at.set(k, now); return now - at.get(k); };
+  if (at.size > 400) for (const [k, t] of at) if (now - t > 5000) at.delete(k);
+  const old = A.map(r => age(key(r)) > SNAP.arrows), M = pres.m, oldM = M.map(m => age(m[0]) > SNAP.msgs);
+  let size = JSON.stringify(pres).length, a = A, m = M;
+  const cutA = f => { a = a.filter(r => { const go = size > f.to && f.ok(A.indexOf(r)); if (go) size -= r.length + 1; return !go; }); };
+  cutA({ to: SNAP.cut, ok: i => old[i] });
+  m = M.filter((x, i) => { const go = size > SNAP.cut && oldM[i]; if (go) size -= JSON.stringify(x).length + 1; return !go; });
+  cutA({ to: SNAP.max, ok: () => true });
+  if (a !== A) { parts[3] = a.join(';'); pres.s = parts.join('|'); } pres.m = m;
+  return JSON.stringify(pres);
+}
 export function netHostSend() {
   const NET = session.NET; if (!NET) return;
   NET.lastSend = performance.now();
@@ -136,12 +149,10 @@ export function netHostSend() {
   if (NET.gone && NET.gone.size) pres.gn = [...NET.gone].join(','); // (REJOIN1: seats waiting for their player, so a new host keeps them)
   pres.ht = Math.round(performance.now()); // (P0.7: the host's clock, so phones can space snapshots as they were sent, not as they arrived)
   let json = JSON.stringify(pres);
-  while (json.length > 3900) { // trim arrows first, then messages
-    const parts = pres.s.split('|'), a = parts[3].split(';');
-    if (a.length && a[0]) { a.shift(); parts[3] = a.join(';'); pres.s = parts.join('|'); }
-    else if (pres.m.length) pres.m = pres.m.slice(1); else break;
-    json = JSON.stringify(pres);
-  }
+  // (FIX15) a big battle's snapshot is cut to size: first the arrows and the moments every phone has had time to read (SNAP;
+  // a phone reads only the newest snapshot, so one sending isn't enough), then new arrows. A new moment is never cut: from
+  // about 7:30 the men alone fill it, and joined phones got no hits, specials or calls at all.
+  if (json.length > SNAP.cut) json = trimSnap(NET, pres, performance.now());
   NET.lastSize = json.length;
   if (G.state === 'end' && G.c2 && performance.now() - (NET.storyAt || 0) > 1000) { NET.storyAt = performance.now(); try { pres.story = tlPack(); } catch (e) {} } // (the results' record, once a second: every phone shows the host's)
   NET.room.presence(pres).catch(() => {});
