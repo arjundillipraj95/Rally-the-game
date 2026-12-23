@@ -57,6 +57,8 @@ import { drawUlt } from './ultfx.js'; // (ULTFX1)
 import { drawArmy } from './armyfx.js'; // (FX1b)
 import { drawSpecial } from './specialfx.js'; // (FX1c)
 import './momentfx.js'; // (FX1d)
+import { wanted } from '../core/sim/bounty.js'; // (GOLD4)
+import { BOUNTY } from '../config.js';
 import { raging } from '../core/sim/rage.js'; // (READ1: the bar's status icons)
 import { drawScutum } from './scutumfx.js';
 import { drawTestudo } from './testudofx.js';
@@ -151,6 +153,7 @@ export function drawOverlay(opts) {
       const st = player.st ?? STAMINA.max; if (player.duelId && st < STAMINA.max - 1) thin(st / STAMINA.max, st < STAMINA.low ? '#e0703a' : '#f2dc8a');
       if (player.mounted) thin(Math.max(0, player.horseHp) / horseMax(G.myTi), BAR.mount); // (BAR1: your mount)
       thin(xpShare(G.myTi), '#9fd8ff'); drawLevel(ctx, sx - w / 2 - 10, sy + 3, G.myTi, true); // (C1b: XP and level)
+      if (wanted(G.myTi)) wantedTag(sx, sy - 5, false); // (GOLD4)
     } // (BAR1: armour is the grey end of the health bar)
   }
   if (G.state === 'play') {
@@ -181,6 +184,7 @@ export function drawOverlay(opts) {
             ctx.fillStyle = '#ffcf3a'; ctx.font = '800 10px "Barlow Semi Condensed", sans-serif'; ctx.fillText('+2', bx, by + 3.5); ctx.font = '800 12px "Barlow Semi Condensed", sans-serif';
           } }
       }
+      if (u.leader && wanted(u.ti)) wantedTag(sx + w / 2 + 5, sy + 2, foe, true); // (GOLD4: a price on his head)
       if (G.mode === 'dm' && u.leader && u.ti === G.bounty) {
         ctx.font = 'italic 16px Bangers, Impact, sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.6)';
         ctx.strokeText('BOUNTY', sx, sy - 20); ctx.fillStyle = '#ffcf3a'; ctx.fillText('BOUNTY', sx, sy - 20);
@@ -203,6 +207,18 @@ export function drawOverlay(opts) {
   drawMini();
 }
 
+// (GOLD4) WANTED over a champion of the leading side: a strip of parchment nailed at the top; an enemy's shows the price
+const PARCH = '#ecd9a4', INK = '#3a2412';
+function wantedTag(sx, sy, foe, beside = false) { // (beside: its left edge at sx, level with his bar: over the name it hid under the Challenge button)
+  const t = foe ? `WANTED ${BOUNTY.kill}` : 'WANTED'; ctx.save();
+  ctx.font = `${beside ? 13 : 15}px Bangers, Impact, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const w = ctx.measureText(t).width + 10, h = beside ? 15 : 17; ctx.translate(beside ? sx + w / 2 : sx, beside ? sy : sy - h / 2); ctx.rotate(-.03);
+  ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(-w / 2 + 1.5, -h / 2 + 1.5, w, h);
+  ctx.fillStyle = PARCH; ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(w / 2, -h / 2 - 1); ctx.lineTo(w / 2 - 1.5, 0); ctx.lineTo(w / 2, h / 2); ctx.lineTo(-w / 2 + 1, h / 2 + 1); ctx.lineTo(-w / 2 + 2, 1); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = foe ? '#a8231a' : INK; ctx.fillText(t, 0, .5);
+  ctx.restore();
+}
 // Comic sound words: a spiky burst that pops in big, settles, then fades.
 function drawPows() {
   const me = G.player, head = me && !me.dead ? proj(me.x, (me.y || 0) + 3.4, me.z) : null; // (READ1: never over your champion)
@@ -452,6 +468,7 @@ function drawMini() {
     const ally = !isEnemyTi(u.ti, G.myTi), r = u.human ? 11 : 10; // (BS4: a face for each captain, his champion's initial, upright)
     mctx.beginPath(); mctx.arc(u.x * k, u.z * k, r, 0, Math.PI * 2); mctx.fillStyle = TEAMS[colorOf(u.ti)].css; mctx.fill();
     mctx.lineWidth = ally ? 3 : 2; mctx.strokeStyle = ally ? '#ffffff' : 'rgba(10,8,6,.9)'; mctx.stroke();
+    if (!ally && wanted(u.ti)) { mctx.beginPath(); mctx.arc(u.x * k, u.z * k, r + 3, 0, Math.PI * 2); mctx.lineWidth = 2.5; mctx.strokeStyle = '#ffcf3a'; mctx.stroke(); } // (GOLD4: a gold ring: a price on him)
     mctx.save(); mctx.translate(u.x * k, u.z * k); mctx.rotate(-(cam.yaw + Math.PI)); mctx.fillStyle = '#fff'; mctx.font = '900 12px Inter, sans-serif'; mctx.textAlign = 'center'; mctx.textBaseline = 'middle';
     const fi = faceImage(champOf(u.ti).id); // (MENU1: his champion's face, ringed in his army's colour; the initial until it loads)
     if (fi) { mctx.beginPath(); mctx.arc(0, 0, r - 2, 0, Math.PI * 2); mctx.clip(); mctx.drawImage(fi, -(r - 2), -(r - 2), 2 * (r - 2), 2 * (r - 2)); }

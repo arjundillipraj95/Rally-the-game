@@ -51,7 +51,7 @@ export const CROWN = {
   castleTake: 2.2, // (a castle takes this much longer to capture than a village)
   carrierSlow: .85, wallR: 17.5, gateHp: 1000, // (the arena's wall and its four gates)
   lateJoin: 120, // (a friend, or the next searcher, can still take over a computer captain in its first two minutes)
-  tower: { build: 4, hp: 260, max: 2, reach: 2.2, volley: 3, every: 4.6, range: 22, arrow: 12, jitter: .45 }, // (a watchtower, once built, looses 3 arrows at the nearest enemy every 4.6 s, twice an archer's reload: from above, so a plain shield doesn't stop them (a shield wall does); a lone soldier lasts about three volleys)
+  tower: { build: 4, reach: 2.2 }, // (ARMY2: the watchtower is gone; Otho's machines use these: build s, a man's reach to hit one)
   cgateW: 6.4, // (every castle gateway's width, GATES2: a rider with a soldier each side fits. CASTLE1: gate health, fortify and archers are CASTLE26's)
 };
 // The Crown (the mountain). A terraced
@@ -76,7 +76,7 @@ export const CROWN2 = {
   safeR: 9.6, safe: { dmg: 45, heal: 18, shield: 3, boost: 1.3, boostT: 4 }, // (home: enemies inside burn, yours heal; after you step out you're untouchable shield s and quicker for boostT s. F7: safeR is the yard inside the walls, was 15)
   yard: { r: 10.5, open: 10, h: 2.5, post: 3.6 }, // (F7: each home is a courtyard, walls r m round its middle, open at the front `open` m wide toward the keep; h: wall height, post: the two posts at the opening)
   base: 5, perCastle: 5, perVillage: 3, startSquad: ['foot', 'foot', 'foot', 'arch', 'arch'],
-  income: 2, gold: { castle: 1, village: 1 }, startGold: 150, // (GOLD1, Arjun 15 Nov: 2/s base (was 6), +1/s a castle held (was 2), 150 a capture (was 200))
+  income: 3, gold: { castle: 1.5, village: 1 }, startGold: 150, // (GOLD1, Arjun 15 Nov: 2/s base (was 6), +1/s a castle held (was 2), 150 a capture (was 200)) (GOLD4, Arjun 23 Dec: 3/s base, 1.5/s a castle: players kept running out)
   bonus: { castle: 150, village: 100 }, steal: { castle: .1, village: .05 },
   take: { village: 7, villageFort: 11, castle: [10, 14, 18] }, villageFort: 80, // (seconds to take: a village; a castle at level 1, 2, 3)
   // the neutral garrisons (F4): a castle's guards and a jungle camp's bandits are real soldiers, 3 footmen and 2 archers,
@@ -118,6 +118,9 @@ export const CROWN2 = {
 // (GOLD2, Arjun 25 Nov) gold for kills, to the killer's army: a champion 50; a soldier 20 when your champion lands the
 // blow, 8 when your soldiers do; an enemy champion's mount (horse or wolf) 20. byT: s a blow on a mount still credits its killer.
 export const KILLGOLD = { champ: 50, byChamp: 20, soldier: 8, mount: 20, byT: 4 };
+// (GOLD4, Arjun 23 Dec) the bounty on the leaders (core/sim/bounty.js): between `from` and `until` s, a side `lead`
+// points ahead of the next: its champions pay `kill`, its castles `castle` to every army of the side that takes one
+export const BOUNTY = { from: 120, until: 480, lead: 5, kill: 150, castle: 100, callGap: 60 };
 export const RATING = { w: { pts: .35, kda: .25, army: .25, team: .15 }, avg: 6, assistT: 10, coverT: 5, objR: 30, recruitX: .5, assistX: .5, coverX: .1 };
 
 export const CROWN26 = {
@@ -162,7 +165,7 @@ export const CASTLE26 = {
   // (CASTLE5) a capture pays `side` gold to every other army on the taker's side too; an attack beaten off (a plate
   // broken or the circle started, then no enemy within the turret's range for `heldAfter` s) pays the defenders `held`
   // each; an attack (a gate hit, the circle started, the turret on a champion) warns the owners, once in `alertGap` s
-  moment: { side: 80, held: 60, heldAfter: 8, alertGap: 20 },
+  moment: { side: 80, held: 60, heldAfter: 8, heldGap: 20, alertGap: 20 },
   // (CASTLE7) a champion's wait to come back, by the match clock ([s, wait s], straight lines between: about 6 s early,
   // 20 s late, Arjun 16 Nov); he comes back at his side's castle nearest where he fell unless it was attacked in `calm` s
   // (CASTLE8) the nexus: health; points to the side that breaks it; its owners' morale -morale at once and no higher than
@@ -220,7 +223,7 @@ export const KINDS = ['captain', 'foot', 'arch', 'thrower', 'sword', 'cav', 'ram
 // herald there (they still happen, and show in the results). Castles, the Crown, the war chest and the
 // last stands are the beats that move the plan, so they keep their voice.
 export const CALM = {
-  quiet: new Set(['fortUp', 'towerUp', 'towerDown', 'rout', 'armourOn', 'duelNo', 'duelDraw', 'duelBroken', 'gateRepaired', 'bounty', 'bountyClaimed', 'flagTaken', 'pointCaptured', 'tickets0']),
+  quiet: new Set(['fortUp', 'rout', 'armourOn', 'duelNo', 'duelDraw', 'duelBroken', 'gateRepaired', 'bounty', 'bountyClaimed', 'flagTaken', 'pointCaptured', 'tickets0']),
   herald: new Set(['c2chestSoon', 'c2chestUp', 'c2nightSoon', 'c2night', 'c2crack', 'start', 'first', 'castleDown', 'chestSoon', 'chestTaken', 'crownTaken', 'lastStand', 'last']),
   heraldGap: 20000, // (in the Crown the herald speaks at most this often)
   bubbles: 1, bubbleGap: 5, // (speech bubbles: one at a time, and a longer pause between)
@@ -248,7 +251,13 @@ export const PLACES = { thrower: 5, cav: 2, ram: 2 }; // (C2b: a mounted swordsm
 // (HROLF1) the rammers as drawn: the second man `gap` beside the first, the ram at their hands (`y` from his hips, `s` its
 // size), thrust `thrust` forward when they strike
 export const RAMMERS = { gap: .95, y: -.2, s: .85, thrust: .45 };
-export const RAM_TIERS = [{ hp: INF * 2, dmg: HIT, reach: 1.6, cd: 2.5, spd: 4.5, r: .9, block: 0, name: 'Rammers' }]; // (HROLF1: no upgrades yet)
+// (ARMY2, Arjun 23 Dec: every soldier has two upgrades) the rammers' tiers (ram1 + ram2): Iron Head (after a run-up of
+// `run` m his first blow on a gate or palisade does x`x`) -> Roofed Ram (+50% health, arrows do `roof` of their damage)
+export const RAM_TIERS = [
+  { hp: INF * 2, dmg: HIT, reach: 1.6, cd: 2.5, spd: 4.5, r: .9, block: 0, name: 'Rammers' },
+  { hp: INF * 2, dmg: HIT, reach: 1.6, cd: 2.5, spd: 4.5, r: .9, block: 0, iron: { x: 2, run: 6 }, name: 'Rammers (Iron Head)' },
+  { hp: INF * 2 * 1.5, dmg: HIT, reach: 1.6, cd: 2.5, spd: 4.5, r: .9, block: 0, iron: { x: 2, run: 6 }, roof: .5, name: 'Rammers (Roofed Ram)' },
+];
 
 // Footman's 3 tiers: sword & shield -> spear, javelin & a better shield -> heavier armor & hp.
 // Index = number of foot upgrades bought (foot1 + foot2), so 0/1/2.
@@ -527,10 +536,10 @@ export const UPGRADES = [
   { id: 'sw2', name: 'Mail', desc: 'Swordsmen: +30% health, +15% damage, a better block', cost: [200] },
   { id: 'cav1', name: 'Lances', desc: 'Cavalry: a lance charge, +40% charge damage, +10 horse health', cost: [110] },
   { id: 'cav2', name: 'Barding', desc: 'Cavalry: horse health +50%, harder to hit at a gallop', cost: [200] },
+  { id: 'ram1', name: 'Iron Head', desc: 'Rammers: the first blow on a gate after a run-up hits twice as hard', cost: [110] }, // (ARMY2)
+  { id: 'ram2', name: 'Roofed Ram', desc: 'Rammers: +50% health, arrows do half damage', cost: [200] },
   { id: 'aura',  name: 'Aura',     desc: 'Bigger, stronger aura',                                   cost: [80, 140, 220] },
-  { id: 'horse', name: 'Horse',    desc: 'Tougher, faster, back sooner',                             cost: [80, 140, 220] },
   { id: 'arm',   name: 'Armour',   desc: 'Your captain: plate that soaks most of each blow. Never mends, buy it again', cost: [70] },
-  { id: 'tower', name: 'Watchtower', desc: 'The Crown: a tower where you stand that sees far through the fog. Two per side; the enemy can hack it down', cost: [60] },
   { id: 'fort',  name: 'Fortify',  desc: 'Your castle: a palisade, then gates only your men can pass and gate towers that shoot. A broken gate can be mended', cost: [110, 170] },
 ];
 // Fortify (bought for the castle, shared by everyone in it): a palisade ring of r with two open gates

@@ -122,6 +122,18 @@ export function shieldTick(u, dt) {
   }
   if (u.guardUp) u.blockT = Math.max(u.blockT, .1);
 }
+// (ARMY2, Arjun 23 Dec) the Iron Head: after a run-up of `run` m (the last few steps count: he must not have stood a
+// second and a half) the first blow on a gate or palisade does x`x`. ramRun runs every step for every rammer.
+export function ramRun(u, dt) {
+  const v = Math.hypot(u.vx, u.vz);
+  if (v > 2.5) { u.runM = (u.runM || 0) + v * dt; u.runT = G.T; } else if (G.T - (u.runT ?? -9) > 1.5 && !(u.swing > 0)) u.runM = 0;
+}
+export const ironUp = u => !!u.iron && (u.runM || 0) >= u.iron.run;
+function ironHead(u, tg) {
+  if (!ironUp(u) || !tg || !tg.wall) return 1;
+  u.runM = 0; fx('fxmsg', { k: 'fxiron', u, q: `${(tg.wall.x).toFixed(1)},${(tg.wall.z).toFixed(1)}` });
+  return u.iron.x;
+}
 export function resolveSwing(u) {
   const pend = u.pending; let tg = pend.target; u.pending = null;
   const mult = (pend.mult || 1) * (pend.tired ? STAMINA.tiredMult : 1);
@@ -136,7 +148,7 @@ export function resolveSwing(u) {
     }
     return;
   }
-  const su = u.kind === 'ram' ? Object.assign(Object.create(u), { dmg: u.dmg * STATS.ram.structX }) : u; // (HROLF1: the rammers, x3 on what is built)
+  const su = u.kind === 'ram' ? Object.assign(Object.create(u), { dmg: u.dmg * STATS.ram.structX * ironHead(u, tg) }) : u; // (HROLF1: the rammers, x3 on what is built)
   if (tg && tg.wall) { hitWall(su, tg.wall); return; }
   if (tg && tg.tower) { hitTower(su, tg.tower); return; }
   if (tg && tg.brk) { c2Hit(su, tg.brk); return; } // (C5: a soldier's blow on the nexus or the chest)

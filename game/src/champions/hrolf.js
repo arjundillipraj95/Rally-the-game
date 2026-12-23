@@ -24,7 +24,7 @@ export default {
   combo: { sweep: { arc: 2 * Math.PI / 3, n: 6 }, bash: true, stun: .3 },
   mount: { kind: 'horse', hp: 250, spd: 10 }, // Gristle: health, m/s riding (his ride-by is the boar's ram)
   army: { sword: { name: 'Axemen', tiers: ['Bóndi', 'Hirðmaðr', 'Hersir'], role: 'Axes and round shields: the shield-bash, then mail' },
-    ram: { name: 'Rammers', tiers: ['Rammers'], role: 'Two men and a ram: 3x on gates, walls, the nexus, towers and stone throwers' } },
+    ram: { name: 'Rammers', tiers: ['Rammers', 'Iron Head', 'Roofed Ram'], role: 'Two men and a ram: 3x on gates, walls, the nexus and stone throwers' } },
   recruits: ['sword', 'ram'],
   tiers: { sword: [{ name: 'Bóndi' }, { name: 'Hirðmaðr', bash: true, pursuit: false }, { name: 'Hersir', bash: true, pursuit: false }] },
   armySpdMin: .95, // (his men lose at most 5% of their pace for his slow feet, so his army keeps up)

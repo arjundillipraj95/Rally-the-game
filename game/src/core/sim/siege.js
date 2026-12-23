@@ -22,7 +22,8 @@ export function siegeTick() {
     const near = G.units.some(u => !u.dead && !u.neutral && allianceOf(u.ti) >= 0 && allianceOf(u.ti) !== h.owner && Math.hypot(u.x - h.x, u.z - h.z) < CASTLE26.turret.range);
     if (near) { h.calmT = G.T; continue; }
     if (h.siege != null && G.T - (h.calmT ?? h.siege) >= M().heldAfter) {
-      h.siege = null; for (const i of sideArmies(h.owner)) G.teams[i].gold += M().held;
+      h.siege = null; h.calmT = G.T; if (G.T - (h.heldT ?? -99) < M().heldGap) continue; // (GOLD4: once an attack: the circle still emptying began a new siege every tick and paid every tick)
+      h.heldT = G.T; for (const i of sideArmies(h.owner)) G.teams[i].gold += M().held;
       say('castleHeld', h.owner, h.id, M().held); fx('netFlush');
     }
   }

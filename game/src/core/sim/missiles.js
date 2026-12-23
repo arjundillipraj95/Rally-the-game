@@ -83,6 +83,7 @@ export function arrowHit(a, b) {
   if (shields.length) { const S = coverOf(b, a.x0 ?? b.x - (a.vx || 0), a.z0 ?? b.z - (a.vz || 0)); if (S) { blockedBy(S, b, a.shooter, dmg); return; } } // (C3c: the Shield of Cassius stops it, castle shots too)
   if (shooter && shooter.fireArrows && b.kind === 'thrower') dmg *= 3; // (C4: Agni Villalar's fire arrows on siege engines)
   if (shooter && shooter.fabri && (b.kind === 'thrower' || b.kind === 'ram')) dmg *= shooter.structX; // (OTHO4: fabri bolts on siege engines)
+  if (b.roof && !a.bolt && !a.javelin) dmg *= b.roof; // (ARMY2: arrows on the Roofed Ram)
   if (!a.javelin && !a.turret && !a.champ && b.kind === 'foot' && !(shooter && shooter.fabri)) dmg *= COUNTER.mult; // (C1d the counter rule: soldiers' arrows on infantry; RANGE1: not a champion's)
   if (b.mounted) { horseDamage(b, dmg, a.shooter || a); return; } // (C1d: a mounted champion's horse takes every arrow)
   let blocked = false;
@@ -102,7 +103,7 @@ export function arrowHit(a, b) {
   if (a.storm && b.leader) fx('fxmsg', { k: 'fxvhit', u: b, a: a.shooter }); // (FX3: a storm arrow on a champion is felt, as a volley's)
   const sh = a.shooter;
   if (b.hp <= 0) b.howBy = a.javelin ? 'jav' : 'arrow';
-  if (b.hp <= 0 && (a.neutral || a.plunge || a.bolt)) b.cause = a.neutral ? 'garrison' : a.bolt ? 'ballista' : 'tower';
+  if (b.hp <= 0 && (a.neutral || a.turret || a.bolt)) b.cause = a.neutral ? 'garrison' : a.bolt ? 'ballista' : 'tower';
   if (b.hp <= 0) die(b, a.neutral ? null : sh && !sh.dead && !sh.tower ? sh : { ti: a.ti, human: false, leader: false }, Math.atan2(b.x - a.x0, b.z - a.z0));
 }
 // Missile volley: every archer with a target in range fires immediately, and every javelin-ready

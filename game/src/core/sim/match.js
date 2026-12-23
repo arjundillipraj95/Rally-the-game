@@ -5,7 +5,7 @@ import { G, colorOf, activeArmies, activeFrom, gateOff, ARMIES, rules, matchTime
 import { groundY, gatePos, makeLayout, clamp, rnd } from '../world.js';
 import { buildNav } from '../nav.js';
 import { fx, say } from './util.js';
-import { applyCastleGates, applyPlazaWall, archTier, throwerTier, c2Begin, footTier, freshGates, horseMax, plateHp, initForts, makeCtrlPoints, makeHolds, moveToward, speedOf } from './step.js'; // (later files: through the entry, so files still load in the old order)
+import { applyCastleGates, applyPlazaWall, archTier, ramTier, throwerTier, c2Begin, footTier, freshGates, horseMax, plateHp, initForts, makeCtrlPoints, makeHolds, moveToward, speedOf } from './step.js'; // (later files: through the entry, so files still load in the old order)
 import { assignChamps, champOf, myChamp } from '../../champions/index.js';
 import { applyChamp } from '../../champions/stats.js';
 import { inflHp } from '../../champions/influence.js';
@@ -20,11 +20,11 @@ export const champWeapon = (ti, w) => { const ws = champOf(ti).weapons; return w
 export function newTeams(humans, active = activeFrom([0, 0, 0, 0])) {
   return Array.from({ length: ARMIES }, (_, i) => ({ points: 100, tickets: rules().tickets, caps: 0, ctrlScore: 0, gold: isC2() ? CROWN2.startGold : Math.round(ECON.startGold * rules().gold), alive: true, lvl: 1, xp: 0, plan: null, leaderDeadT: 0, recruitT: rnd(2, 6), thinkT: 0,
     human: !!humans[i], active: !!active[i], order: 'follow', holdPt: null, morale: 100, rally: 0, routT: 0, focus: null, towerT: rnd(0, 1.4), leader: null,
-    up: { foot1: 0, foot2: 0, arch1: 0, arch2: 0, thr1: 0, thr2: 0, sw1: 0, sw2: 0, cav1: 0, cav2: 0, aura: 0, horse: 0, arm: 0, fort: 0 }, armBuys: 0, arrowHits: 0, shieldwallT: 0, volleyCd: 0, upT: rnd(20, 40) }));
+    up: { foot1: 0, foot2: 0, arch1: 0, arch2: 0, thr1: 0, thr2: 0, sw1: 0, sw2: 0, cav1: 0, cav2: 0, ram1: 0, ram2: 0, aura: 0, arm: 0, fort: 0 }, armBuys: 0, arrowHits: 0, shieldwallT: 0, volleyCd: 0, upT: rnd(20, 40) }));
 }
 export function mkUnit(ti, x, z, kind, human = false) {
   const st = STATS[kind];
-  const tier = kind === 'foot' || kind === 'captain' ? footTier(ti) : kind === 'arch' ? archTier(ti) : kind === 'thrower' ? throwerTier(ti) : 0;
+  const tier = kind === 'foot' || kind === 'captain' ? footTier(ti) : kind === 'arch' ? archTier(ti) : kind === 'thrower' ? throwerTier(ti) : kind === 'ram' ? ramTier(ti) : 0; // (ARMY2: ramTier)
   const base = kind === 'foot' || kind === 'arch' || kind === 'thrower' || kind === 'ram' ? unitRow(ti, kind, tier) : st; // (HROLF1: and his rammers) // (C3a: his champion's soldiers) (C2: and his stone throwers)
   const capB = kind === 'captain' ? CAPTAIN_TIERS[tier] : null;
   const u = { id: ++G.uid, ti, kind, leader: kind === 'captain', human, isMe: human && ti === G.myTi && G.role !== 'client', remote: human && ti !== G.myTi,
@@ -46,6 +46,7 @@ export function mkUnit(ti, x, z, kind, human = false) {
   if (kind === 'arch') u.fireArrows = !!base.fireArrows; // (C4: her Agni Villalar)
   if (kind === 'foot' || kind === 'arch') tagMen(u, tier); // (OTHO4: Autootho, fabri)
   if (kind === 'thrower') { u.fire = !!base.fire; u.stones = 0; u.throwT = -9; } // (C2: fire pots; stones thrown; the arm's last swing)
+  if (kind === 'ram') { u.iron = base.iron || null; u.roof = base.roof || 0; } // (ARMY2)
   if (kind === 'sword') setSword(u); // (C2b: his champion's swordsman line)
   if (kind === 'cav') { u.kind = 'sword'; setSword(u); giveHorse(u); } // (C2b: raised straight onto a horse (tests, garrisons))
   G.units.push(u); return u;

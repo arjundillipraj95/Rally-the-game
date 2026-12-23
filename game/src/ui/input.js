@@ -237,7 +237,7 @@ export function bindInput(actions) {
     if (e.code === 'KeyU') upOpen(!inp.upIsOpen);
     if (e.code === 'KeyG') { const t = $('shoutTray'); t.hidden = !t.hidden; $('shoutBtn').classList.toggle('open', !t.hidden); }
     const up = ['Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9'].indexOf(e.code);
-    if (up >= 0) A.upgrade(['foot1', 'foot2', 'arch1', 'arch2', 'aura', 'horse', 'fort'][up]);
+    if (up >= 0) A.upgrade(['foot1', 'foot2', 'arch1', 'arch2', 'ram1', 'ram2', 'fort'][up]);
     if (e.code === 'KeyH') A.ride();
     if (e.code === 'Digit1') A.recruit('foot'); if (e.code === 'Digit2') A.recruit('arch');
   });

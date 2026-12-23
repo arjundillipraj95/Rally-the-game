@@ -78,7 +78,8 @@ const place = id => esc((G.holds && G.holds[id] && G.holds[id].name) || 'a villa
 export function feedLine(k, a) {
   switch (k) {
     case 'c2capPoint': { const cap = G.teams[a[0]] && G.teams[a[0]].leader && (a[2] || 1) > 1; return cap ? `${who(a[0])} cut down ${who(a[1])} <i>+${a[2]}</i>` : `${who(a[0])}'s men got ${who(a[1])} first <i>+${a[2] || 1}</i>`; }
-    case 'capDown': return a[1] != null && a[1] >= 0 && a[1] !== a[0] ? `${who(a[1])} cut down ${who(a[0])}` : `${who(a[0])} fell`;
+    case 'capDown': return a[1] != null && a[1] >= 0 && a[1] !== a[0] ? `${who(a[1])} cut down ${who(a[0])}${a[2] ? ` <i>bounty +${a[2]}</i>` : ''}` : // (GOLD4)
+       `${who(a[0])} fell`;
     case 'castleDown': return `${who(a[0])}'s castle fell${a[1] != null && a[1] >= 0 ? ` to ${who(a[1])}` : ''}`;
     case 'holdTaken': return `${side(a[0])} took ${place(a[2])}`;
     case 'chestTaken': return `${side(a[0])} took the Sceptre`;
@@ -102,8 +103,6 @@ export function feedLine(k, a) {
     case 'tickets0': return `${who(a[0])} is out of tickets`;
     case 'lmsRing': return 'The ring closes: no more coming back';
     case 'crownTaken': return `${who(a[0])} grabbed the Crown`;
-    case 'towerUp': return `${who(a[0])} built a watchtower`;
-    case 'towerDown': return a[1] >= 0 ? `${who(a[1])} hacked down ${who(a[0])}'s watchtower` : `${who(a[0])}'s watchtower fell`;
     case 'plazaGate': return `${who(a[1])} broke a plaza gate`;
     case 'castleRepair': return `${who(a[0])} repaired a gate of ${esc((G.holds && G.holds[a[1]] && G.holds[a[1]].name) || 'a castle')}`;
     case 'castleFort': return `${who(a[0])} fortified ${esc((G.holds && G.holds[a[1]] && G.holds[a[1]].name) || 'a castle')}`;

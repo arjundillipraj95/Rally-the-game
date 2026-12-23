@@ -5,7 +5,9 @@
 import { G } from '../core/state.js';
 import { SOLDFX } from '../config/soldfx.js';
 import { champOf } from '../champions/index.js';
-import { spark } from './effects.js';
+import { spark, shockwave } from './effects.js';
+import { bus } from '../core/state.js';
+import { cam } from './camera.js';
 import { groundY } from '../core/world.js';
 
 const seen = new WeakMap();
@@ -34,3 +36,12 @@ export function soldierFx() {
     s.sw = sw;
   }
 }
+// (ARMY2) the Iron Head's first blow after a run-up: a deep boom, the gate's iron and splinters flying, a ring, and the
+// ground felt near by. Every phone, from the rules' 'fxiron' (q: the spot on the gate)
+bus.on('fxmsg', e => {
+  if (!e || e.k !== 'fxiron' || !e.u) return; const [x, z] = String(e.q || '').split(',').map(Number); if (!isFinite(x) || !isFinite(z)) return;
+  const gy = groundY(x, z), k = SOLDFX.iron, mx = (x + e.u.x) / 2, mz = (z + e.u.z) / 2, me = G.player;
+  spark(mx, gy + 1.2, mz, '#ffd07a', k.sparks); spark(mx, gy + 1.1, mz, '#b08a5a', k.wood); spark(mx, gy + .3, mz, '#cdbb9a', k.wood); shockwave(mx, mz, k.ring, 0xffe0a8);
+  bus.emit('sfx', { name: 'ramBoom', x, z }); soldierFxStats.iron = (soldierFxStats.iron | 0) + 1;
+  if (me && Math.hypot(me.x - x, me.z - z) < k.near) cam.shake = Math.max(cam.shake || 0, k.shake);
+});

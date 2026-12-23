@@ -18,6 +18,7 @@ import { spearman } from '../champions/army.js';
 import { champOf, CHAMPS } from '../champions/index.js';
 import { warHorse, cloneHorse } from './warhorse.js';
 import { tierLook, archerQuiver } from './rig/tierlook.js';
+import { ramLook } from './rig/ramlook.js'; // (ARMY2)
 import { loadChampGear, champGear, champHorse, horseNamed, archerBow } from './rig/champgear.js';
 import { gripHands } from './rig/hands.js'; // (HAND2)
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -141,7 +142,7 @@ export function make(u) {
   const cg = own ? champGear(R, cl) : null; if (own) gripHands(R, cl, cg); // (C4i: her bow and arrows, her clip names) (HAND2: held in a closed grip)
   let R2 = null; if (rm) { // (HROLF1) the second man beside the first, the ram at their hands between them; he moves as the first does (heroes.js)
     R2 = rigClip(rm, { team, weapon: 'sword', pack: { noShield: true, noHelmet: true, swordRaw: new THREE.Group() } }); R2.root.position.set(RAMMERS.gap, 0, 0); R.root.add(R2.root);
-    const log = SRC.champShields.ram_hrolf ? SRC.champShields.ram_hrolf.clone(true) : null; if (log) { log.position.set(RAMMERS.gap / 2, RAMMERS.y, 0); log.scale.setScalar(RAMMERS.s); R.root.add(log); R.ramLog = log; }
+    const log = SRC.champShields.ram_hrolf ? SRC.champShields.ram_hrolf.clone(true) : null; if (log) { log.position.set(RAMMERS.gap / 2, RAMMERS.y, 0); log.scale.setScalar(RAMMERS.s); R.root.add(log); R.ramLog = log; ramLook(R, log, u.tier | 0, team); } // (ARMY2: the iron head, the roof)
   }
   R.root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
   if ((u.auto && !au) || (u.fabri && !abOwn)) woodTint(R.root, u.auto ? .7 : .25); // (OTHO4: stand-ins, only if their models failed)

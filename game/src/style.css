@@ -31,6 +31,7 @@
   .tp b{font-weight:400;font-size:17px;font-style:italic;text-align:right;font-variant-numeric:tabular-nums;}
   .tp.out{opacity:.35;}
   .tp.me b{color:var(--gold);}
+  .tp.wanted .bar{box-shadow:0 0 0 1.5px #ffcf3a;} .pip.wanted{box-shadow:0 0 0 2px #ffcf3a,0 0 8px #ffcf3a;} /* (GOLD4: a price on them) */
   #clock{left:50%;top:8px;transform:translateX(-50%);padding:6px 16px;display:flex;align-items:center;gap:8px;font-size:18px;font-style:italic;white-space:nowrap;}
   .pip{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;border:2px solid rgba(0,0,0,.4);}
   .pip.out{background:#555!important;color:#999;}

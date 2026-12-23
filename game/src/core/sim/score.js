@@ -1,6 +1,7 @@
 // Battle rules: death, castles falling, scores, the end of a match, control points.
 import { respawnTime } from './respawn.js'; // (CASTLE7)
-import { CROWN2, LAUNCH, TEAMS, MORALE, RALLY, CAPKILL_SLOW, CTRL, LAST, KILLGOLD } from '../../config.js';
+import { CROWN2, LAUNCH, TEAMS, MORALE, RALLY, CAPKILL_SLOW, CTRL, LAST, KILLGOLD, BOUNTY } from '../../config.js';
+import { wanted } from './bounty.js'; // (GOLD4)
 import { G, bus, isEnemyTi, colorOf, activeArmies, rules, matchTime, isC2 } from '../state.js';
 import { rnd } from '../world.js';
 import { fx, say, sound } from './util.js';
@@ -16,7 +17,7 @@ export function die(u, killer, ang, launch = 0) {
   if (u.neutral) { if (!(u.shieldT > G.T)) dieNeutral(u, killer, ang, launch); return; }
   // (F5) what he fell to, for the card on his own phone: a captain's weapon, a captain's men, or the mountain
   const how = u.execBy ? 'exec' : u.cause === 'garrison' || u.cause === 'tower' ? u.cause : u.cause === 'enemy home' ? 'home' : u.cause ? 'fall' : u.howBy || (!killer ? 'fall' : killer.leader ? (killer.mounted ? 'horse' : killer.weapon === 'spear' ? 'spear' : 'sword') : killer.kind === 'arch' ? 'arrow' : 'men');
-  u.howBy = null;
+  u.howBy = null; const price = !!(u.leader && killer && isEnemyTi(killer.ti, u.ti) && wanted(u.ti)); // (GOLD4: one of the leaders, before this death moves the points)
   if (G.c2 && !u.dead) { const D = G.deaths || (G.deaths = { cap: {}, men: {} }), why = u.cause || (killer ? (killer.leader ? 'captain' : killer.kind === 'arch' ? 'archer' : killer.kind === 'foot' ? 'footman' : 'arrows') : 'other'), b = u.leader ? D.cap : D.men; b[why] = (b[why] || 0) + 1; u.cause = null; } // (the admin numbers: how they fell)
   if (u.dead) return;
   if (G.c2 && u.shieldT > G.T) { u.hp = Math.max(1, u.hp); return; } // (the mountain: at home, or just out of it, nobody dies)
@@ -51,13 +52,13 @@ export function die(u, killer, ang, launch = 0) {
   }
   if (killer) {
     const bounty = G.mode === 'dm' && u.leader && u.ti === G.bounty;
-    const reward = u.leader ? (bounty ? KILLGOLD.champ * 2 : KILLGOLD.champ) : killer.leader ? KILLGOLD.byChamp : KILLGOLD.soldier; // (GOLD2)
+    const reward = price ? BOUNTY.kill : u.leader ? (bounty ? KILLGOLD.champ * 2 : KILLGOLD.champ) : killer.leader ? KILLGOLD.byChamp : KILLGOLD.soldier; // (GOLD2)
     G.teams[killer.ti].gold += reward;
     // every player captain's kills are counted on the host; clients get theirs at the final whistle
     if (killer.human) { G.teams[killer.ti].kills = (G.teams[killer.ti].kills | 0) + 1; if (killer.ti === G.myTi) G.kills++; }
-    if (killer.human) say('gold', killer.ti, Math.round(u.x * 10) / 10, Math.round(u.z * 10) / 10, reward);
+    if (killer.human) say('gold', killer.ti, Math.round(u.x * 10) / 10, Math.round(u.z * 10) / 10, reward, price ? 1 : 0);
     if (bounty) say('bountyClaimed', killer.ti);
-    if (u.leader) say('capDown', u.ti, killer.ti);
+    if (u.leader) say('capDown', u.ti, killer.ti, price ? reward : 0);
   } else if (u.leader) say('capDown', u.ti, -1); // (F5: every captain's fall is a line in the feed)
   if (u.leader) {
     s.leaderDeadT = G.warmup ? (u.human ? 1.5 : 3) : G.c2 ? respawnTime() : u.human ? 5 : 9; // (the warm-up: straight back up; CASTLE7: the mountain, by the clock)

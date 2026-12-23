@@ -85,9 +85,9 @@ export function msgText(k, a) {
       if (colorOf(a[0]) === colorOf(myTi)) return ['Last stand!', 'Your walls are breached. By the castle your men hit harder and won\'t run. Horn ready!', '#e0352b'];
       return !isEnemyTi(a[0], myTi) ? [`${nm(a[0])}'s castle is breached!`, 'Their last stand: get back and help them hold', css(a[0])] : [`${nm(a[0])}'s castle is breached!`, a[1] === myTi ? 'Your doing. Their last stand: finish it' : 'Their last stand: finish it', css(a[0])];
     // the Crown's phases
-    case 'towerUp': return mine(a[0]) ? ['Watchtower going up', 'It sees far through the fog once it\'s built. Enemies can hack it down', '#ffcf3a'] : null;
-    case 'towerDown': return !isEnemyTi(a[0], myTi) ? [mine(a[0]) ? 'Your watchtower is down!' : `${nm(a[0])}'s watchtower is down`, a[1] >= 0 ? `Hacked down by ${nm(a[1])}` : '', '#e0352b'] : a[1] === myTi ? ['Watchtower down!', 'They\'re blind there now', '#ffcf3a'] : null;
     case 'castleFort': { const nmC = (G.holds && G.holds[a[1]] && G.holds[a[1]].name) || 'The castle'; return !isEnemyTi(a[0], myTi) ? [`${nmC} fortified`, a[2] >= 3 ? 'An iron layer on every gate' : a[2] === 2 ? 'A stone layer on every gate, more archers' : 'Gates shut, archers on the walls', '#ffcf3a'] : null; }
+    // (GOLD4) a[0]: the leading side, a[1]: the price on each of its champions
+    case 'wantedOn': return a[0] === G.ALLY[colorOf(myTi)] ? ['Your side is wanted', `Winning has a price: ${a[1]} gold`, '#ffcf3a'] : [`${allyNames(a[0])}: wanted`, `${a[1]} gold a head. First place isn't free`, '#ffcf3a'];
     case 'nexusBroken': { const mine = G.ALLY[colorOf(myTi)], own = G.ALLY[a[0]]; // (CASTLE8) a[0]: whose nexus (colour), a[1]: the side that broke it
       return own === mine ? ['Your banner has fallen!', 'Your armies lose heart for a while', '#e0352b'] : a[1] === mine ? ['Their banner falls!', `+${a[3]} points`, '#ffcf3a'] : [`${TEAMS[a[0]].name}'s banner has fallen`, `${allyNames(a[1])} broke it`, '#efe9d8']; }
     case 'nexusShut': { if (a[0] !== G.ALLY[colorOf(myTi)]) return null; const h = a[2] >= 0 && G.holds && G.holds[a[2]]; // (FIX6) a[0]: the hitting side, a[1]: whose banner (colour), a[2]: the castle that shields it
@@ -126,7 +126,7 @@ export function msgText(k, a) {
 // 2, your side's feed: what happens to your side (a place taken or lost, your castle's gate, an ally
 // down), merged and spaced. Everything between the other sides stays quiet. Highlights wait for the
 // results screen. Your own personal moments (gold, a new man, your horse) keep their small cues.
-const TIER1 = new Set(['start', 'c2chestSoon', 'c2chestUp', 'chestTaken', 'c2flood', 'c2nightSoon', 'c2night', 'c2crack', 'crownTaken']);
+const TIER1 = new Set(['start', 'c2chestSoon', 'c2chestUp', 'chestTaken', 'c2flood', 'c2nightSoon', 'c2night', 'c2crack', 'crownTaken', 'wantedOn']); // (GOLD4: wantedOn)
 const PERSONAL = new Set(['gold', 'holdMen', 'respawn', 'horseDown', 'horseBack', 'armourOn', 'villageFort', 'castleFort', 'castleRepair', 'gateRepaired', 'duelOn', 'duelWon', 'duelNo', 'duelDraw', 'duelBroken', 'execReady']);
 const lastOwner = {};
 export function c2Tier(k, a) {
@@ -137,7 +137,6 @@ export function c2Tier(k, a) {
   if (k === 'capDown') return a[1] >= 0 || G.ALLY[colorOf(a[0])] === mine ? 2 : 0; // (F5: every captain cut down is a line in the feed, whoever's side; one who fell to the mountain, only your side's)
   if (k === 'c2capPoint') return a[0] === myTi ? 3 : G.ALLY[colorOf(a[0])] === mine ? 2 : 0;
   if (k === 'castleGate') { const h = G.holds && G.holds[a[2]]; return h && h.owner === mine ? 2 : 0; }
-  if (k === 'towerDown' || k === 'towerUp') return G.ALLY[colorOf(a[0])] === mine ? 2 : 0;
   if (PERSONAL.has(k)) return a[0] === myTi ? 3 : 0;
   return 0;
 }
@@ -159,7 +158,9 @@ export function showMsg(k, a) {
   note(k, a || []);
   bus.emit('shownMsg', { k, a });
   const myTi = G.myTi;
-  if (k === 'gold') { if (a[0] === myTi) { floatText(a[1], groundY(a[1], a[2]) + 2.6, a[2], `+${a[3]} gold`, '#ffcf3a'); sfx.coin(); } return; }
+  if (k === 'gold') { if (a[0] === myTi) { floatText(a[1], groundY(a[1], a[2]) + 2.6, a[2], a[4] ? `Bounty +${a[3]}` : `+${a[3]} gold`, '#ffcf3a'); sfx.coin(); } return; }
+  if (k === 'bountyCastle') { const p = G.player; if (a[0] === G.ALLY[colorOf(myTi)] && p) { floatText(p.x, p.y + 3.6, p.z, `Bounty +${a[2]}`, '#ffcf3a'); sfx.coin(); } return; } // (GOLD4)
+  if (k === 'wantedOn') sfx.coin();
   if (k === 'holdMen') { const p = G.player; if (a[0] === myTi && p && !p.dead) floatText(p.x, p.y + 3.4, p.z, '+1 footman from the village', '#ffcf3a'); return; }
   if (k === 'chestUp') sfx.horn();
   if (k === 'lastStand') { sfx.crumble(); sfx.horn(); if (colorOf(a[0]) === colorOf(myTi)) { buzz([120, 60, 120]); cam.shake = .5; } }

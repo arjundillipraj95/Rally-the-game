@@ -6,4 +6,5 @@
 export const SOLDFX = {
   draw: .28, ripple: .35, stuckS: 2, groundS: 3, stuckMax: 160, sink: .25, fireS: 3, fireSize: 1.6,
   burstS: .6, lean: .22, braceN: 5, shoveN: 6, ramN: 14,
+  iron: { sparks: 14, wood: 18, ring: 3.2, near: 14, shake: .3 }, // (ARMY2: the Iron Head's first blow)
 };

@@ -11,7 +11,7 @@ import { SHOUTS, CROWN, HUMAN_CAPTAIN, ARMOUR, RHYTHM, BASH, EVADE, TEAMS, MAPS,
 import { G, bus, colorOf, isEnemyTi, activeFrom, ARMIES, duoStr, duoParse } from '../core/state.js';
 import { makeLayout, groundY, clamp, rnd, turn, angDiff } from '../core/world.js';
 import { buildNav, syncGates } from '../core/nav.js';
-import { c2Begin, c2Water, startMarch, marchStep, chasmFallY, c2Man } from '../core/sim.js';
+import { c2Begin, c2Water, startMarch, marchStep, chasmFallY, c2Man, tierOf } from '../core/sim.js';
 import { inSpear, spearBlow, spearReach } from '../core/spearhit.js';
 import { adoptBattle, applyCastleGates, applyPlazaWall, volleyCharge, captainBash, duelAct, duelOffer, duelTarget, initForts, applyFort, fortLvl, captainEvade, evadeKind, makeHolds, execTarget, rallyCry, blockPress, attackHold, attackRelease, rideRelease, newTeams, makeArrow, captainAttack, toggleHorseFor, recruit, integrate, driveCaptain, fallStep, arrowsTick, softAim, setOrder, canRecruit, squadOf, armyPlaces, placeOf, buyUpgrade, upgradeCost, horseMax, orderVolley, makeCtrlPoints, captainCharge, chargeTimers, switchWeapon, airborne, aimRange, javTarget, regenJavs } from '../core/sim.js';
 import { session, isClient, isHost } from './session.js';
@@ -360,6 +360,7 @@ function clientApply(hp) {
     if (u && u.dead && u.neutral) u = c2Man(u.post, u.pk, clientMk); // (F4: a camp's man back after it was cleared)
     if (!u) { u = clientUnit(id, kind, ti, x, z); u.face = face; }
     else if (u.kind !== kind && kind !== 'captain' && u.kind !== 'captain') { u.kind = kind; u.max = STATS[kind].hp; } // (C2b: a cavalryman whose horse fell fights on as a swordsman)
+    if (kind !== 'captain' && !u.neutral) { const tr = tierOf(ti, kind); if (u.tier !== tr) { u.tier = tr; if (kind === 'foot' || kind === 'arch') tagMen(u, tr); } } // (ARMY2: upgraded soldiers look upgraded on joined phones too, and Otho's men are his)
     const oldHp = u.hp;
     u.hp = hpq / 35 * u.max;
     if (oldHp - u.hp > u.max * .3) u.bigHitT = performance.now();
@@ -863,13 +864,12 @@ export const actions = {
     if (G.state !== 'play') return;
     const me = G.teams[G.myTi], cost = upgradeCost(G.myTi, id), u = UPGRADES.find(x => x.id === id);
     if (!u) return;
-    if (cost == null && id === 'tower') { banner('No watchtower now', 'Two per side, and only in the Crown'); return; }
     if (cost == null && id === 'fort' && G.mode === 'crown') { banner('Nothing to fortify here', 'Stand in the yard of a castle your side holds'); return; }
     if (cost == null) { banner(id === 'arm' ? 'Your armour is whole' : `${u.name} is maxed`, id === 'arm' ? 'Buy it again once it\'s been hacked away' : 'Try another upgrade'); return; }
     if (me.gold < cost) { banner('Not enough gold', `${u.name} costs ${cost} gold`, '#ffcf3a'); return; }
     if (isClient()) {
-      C.inp.up[UPGRADES.indexOf(u)]++; me.gold -= cost; if (id !== 'fort' && id !== 'arm' && id !== 'tower') me.up[id]++; C.goldLocalAt = C.upLocalAt = performance.now();
-      if (id === 'arm') { me.armBuys = (me.armBuys | 0) + 1; if (G.player) G.player.armour = ARMOUR.hp; sfx.draw(); showMsg('armourOn', [G.myTi]); } else if (id === 'tower') sfx.coin(); else { sfx.coin(); showMsg('upgrade', [G.myTi, id, me.up[id]]); }
+      C.inp.up[UPGRADES.indexOf(u)]++; me.gold -= cost; if (id !== 'fort' && id !== 'arm') me.up[id]++; C.goldLocalAt = C.upLocalAt = performance.now();
+      if (id === 'arm') { me.armBuys = (me.armBuys | 0) + 1; if (G.player) G.player.armour = ARMOUR.hp; sfx.draw(); showMsg('armourOn', [G.myTi]); } else { sfx.coin(); showMsg('upgrade', [G.myTi, id, me.up[id]]); }
     } else buyUpgrade(G.myTi, id);
     bus.emit('hud');
   },

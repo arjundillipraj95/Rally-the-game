@@ -6,6 +6,7 @@ import { mountMul, c2Lake, colorOut, colorScore, colorHuman, squadOf, armyPlaces
 import { session, isClient } from '../net/session.js';
 import { pingMedian } from '../net/ping.js';
 import { claimed, nameOf, glory, allyNames } from './messages.js';
+import { wantedSide } from '../core/sim/bounty.js'; // (GOLD4)
 let spdT = null; // (SPD1: the speed shown on the Ride button)
 import { tlTick } from './timeline.js';
 import { sfx } from './audio.js';
@@ -98,8 +99,9 @@ export function updateHud(lastSnapAt) {
     row.querySelector('i').style.transform = `scaleX(${Math.min(1, Math.max(0, v) / max)})`;
     row.querySelector('b').textContent = G.mode === 'ctf' ? `${v}/${rules().caps}` : Math.max(0, Math.ceil(v));
     const out = colorOut(i); row.classList.toggle('out', out);
+    row.classList.toggle('wanted', wantedSide() === G.ALLY[i]); // (GOLD4)
     row.classList.toggle('last', G.mode === 'conquest' && !out && G.teams[i].alive && G.teams[i].points < LAST.at); // (breached: the last stand)
-    const pip = $('pip' + i); pip.classList.toggle('out', out); pip.classList.toggle('hum', colorHuman(i)); pip.textContent = out ? '✕' : t.name[0];
+    const pip = $('pip' + i); pip.classList.toggle('out', out); pip.classList.toggle('hum', colorHuman(i)); pip.classList.toggle('wanted', wantedSide() === G.ALLY[i]); /* (GOLD4) */ pip.textContent = out ? '✕' : t.name[0];
   });
   $('clockT').textContent = fmt(G.T);
   const p = G.player, me = G.teams[G.myTi];
@@ -156,19 +158,18 @@ export function updateHud(lastSnapAt) {
   document.querySelectorAll('#upTray button').forEach(b => {
     const id = b.dataset.up, def = UPGRADES.find(u => u.id === id), max = def ? def.cost.length : 0;
     if (id.startsWith('thr')) { const hide = !champOf(G.myTi).recruits.includes('thrower'); if (b.hidden !== hide) { b.hidden = hide; $('ucolThr').hidden = hide; } if (hide) return; } // (C2: his stone throwers')
-    for (const [pf, k, col] of [['sw', 'sword', 'ucolSw'], ['cav', 'cav', 'ucolCav']]) if (id.startsWith(pf)) { const hide = !champOf(G.myTi).recruits.includes(k); if (b.hidden !== hide) { b.hidden = hide; $(col).hidden = hide; } } // (C2b)
-    if (b.hidden && /^(sw|cav)\d/.test(id)) return;
+    for (const [pf, k, col] of [['sw', 'sword', 'ucolSw'], ['cav', 'cav', 'ucolCav'], ['ram', 'ram', 'ucolRam']]) if (id.startsWith(pf)) { const hide = !champOf(G.myTi).recruits.includes(k); if (b.hidden !== hide) { b.hidden = hide; $(col).hidden = hide; } } // (C2b)
+    if (b.hidden && /^(sw|cav|ram)\d/.test(id)) return;
     { const N = champOf(G.myTi).upNames, k = G.myTi + ':' + champOf(G.myTi).id; if (b.dataset.nm !== k) { b.dataset.nm = k; if (!b.dataset.n0) { b.dataset.n0 = b.querySelector('b').textContent; b.dataset.d0 = b.querySelector('span').textContent; } const n = N && N[id]; b.querySelector('b').textContent = n ? n[0] : b.dataset.n0; b.querySelector('span').textContent = n ? n[1] : b.dataset.d0; } } // (C4: her archers' own names)
     if (id === 'aura') { const hide = isC2(); if (b.hidden !== hide) b.hidden = hide; if (hide) return; } // (C1e: the mountain has no aura; influence does it)
-    if (id === 'tower') { const hide = G.mode !== 'crown'; if (b.hidden !== hide) b.hidden = hide; if (hide) return; } // (the Crown's watchtowers)
     const vh = id === 'fort' && isC2() && !castleHere(G.myTi) ? villageHere(G.myTi) : null;
     const cw = id === 'fort' && G.mode === 'crown' ? castleHere(G.myTi) : null, cst = cw && G.cgates && G.cgates[cw.hid]; // (the Crown: Fortify is the castle you stand in)
     const own = id === 'fort' ? G.teams[colorOf(G.myTi)] : me, l = cw ? (cst && cst.lv) | 0 : own && own.up ? own.up[id] : 0, cost = upgradeCost(G.myTi, id); // (Fortify: the castle's)
-    const locked = (id === 'foot2' && !(me.up && me.up.foot1)) || (id === 'arch2' && !(me.up && me.up.arch1)) || (id === 'thr2' && !(me.up && me.up.thr1)) || (id === 'sw2' && !(me.up && me.up.sw1)) || (id === 'cav2' && !(me.up && me.up.cav1));
-    b.querySelector('.lv').dataset.pips = id === 'arm' || id === 'tower' ? '' : '●'.repeat(l) + '○'.repeat(Math.max(0, max - l));
+    const locked = (id === 'foot2' && !(me.up && me.up.foot1)) || (id === 'arch2' && !(me.up && me.up.arch1)) || (id === 'thr2' && !(me.up && me.up.thr1)) || (id === 'sw2' && !(me.up && me.up.sw1)) || (id === 'cav2' && !(me.up && me.up.cav1)) || (id === 'ram2' && !(me.up && me.up.ram1));
+    b.querySelector('.lv').dataset.pips = id === 'arm' ? '' : '●'.repeat(l) + '○'.repeat(Math.max(0, max - l));
     if (id === 'fort' && G.mode === 'crown') b.querySelector('span').textContent = vh ? (vh.fort ? 'Palisade up: 11 s to take' : 'Palisade round this village') : !cw && isC2() ? 'Stand in a castle or village you hold' : !cw ? 'Stand in a castle you hold' : l >= 2 ? 'An iron layer on every gate' : l === 1 ? 'A stone layer, more archers' : 'Shut the gates, archers on the walls'; // (CASTLE1: a level a tap, a layer on every gate)
     else if (id === 'fort') b.querySelector('span').textContent = l >= max ? (cost != null ? 'Mend the broken gate' : 'Palisade, gates and towers built') : l === 1 ? 'Gates and gate towers' : 'Palisade, then gates & towers';
-    b.querySelector('em').textContent = cost == null ? (id === 'fort' && G.mode === 'crown' && !cw ? '—' : id === 'tower' ? 'Two up' : id === 'arm' ? (G.player && !G.player.dead ? 'Whole' : '—') : 'Maxed') : locked ? (id === 'foot2' ? 'Needs Arms first' : id === 'sw2' ? 'Needs Pursuit first' : id === 'cav2' ? 'Needs Lances first' : id === 'thr2' ? 'Needs Fire pots first' : 'Needs Training first') : cost + 'g';
+    b.querySelector('em').textContent = cost == null ? (id === 'fort' && G.mode === 'crown' && !cw ? '—' : id === 'arm' ? (G.player && !G.player.dead ? 'Whole' : '—') : 'Maxed') : locked ? (id === 'foot2' ? 'Needs Arms first' : id === 'sw2' ? 'Needs Pursuit first' : id === 'cav2' ? 'Needs Lances first' : id === 'thr2' ? 'Needs Fire pots first' : 'Needs Training first') : cost + 'g';
     b.dataset.state = cost == null ? 'max' : locked ? 'locked' : gold < cost ? 'poor' : 'ok';
     b.setAttribute('aria-disabled', (cost == null || gold < cost || locked) ? 'true' : 'false');
   });

@@ -10,7 +10,7 @@ import { swiftSpd } from './buffs.js';
 import { applyChamp, champSpd } from '../../champions/stats.js';
 import { champOf } from '../../champions/index.js';
 import { UNITS, KILLGOLD } from '../../config.js';
-import { mountSwordsman, applySwordTier, applyCavTier, horseLost, bardingMiss } from './cavalry.js'; // (C2b)
+import { mountSwordsman, applySwordTier, applyCavTier, swordTier, cavTier, horseLost, bardingMiss } from './cavalry.js'; // (C2b)
 import { inflHp, inflSpd } from '../../champions/influence.js';
 import { unitRow, spearman, tagMen } from '../../champions/army.js';
 import { useArmyUlt } from './abilities.js';
@@ -84,19 +84,20 @@ export function recruit(ti, kind) {
 const lvl = (ti, id) => (G.teams[ti] && G.teams[ti].up) ? G.teams[ti].up[id] | 0 : 0;
 // (STAM1, Arjun 28 Nov) a champion's mount heals: in his castle or one his side holds at his rate, and +6/s off the horse
 export function healHorse(u, n) { if (!u || !u.leader || u.dead || u.horseHp == null) return; u.horseHp = Math.min(horseMax(u.ti), u.horseHp + n); }
-export const horseMax = ti => (champOf(ti).mount.hp || HORSE_HP) + 30 * lvl(ti, 'horse'); // (C1g: his page's horse, in health)
-export const horseCooldown = ti => HORSE_CD - 4 * lvl(ti, 'horse');
+export const horseMax = ti => (champOf(ti).mount.hp || HORSE_HP); // (C1g: his page's horse, in health; ARMY2: no Horse upgrade)
+export const horseCooldown = () => HORSE_CD;
 export const auraRange = ti => AURA.range + AURA.perRange * lvl(ti, 'aura');
 export const auraBonus = ti => AURA.bonus + AURA.perBonus * lvl(ti, 'aura');
 // Tier index (0/1/2) from how many of that line's upgrades are bought so far.
 export const footTier = ti => Math.min(2, lvl(ti, 'foot1') + lvl(ti, 'foot2'));
 export const throwerTier = ti => Math.min(2, lvl(ti, 'thr1') + lvl(ti, 'thr2')); // (C2: fire pots, then reinforced)
+export const ramTier = ti => Math.min(2, lvl(ti, 'ram1') + lvl(ti, 'ram2')); // (ARMY2: Iron Head, then the roof)
 export const archTier = ti => Math.min(2, lvl(ti, 'arch1') + lvl(ti, 'arch2'));
+// (ARMY2) a soldier's tier by his kind: the host sets it at birth and on an upgrade, a joined phone from the upgrades it is sent
+export const tierOf = (ti, kind) => kind === 'foot' ? footTier(ti) : kind === 'arch' ? archTier(ti) : kind === 'thrower' ? throwerTier(ti) : kind === 'sword' ? swordTier(ti) : kind === 'cav' ? cavTier(ti) : kind === 'ram' ? ramTier(ti) : 0;
 export const upgradeCost = (ti, id) => {
   const def = UPGRADES.find(u => u.id === id);
   if (!def) return null;
-  if (id === 'tower') { const L = (ti === G.myTi && G.player) || (G.teams[ti] && G.teams[ti].leader), a = G.ALLY[colorOf(ti)];
-    return G.mode !== 'crown' || !L || L.dead || G.T < CROWN.breakout || (G.wtowers || []).filter(w => w.a === a && !w.mk).length >= CROWN.tower.max ? null : def.cost[0]; }
   if (id === 'fort' && G.mode === 'crown') { // the castle your captain stands in: fortify it, or mend its gates
     if (isC2() && !castleHere(ti)) { const v = villageHere(ti); return v && !v.fort ? CROWN2.villageFort : null; } // (the mountain: a palisade round a village)
     const cw = castleHere(ti), st = cw && G.cgates[cw.hid]; if (!st) return null;
@@ -129,7 +130,7 @@ function applyArchTier(ti) {
   for (const u of G.units) {
     if (u.dead || u.ti !== ti || u.kind !== 'arch') continue;
     const nmax = t.hp * inflHp(ti); u.hp = Math.min(nmax, Math.max(1, u.hp + (nmax - u.max))); u.max = nmax;
-    u.dmg = t.dmg; u.spd = t.spd; u.range = t.range; u.shootBase = t.shoot; u.arrow = t.arrow; u.jitter = t.jitter; u.tier = tier; u.gap = t.cd; u.fireArrows = !!t.fireArrows; // (C4) tagMen(u, tier); // (OTHO4: his fabri's repair)
+    u.dmg = t.dmg; u.spd = t.spd; u.range = t.range; u.shootBase = t.shoot; u.arrow = t.arrow; u.jitter = t.jitter; u.tier = tier; u.gap = t.cd; u.fireArrows = !!t.fireArrows; /* (C4) */ tagMen(u, tier); // (ARMY2: this call sat inside a comment, so fabri in the field kept their old repair) (OTHO4: his fabri's repair)
   }
 }
 // (C2) fire pots and reinforcing reach the stone throwers already in the field
@@ -141,8 +142,17 @@ function applyThrowerTier(ti) {
     u.dmg = t.dmg; u.spd = t.spd; u.range = t.range; u.shootBase = t.shoot; u.fire = !!t.fire; u.tier = tier; u.gap = t.cd;
   }
 }
+// (ARMY2) the iron head and the roof reach the rammers already in the field
+function applyRamTier(ti) {
+  const tier = ramTier(ti), t = unitRow(ti, 'ram', tier);
+  for (const u of G.units) {
+    if (u.dead || u.ti !== ti || u.kind !== 'ram' || u.neutral) continue;
+    const nmax = t.hp * inflHp(ti); u.hp = Math.min(nmax, Math.max(1, u.hp + (nmax - u.max))); u.max = nmax;
+    u.dmg = t.dmg; u.spd = t.spd; u.reach = t.reach; u.tier = tier; u.gap = t.cd; u.iron = t.iron || null; u.roof = t.roof || 0;
+  }
+}
 // (BAL1) on his level-up: his army's numbers again, from his new level (health keeps its share)
-export function refreshArmy(ti) { applyFootTier(ti); applyArchTier(ti); applyThrowerTier(ti); applySwordTier(ti); applyCavTier(ti); }
+export function refreshArmy(ti) { applyFootTier(ti); applyArchTier(ti); applyThrowerTier(ti); applySwordTier(ti); applyCavTier(ti); applyRamTier(ti); }
 export function buyUpgrade(ti, id) {
   if (id === 'aura' && isC2()) return false; // (C1e: no aura on the mountain)
   const s = G.teams[ti], cost = upgradeCost(ti, id);
@@ -150,13 +160,8 @@ export function buyUpgrade(ti, id) {
   if (id === 'foot2' && lvl(ti, 'foot1') < 1) return false;
   if (id === 'arch2' && lvl(ti, 'arch1') < 1) return false;
   if (id === 'thr2' && lvl(ti, 'thr1') < 1) return false; // (C2: fire pots first)
-  if ((id === 'sw2' && lvl(ti, 'sw1') < 1) || (id === 'cav2' && lvl(ti, 'cav1') < 1)) return false; // (C2b)
+  if ((id === 'sw2' && lvl(ti, 'sw1') < 1) || (id === 'cav2' && lvl(ti, 'cav1') < 1) || (id === 'ram2' && lvl(ti, 'ram1') < 1)) return false; // (C2b) (ARMY2)
   s.gold -= cost;
-  if (id === 'tower') { // built where the captain stands, a step ahead
-    const L = s.leader, x = L.x + Math.sin(L.face) * 2.2, z = L.z + Math.cos(L.face) * 2.2;
-    G.wtowers.push({ id: ++G.wtN, x, z, a: G.ALLY[colorOf(ti)], ti, hp: CROWN.tower.hp, build: 0 });
-    sound('wall', x, z); say('towerUp', ti); fx('netFlush'); return true;
-  }
   if (id === 'arm') { s.armBuys = (s.armBuys | 0) + 1; s.leader.armour = ARMOUR.hp; sound('clang', s.leader.x, s.leader.z); if (ti === G.myTi || s.human) say('armourOn', ti); if (s.leader.remote) fx('netFlush'); return true; }
   if (id === 'fort' && G.mode === 'crown') {
     if (isC2() && !castleHere(ti)) { const v = villageHere(ti); v.fort = 1; sound('wall', v.x, v.z); say('villageFort', ti, v.id); fx('netFlush'); return true; }
@@ -175,8 +180,7 @@ export function buyUpgrade(ti, id) {
   if (id === 'thr1' || id === 'thr2') applyThrowerTier(ti); // (C2)
   if (id === 'sw1' || id === 'sw2') applySwordTier(ti); // (C2b)
   if (id === 'cav1' || id === 'cav2') applyCavTier(ti);
-  if (id === 'horse' && s.leader && !s.leader.mounted) s.leader.horseHp = horseMax(ti);
-  if (id === 'horse' && s.leader && s.leader.horseCd > horseCooldown(ti)) s.leader.horseCd = horseCooldown(ti);
+  if (id === 'ram1' || id === 'ram2') applyRamTier(ti); // (ARMY2)
   if (ti === G.myTi) { sound('coin'); say('upgrade', ti, id, s.up[id]); }
   return true;
 }
@@ -194,7 +198,7 @@ export function push(u, vx, vz, stun) {
 // an archer's reach: on the mountain, by how far above (or below) his mark he stands; elsewhere high ground adds 30%
 export const bowRange = (u, t) => { if (!G.c2) return u.range * (u.y > 2.2 ? 1.3 : 1); const dy = u.y - (t ? t.y ?? groundY(t.x, t.z) : u.y); return u.range * (1 + clamp(dy * .075, -.15, .25)); };
 // (SPD1) a horse's multiple: the same for every captain, a little more with the horse upgrade
-export const mountMul = u => u.kind === 'cav' ? CAV.mul : (champOf(u.ti).mount.spd ? champOf(u.ti).mount.spd / champSpd(u.ti) : CAPTAIN_SPD.mount) * (1 + .05 * lvl(u.ti, 'horse')); // (C1g: his page's horse, m/s)
+export const mountMul = u => u.kind === 'cav' ? CAV.mul : (champOf(u.ti).mount.spd ? champOf(u.ti).mount.spd / champSpd(u.ti) : CAPTAIN_SPD.mount); // (C1g: his page's horse, m/s)
 export function speedOf(u) {
   let s = u.spd;
   if (u.mounted) s *= mountMul(u) * (u.charge > 0 ? CHARGE.spd : 1) * (u.human ? .8 + .35 * (u.gallop || 0) : 1); // (a human rider's gallop builds on the straight)

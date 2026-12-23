@@ -70,13 +70,13 @@ export function battleHud() {
     if (cw) { const st = G.cgates && G.cgates[cw.hid], lv = (st && st.lv) | 0, cost = upgradeCost(G.myTi, 'fort');
       set($('fortT'), 'textContent', cost == null ? `Castle Lv ${lv} · Maxed` : lv >= 3 ? `Repair gate · ${cost}` : `Fortify · Lv ${lv + 1} · ${cost}`); // (CASTLE11)
       b.setAttribute('aria-disabled', cost == null || (me.gold || 0) < cost ? 'true' : 'false'); } }
-  // the Upgrade popup: each soldier type's next tier, Armour (and the Crown's watchtower); the rest are bought elsewhere
+  // the Upgrade popup: each soldier type's next tier, Armour; the rest are bought elsewhere
   const up = me.up || {};
   tierNames(champOf(G.myTi)); // (BAL1: his army's own names, Princeps and Triarius, not "Arms" and "Armor")
   document.querySelectorAll('#upTray button').forEach(b => {
-    const id = b.dataset.up, pre = id.replace(/\d$/, ''), unit = { foot: 'foot', arch: 'arch', thr: 'thrower', sw: 'sword', cav: 'cav' }[pre]; // (C2b)
-    const hide = id === 'aura' || id === 'horse' || id === 'fort' || (unit && !champOf(G.myTi).recruits.includes(unit)) // (ARCH2: his own soldiers' columns only)
-      || ((pre === 'foot' || pre === 'arch' || pre === 'thr' || pre === 'sw' || pre === 'cav') && (id.endsWith('2') ? !up[pre + '1'] : !!up[pre + '1'])); // (each column: its next tier)
+    const id = b.dataset.up, pre = id.replace(/\d$/, ''), unit = { foot: 'foot', arch: 'arch', thr: 'thrower', sw: 'sword', cav: 'cav', ram: 'ram' }[pre]; // (C2b) (ARMY2)
+    const hide = id === 'aura' || id === 'fort' || (unit && !champOf(G.myTi).recruits.includes(unit)) // (ARCH2: his own soldiers' columns only)
+      || ((pre === 'foot' || pre === 'arch' || pre === 'thr' || pre === 'sw' || pre === 'cav' || pre === 'ram') && (id.endsWith('2') ? !up[pre + '1'] : !!up[pre + '1'])); // (each column: its next tier)
     b.classList.toggle('bsHide', !!hide);
   });
   document.querySelectorAll('#upTray .ucol').forEach(c => c.classList.toggle('bsHide', ![...c.querySelectorAll('button')].some(b => !b.hidden && !b.classList.contains('bsHide'))));
@@ -86,7 +86,7 @@ export function battleHud() {
 let namedFor = null;
 function tierNames(c) {
   if (!c || namedFor === c.id) return; namedFor = c.id;
-  const KIND = { foot: 'foot', arch: 'arch', thr: 'thrower', sw: 'sword', cav: 'cav' };
+  const KIND = { foot: 'foot', arch: 'arch', thr: 'thrower', sw: 'sword', cav: 'cav', ram: 'ram' };
   for (const [pre, kind] of Object.entries(KIND)) {
     const a = c.army && c.army[kind], t = (a && a.tiers) || (c.tiers && c.tiers[kind] && c.tiers[kind].map(x => x.name)); if (!t || t.length < 3) continue;
     for (const k of [1, 2]) { const b = document.querySelector(`#upTray button[data-up="${pre}${k}"] b`); if (b) b.textContent = t[k]; }

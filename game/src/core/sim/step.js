@@ -10,7 +10,7 @@ import { fx, say, sound, spark } from './util.js';
 import { c2HomePt, homeAt, inwardOf, marchStep, mkUnit, squadOf, armyPlaces, startMarch } from './match.js';
 import { champOf } from '../../champions/index.js'; // (C2)
 import { auraRange, behind, buyUpgrade, canRecruit, canRespawn, dismount, horseDamage, moraleTick, mountUp, onHold, orderOf, push, recruit, speedOf, upgradeCost } from './army.js';
-import { aiDmg, buildGrid, duelFoeOf, eachNear, nearestFoe, resolveSwing, shieldTick, sideToward, staminaTick, startSwing, winded } from './melee.js';
+import { aiDmg, buildGrid, duelFoeOf, eachNear, nearestFoe, ramRun, resolveSwing, shieldTick, sideToward, staminaTick, startSwing, winded } from './melee.js';
 import { duelTick, execMark, execTick } from './duel.js';
 import { bushTick } from './bush.js';
 import { attackHold, blockPress, braceTick, heavyTick } from './guard.js';
@@ -43,7 +43,7 @@ import { thinkLeader } from './ai.js';
 import { aiPick, thinkSoldier } from './soldier.js';
 import { crowdTick } from './crowd.js'; // (CROWD1)
 import { cadenceTick, thinkStep } from './cadence.js'; // (SMOOTH1)
-export { archTier, footTier, throwerTier, horseMax, speedOf } from './army.js';
+export { archTier, footTier, throwerTier, ramTier, horseMax, speedOf } from './army.js';
 import { healHorse } from './army.js'; // (for earlier files)
 export { nearestFoe } from './melee.js'; // (for earlier files)
 export { duelFoe, soak } from './duel.js'; // (for earlier files)
@@ -147,12 +147,9 @@ export function update(dt, input) {
       s.upT -= dt;
       if (s.upT <= 0) {
         s.upT = rnd(6, 12);
-        // the Crown: a watchtower by a castle of ours now and then, to see what's coming
-        if (G.crown && G.T > 100 && s.leader && !s.leader.dead && upgradeCost(i, 'tower') != null && s.gold >= 140 && Math.random() < .25
-          && G.holds.some(h => h.kind === 'castle' && h.owner === G.ALLY[colorOf(i)] && Math.hypot(h.x - s.leader.x, h.z - s.leader.z) < h.r + 6)) buyUpgrade(i, 'tower');
         if (!s.human && botFortify(i, s)) s.upT = rnd(3, 6); // (CASTLE9: a castle he stands in comes first)
         else if (armyPlaces(i) >= capOf(i) - 3 || !canRecruit(i)) { // (C2: places)
-          const opts = UPGRADES.map(u => u.id).filter(id => id !== 'tower' && (!id.startsWith('thr') || champOf(i).recruits.includes('thrower')) && (!id.startsWith('sw') || champOf(i).recruits.includes('sword')) && (!id.startsWith('cav') || champOf(i).recruits.includes('cav')) && upgradeCost(i, id) != null && s.gold >= upgradeCost(i, id) + 30 && (id !== 'fort' || G.mode === 'crown' || (i < 4 && G.mode !== 'ctrl')) && (id !== 'arm' || G.diff >= 2));
+          const opts = UPGRADES.map(u => u.id).filter(id => (!id.startsWith('ram') || champOf(i).recruits.includes('ram')) && (!id.startsWith('thr') || champOf(i).recruits.includes('thrower')) && (!id.startsWith('sw') || champOf(i).recruits.includes('sword')) && (!id.startsWith('cav') || champOf(i).recruits.includes('cav')) && upgradeCost(i, id) != null && s.gold >= upgradeCost(i, id) + 30 && (id !== 'fort' || G.mode === 'crown' || (i < 4 && G.mode !== 'ctrl')) && (id !== 'arm' || G.diff >= 2));
           if (opts.length) buyUpgrade(i, opts[Math.floor(Math.random() * opts.length)]);
         }
       }
@@ -261,6 +258,7 @@ export function update(dt, input) {
       if (!u.human && G.c2 && u.cd <= 0 && !(u.fd < 3.5)) { const w = c2BreakInReach(u); if (w) { if (u.weapon === 'jav') swordUp(u); u.face = Math.atan2(w.x - u.x, w.z - u.z); captainAttack(u); } } } // (AI1: javelins don't count as blows on the glacier or the chest: the sword does)
     else {
       u.slot = u.kind === 'arch' ? archIdx[u.ti]++ : slotIdx[u.ti]++; u.meleeN = meleeN[u.ti]; u.archN = archN[u.ti];
+      if (u.iron) ramRun(u, dt); // (ARMY2: his run-up)
       const td = thinkStep(u, dt); if (!td) continue; // (SMOOTH1: not due to decide: he carries on as he was)
       thinkSoldier(u, td);
       // besiegers up against the palisade of the castle they're after (nobody to fight close by) hack at it
