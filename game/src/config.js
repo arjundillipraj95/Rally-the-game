@@ -1,7 +1,9 @@
 // Game data shared by the rules, the renderer and the UI. No engine code here,
 // so this file carries over unchanged if Rally ever moves to a native engine.
+export * from './config/hound.js'; // (HOUND1)
 export * from './config/champs.js'; // (C1: the champions' shared tables)
 import { UNITS } from './config/champs.js';
+import { HOUND } from './config/hound.js';
 import { HITFX } from './config/hitfx.js'; // (HIT3)
 const INF = UNITS.inf, HIT = UNITS.inf * UNITS.hit.foot, ARW = UNITS.inf * UNITS.hit.arrow; // (C1d: the baselines in hit points)
 
@@ -24,7 +26,7 @@ export const MODES = {
   dm:       { name: 'Deathmatch', time: 480, title: 'Tickets', desc: 'Each team has {tickets} tickets. A lost soldier costs 1, a lost captain 5. The leading captain carries a bounty worth double gold.' },
   ctf:      { name: 'Capture the Fort', time: 600, title: 'Captures', desc: 'A banner waits in the fort at the centre. Carry it home on foot to score. Allies pool captures; first side to {caps} wins.' },
   ctrl:     { name: 'Control', time: 600, title: 'Control Score', desc: 'Five points are scattered across the map. Whoever has the most soldiers on a point owns it, and every point you hold adds to your score each second. Allies pool their score; first alliance to {win} wins.' },
-  crown:    { name: 'The Crown', time: 600, title: 'Places held', desc: 'Four armies, one mountain, ten minutes. Take castles, keeps and villages to grow your army; break the Sceptre free at 5:00; at 8:00 the captains climb for the Crown, frozen in the glacier. Most points at the end wins.' },
+  crown:    { name: 'The Crown', time: 600, title: 'Places held', desc: 'Four armies, one mountain, ten minutes. Take castles, keeps and villages to grow your army; slay the hound at 5:00; at 8:00 the captains climb for the Crown, frozen in the glacier. Most points at the end wins.' },
 };
 // The Crown: the online mode's ten minutes, in phases. Times in seconds.
 // (F24) when a joined phone takes over from a silent host, and how long the old host may come back
@@ -88,12 +90,12 @@ export const CROWN2 = {
   guards: { foot: 3, arch: 2, ambush: 9, leash: 14, calm: 3, archR: 18, manGold: 20 },
   camp: { foot: 3, arch: 2, ambush: 9, leash: 14, calm: 3, archR: 18, manGold: 20, gold: 0, back: 90 },
   points: { castle: 3, village: 2, chest: 5, crown: 8, killCaptain: 2, killArmy: 1 }, // (an enemy captain is worth 2 to the captain who cuts him down, 1 if your men get there first; once only)
-  chest: 300, chestWarn: 30, chestShut: 420, chestHp: 250, // (the chest: 250 blows, any blow counts one, a soldier's or a captain's: whole armies swing at it, so it holds about 30 s under a full crowd)
-  // (the war chest lands at 5:00 in the arena, armies let in; broken open, or at 7:00, the gates shut)
+  chest: 300, chestWarn: 30, // (HOUND1: the Gatehound comes at 5:00, called 30 s before; config/hound.js has the rest. `chest` in names: the prize of 5:00, once a chest, then the Sceptre)
+  // (the hound comes at 5:00, armies let in; slain, or at 7:30, the arena shuts)
   dusk: 450, night: 480, crack: 570, glacierHits: 80, // (dusk at 7:30; at 8:00 the arena opens to captains and the glacier can be hit; it breaks after so many captain blows)
   bridgeHw: 2.2, chasmBridgeHw: 2.1, arenaGateW: 5.2,
   // F7 the summit's lake: it fills the arena (only the glacier shows) and is what keeps everyone out. It drains at
-  // 5:00 (the chest) and at 8:00 (the Crown). After the chest (taken, or chestShut) a countdown of `count` s, then
+  // 5:00 (the chest) and at 8:00 (the Crown). After the hound (slain, or 7:30) a countdown of `count` s, then
   // it rushes back out from the glacier at `rush` m/s and carries everyone it touches out of the nearest gate at
   // `carry` m/s, over the bridge, `out` m past the chasm's far rim. Nobody crosses while it's above `cross`.
   // depth: the water's height over the floor when full; drain: seconds to go down; pool: how far the water wells up
@@ -218,7 +220,7 @@ export const MAPS = {
   frost:  { id: 'frost',  name: 'Frost Hill',  desc: 'A snowy hill in the middle, walled off by pine forests and crags, with frozen ponds in two of the passes: on the ice you slide. Fighting downhill deals +20% damage and archers on top shoot 30% farther.', sky: 0xe4ecf2, fog: [60, 170], g1: 0xeef3f6, g2: 0xd7e0e8, g3: 0xb8c4ce, hill: 0x9aa6b2, rock: 0x8e969c },
 };
 
-export const KINDS = ['captain', 'foot', 'arch', 'thrower', 'sword', 'cav', 'ram']; // (C2: the stone thrower) (C2b: the swordsman and the cavalryman) (HROLF1: Hrolf's rammers)
+export const KINDS = ['captain', 'foot', 'arch', 'thrower', 'sword', 'cav', 'ram', 'hound', 'ghost']; // (C2: the stone thrower) (C2b: the swordsman and the cavalryman) (HROLF1: Hrolf's rammers)
 // The Crown is for thinking: these small happenings stay out of the banners, the side feed and the
 // herald there (they still happen, and show in the results). Castles, the Crown, the war chest and the
 // last stands are the beats that move the plan, so they keep their voice.
@@ -241,6 +243,8 @@ export const STATS = {
   // (HROLF1, Arjun 28 Nov) Hrolf's rammers: two men and a ram, one unit of two places; a soldier's blow every 2.5 s,
   // `structX` times on gates, walls, the nexus, towers and stone throwers (about twice a thrower's per place)
   ram:     { hp: INF * 2, dmg: HIT, reach: 1.6, cd: 2.5, spd: 4.5, r: .9, block: 0, cost: 80, name: 'Rammers', structX: 3 },
+  hound:   { hp: HOUND.hp, dmg: HOUND.bite.dmg, reach: HOUND.bite.reach, cd: 1, spd: HOUND.spd, r: HOUND.r, block: 0, cost: 0, name: 'The Gatehound' }, // (HOUND1)
+  ghost:   { hp: HOUND.ghosts.hp, dmg: HOUND.ghosts.dmg, reach: 1.1, cd: 1, spd: 6.8, r: .7, block: 0, cost: 0, name: 'Ghost hound' },
 };
 // (SPD1) one speed for every captain, the player's or the computer's: on foot, and the horse's multiple
 export const CAPTAIN_SPD = { foot: 6.2, mount: 1.8 };

@@ -1,7 +1,7 @@
 // MATCH1: a whole online Crown match, start to 10:00, with a player leaving part way (needs the game, peer and online
 // servers: bash store/servers.sh). Arjun hosts, Ravi and Mira join from their friends lists; Mira closes her game at
 // ~1:00. The host's clock is run fast (the rules don't care; the joined phone keeps up through snapshots).
-// Checks: the leaver's army plays on under the computer; the match runs to 10:00 on both phones; the Sceptre lands and
+// Checks: the leaver's army plays on under the computer; the match runs to 10:00 on both phones; the hound lands and
 // counts; Arjun and Ravi see the same result and the same results table (ratings, kills, assists, objectives).
 import { chromium } from 'playwright';
 const opts = { executablePath: '/opt/pw-browsers/chromium', args: ['--disable-features=WebRtcHideLocalIpsWithMdns', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] };
@@ -44,7 +44,7 @@ ok(!left.human, `Mira's army went to the computer (human ${left.human}, ${left.m
 for (let t = 120; t <= 600; t += 30) { while ((await run(t)) < t && (await A.evaluate(() => window.__fb.G.state)) === 'play') await sleep(120); }
 await A.waitForFunction(() => window.__fb.G.state === 'end', null, { timeout: 60000 }).catch(() => {});
 const scep = await A.evaluate(() => { const K = window.__fb.G.c2; return { chest: K.chest, pts: Object.values(K.chestPts || {}).filter(Boolean) }; });
-ok(scep.chest === 2 && scep.pts.join() === '5', `the Sceptre landed and went to one side for 5 points (${JSON.stringify(scep)})`);
+ok(scep.chest === 2 && scep.pts.join() === '5', `the hound came and its reward went to one side for 5 points (${JSON.stringify(scep)})`);
 await B.waitForFunction(() => window.__fb.G.state === 'end', null, { timeout: 60000 }).catch(() => {});
 await sleep(6000);
 const end = p => p.evaluate(() => { const G = window.__fb.G, rows = [...document.querySelectorAll('#endCaps .crow')].map(tr => [...tr.querySelectorAll('td')].slice(2).map(td => td.textContent.trim()).join('|'));

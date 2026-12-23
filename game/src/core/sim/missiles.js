@@ -12,6 +12,7 @@ import { fx, say, sound, spark } from './util.js';
 import { hl } from './match.js';
 import { bowRange, dismount, gainRally, horseDamage, loseHeart, push } from './army.js';
 import { aiDmg, nearestFoe } from './melee.js';
+import { houndX } from './hound.js'; // (HOUND1)
 import { soak } from './duel.js';
 import { die } from './step.js'; // (later files: through the entry, so files still load in the old order)
 import { drumDmg } from './buffs.js';
@@ -19,11 +20,10 @@ import { champHit } from './turret.js'; // (CASTLE3)
 import { inflDmg, inflTaken } from '../../champions/influence.js';
 import { hitWall, hitTower } from './step.js'; // (RANGE1: a champion's arrow at a gate or a structure; later files: through the entry)
 
-// an arrow on a building: `k` of the shooter's blow (ARCH2: an archer's share; a blow-counted chest counts k of one)
-function bldHit(sh, b, k, kc = k) { // (FIX6 kc: a share of a blow on the chest, which counts blows)
-  const d0 = sh.dmg, h0 = b.kind === 'chest' ? b.hp : null; sh.dmg = d0 * k;
+// an arrow on a building: `k` of the shooter's blow (ARCH2: an archer's share)
+function bldHit(sh, b, k) {
+  const d0 = sh.dmg; sh.dmg = d0 * k;
   try { if (b.pal) hitWall(sh, b); else hitTower(sh, b); } finally { sh.dmg = d0; }
-  if (h0 != null && b.hp < h0 && b.hp > 0) b.hp = h0 - (h0 - b.hp) * kc;
 }
 export function shoot(u, tg, fromY = 1.6) {
   if (G.c2 && u.kind === 'arch' && inFord(u.x, u.z)) return; // (the mountain's river: no bow work up to your knees in it)
@@ -73,7 +73,7 @@ export function arrowHit(a, b) {
   if (a.volley) { const s = G.teams[a.ti]; if (s) (s.vHit || (s.vHit = new Set())).add(b.ti); }
   const frontal = Math.abs(angDiff(b.face, Math.atan2(a.x0 - b.x, a.z0 - b.z))) < 1.1;
   dmg *= inflDmg(shooter) * inflTaken(b, frontal); // (C1e: the champions' influence)
-  if (a.champ && !a.vis && !a.mach && !b.leader && !a.ult) dmg *= UNITS.vsMen; else if (!a.champ && !a.turret && b.leader) dmg *= UNITS.menOnChamp; // (CROWD1: his basic arrows and bolts x1.4 on a man; a man's arrows and javelins x.5 on a champion, castle shooters and machines as they were)
+  if (a.champ && !a.vis && !a.mach && !b.leader && b.kind !== 'hound' && !a.ult) dmg *= UNITS.vsMen; else if (!a.champ && !a.turret && b.leader) dmg *= UNITS.menOnChamp; // (CROWD1: his basic arrows and bolts x1.4 on a man; a man's arrows and javelins x.5 on a champion, castle shooters and machines as they were)
   // a shieldwall turns arrows from the front only — locked shields don't cover the sides or back
   if (b.shieldwall && frontal && !a.bolt && !a.turret && (b.kind === 'foot' || a.champ || Math.random() < .6)) { spark(b.x, b.y + 2.2, b.z, '#e8d9b0', 4); sound('thud', b.x, b.z); return; }
   b.lastHit = G.T;
@@ -94,7 +94,7 @@ export function arrowHit(a, b) {
   if (blocked) { spark(b.x, b.y + 1.3, b.z, '#e8d9b0', 4); sound('thud', b.x, b.z); b.blockT = Math.max(b.blockT, .2); return; }
   if (b.leader && b.armour > 0) dmg = soak(b, dmg, false);
   champHit(a.shooter, b); // (CASTLE3: turret aggro)
-  dmg *= takenX(b); // (C3d)
+  dmg *= takenX(b) * houndX({ ti: a.ti, leader: !!a.champ && !a.mach }, b); // (C3d) (HOUND1)
   b.hp -= dmg; spark(b.x, b.y + 1.3, b.z, b.neutral ? NEUTRAL.css : TEAMS[colorOf(b.ti)].css, 4, a.champ ? { hit: a.obolt ? (a.mach ? 'mbolt' : 'bolt') : 'arrow', by: a.ti, ang: Math.atan2(b.x - (a.x0 ?? b.x), b.z - (a.z0 ?? b.z)) } : null); sound('hit', b.x, b.z); // (HIT3: a champion's arrow or bolt, or his machine's, lands with his look)
   push(b, 0, 0, b.leader ? 0 : .12); // (INPUT1: an arrow no longer locks a champion's moves)
   if (a.champ && a.third && shooter && shooter.leader && !b.dead) { const S = (rangedOf(shooter) || {}).slow; if (S) { b.slowUntil = G.T + S[1]; b.slowK = 1 - S[0]; } } // (Arjun 10 Dec: Otho's heavy bolt slows)
@@ -188,11 +188,11 @@ export function arrowsTick(dt, authoritative) {
     if (a.t >= 1) {
       if (a.vis) { a.done = true; } // (C4: a special's arrow: its harm was dealt on its line)
       else if (authoritative && (a.bld || (a.champ && a.tg))) { // (RANGE1: on its mark, wherever he went)
-        if (a.bld) { const sh = a.shooter; if (sh && !sh.dead) bldHit(sh, a.bld, a.bk || 1, a.bkC ?? (a.bk || 1)); a.done = true; }
+        if (a.bld) { const sh = a.shooter; if (sh && !sh.dead) bldHit(sh, a.bld, a.bk || 1); a.done = true; }
         else if (!a.tg.dead) { arrowHit(a, a.tg); a.done = true; } else { a.stuck = true; a.life = 3; }
       } else if (authoritative) {
         let best = null, bd = 1.0;
-        for (const o of G.units) { if (o.dead || !isEnemyTi(o.ti, a.ti) || (o.duelId && !(a.shooter && a.shooter.duelId === o.duelId))) continue; const d = Math.hypot(o.x - a.x1, o.z - a.z1) - (o.mounted ? .5 : 0); if (d < bd) { bd = d; best = o; } }
+        for (const o of G.units) { if (o.dead || !isEnemyTi(o.ti, a.ti) || (o.duelId && !(a.shooter && a.shooter.duelId === o.duelId))) continue; const d = Math.hypot(o.x - a.x1, o.z - a.z1) - (o.mounted ? .5 : o.kind === 'hound' ? o.r - .3 : 0); if (d < bd) { bd = d; best = o; } }
         if (a.volley) { const s = G.teams[a.ti]; if (s && G.units.some(o => !o.dead && isEnemyTi(o.ti, a.ti) && Math.hypot(o.x - a.x1, o.z - a.z1) < 6)) { if (!(s.vLandT > G.T - .5) && s.human && s.leader && !s.leader.dead) fx('fxmsg', { k: 'fxvland', u: s.leader }); s.vLandT = G.T; } } // (a volley's come down among them)
         if (best) { arrowHit(a, best); a.done = true; } else { a.stuck = true; a.life = 3; }
       } else { a.stuck = true; a.life = 2.5; }

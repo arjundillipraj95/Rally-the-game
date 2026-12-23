@@ -10,6 +10,7 @@ import { eachNear, gridOk, nearestFoe, startSwing } from './melee.js';
 import { shoot } from './missiles.js';
 import { faceTo, go, integrate, moveToward } from './step.js'; // (later files: through the entry, so files still load in the old order)
 import { xpForCamp, xpForKill } from './levels.js';
+import { dieBeast, isBeast, thinkGhost } from './hound.js'; // (HOUND1)
 
 // ---------- (F4) the mountain's neutral soldiers: a castle's guards and a jungle camp's bandits ----------
 // Each post is 3 footmen and 2 archers, real soldiers (ti NEUTRAL_TI, grey) standing at their spots facing out. A man of
@@ -72,7 +73,7 @@ function c2PostCleared(b, killer) {
 }
 // a neutral soldier's death: the fall, the gold (if any) for the man, and his post's tally; no morale, no results line
 export function dieNeutral(u, killer, ang, launch) {
-  if (u.dead) return;
+  if (u.dead) return; if (isBeast(u)) { dieBeast(u, killer, ang); return; }
   u.dead = true; u.deadT = 0; u.foe = null;
   if (launch) { const f = rnd(LAUNCH.push[0], LAUNCH.push[1]); u.vx += Math.sin(ang) * f; u.vz += Math.cos(ang) * f; u.vy = rnd(LAUNCH.up[0], LAUNCH.up[1]); u.launch = true; sound('scream', u.x, u.z); }
   else { u.vx += Math.sin(ang) * 6; u.vz += Math.cos(ang) * 6; u.vy = rnd(3, 6); }
@@ -87,6 +88,7 @@ export function dieNeutral(u, killer, ang, launch) {
 // a neutral soldier's mind: at his spot while the post sleeps (whole again once there); awake, footmen fight inside the
 // leash and archers shoot from their spots
 export function thinkNeutral(u, dt) {
+  if (isBeast(u)) { if (u.kind === 'ghost') thinkGhost(u, dt); return; } // (HOUND1: the hound's own mind runs in houndTick)
   const b = u.post, Q = postQ(b); u.aim = false;
   const back = () => { const d = go(u, u.px, u.pz, speedOf(u), dt, .15); if (d < NEUTRAL.home) { u.face = turn(u.face, u.pface, dt * 6); if (!b.awake) { u.hp = u.max; if (Math.abs(angDiff(u.face, u.pface)) < .05) { u.rest = true; u.vx = u.vz = 0; } } } };
   if (!b.awake) { back(); return; }
@@ -109,7 +111,7 @@ export function thinkNeutral(u, dt) {
 }
 // a neutral man picks his foe: an army's man inside his post's leash (archers: their range), none while it sleeps
 export function neutralFoe(u) {
-  const b = u.post, Q = postQ(b); if (!b.awake) return [null, 1e9];
+  if (isBeast(u)) return [null, 1e9]; const b = u.post, Q = postQ(b); if (!b.awake) return [null, 1e9];
   const r = u.kind === 'arch' ? Math.max(Q.leash, Q.archR) : Q.leash;
   return nearestFoe(u, r + 8, o => !o.inSafe && (o.x - b.x) ** 2 + (o.z - b.z) ** 2 < r * r);
 }

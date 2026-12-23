@@ -21,6 +21,7 @@ import { gatePct, plateHp } from '../core/sim/forts.js';
 import { drawTurretRange } from './turretring.js';
 
 import { horseMax } from '../core/sim/army.js'; // (BAR1)
+import { houndOf } from '../core/sim/hound.js'; // (HOUND1)
 // (BAR1, Arjun 25 Nov) health bars like the gates': a dark backing, green for your side and red for theirs, a tick every
 // 100 health, a thin white edge; armour is a grey block past the health (the bar stretches to fit it, like a shield)
 const BAR = { ally: '#5fd35a', foe: '#e2483d', armour: '#c9d2dc', mount: '#b07a42', tick: 100 };
@@ -159,7 +160,7 @@ export function drawOverlay(opts) {
   }
   if (G.state === 'play') {
     for (const u of G.units) {
-      if (u.dead || u.fog || u === player || (u.hp >= u.max - .5 && !u.leader && !u.boss)) continue;
+      if (u.dead || u.fog || u === player || u.kind === 'hound' || (u.hp >= u.max - .5 && !u.leader && !u.boss)) continue;
       const d = Math.hypot(u.x - camera.position.x, u.z - camera.position.z); if (d > 34) continue;
       const [sx, sy, ok] = proj(u.x, u.y + (u.leader ? 3.2 : 2.8) * bodyOf(u) + (u.mounted ? 1.6 * body.champ : 0), u.z); if (!ok) continue;
       const w = u.leader || u.boss ? 44 : 26, foe = isEnemyTi(u.ti, G.myTi);
@@ -461,6 +462,7 @@ function drawMini() {
   }
   if (fogGrid()) drawFogMini(k);
   for (const u of G.units) { if (u.dead || u.leader || u.fog || u.neutral) continue; mctx.fillStyle = TEAMS[colorOf(u.ti)].css; mctx.fillRect(u.x * k - 1.75, u.z * k - 1.75, 3.5, 3.5); }
+  { const b = houndOf(); if (b && b.hp > 0) { mctx.beginPath(); mctx.arc(b.x * k, b.z * k, 10 + Math.sin(performance.now() / 160) * 2, 0, Math.PI * 2); mctx.fillStyle = b.rage ? '#ff5a1c' : '#2a2730'; mctx.fill(); mctx.lineWidth = 3; mctx.strokeStyle = '#ffd9a0'; mctx.stroke(); } } // (HOUND1)
   drawPingsMini(mctx, k); // (BS2)
   // captains stand out: your side's in a white ring (a bigger one for a player), the enemy's in a dark one
   const me = G.player, now = performance.now() / 1000;

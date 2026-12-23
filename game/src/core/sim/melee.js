@@ -1,5 +1,6 @@
 // Battle rules: who is near (grid), stamina, sword swings, clashes and the blow landing.
 import { crowdWaits, crowdX } from './crowd.js'; // (CROWD1)
+import { houndX } from './hound.js'; // (HOUND1)
 import { reached } from './rewind.js';
 import { pursuitHit } from './cavalry.js'; // (C2b)
 import { SHIELD_BASH } from '../../config.js'; // (HROLF1)
@@ -279,6 +280,7 @@ export function hit(a, b, mult = 1, extra) {
   if (extra && extra.fixed != null) dmg = extra.fixed; // (C3d: an ult's set damage)
   dmg *= huntedDmg(a, b) * rageDmg(a); // (HUNT1: Sigrun's blows on her prey; RAGE1: in her rage)
   dmg *= crowdX(a, b, extra); // (CROWD1: a champion's basic blow on a man x1.4, a man's on a champion x.5)
+  dmg *= houndX(a, b); // (HOUND1)
   dmg *= takenX(b) * shieldX; // (C3d: Eagle's fall in the air, and shield-up after it; C3c)
   b.lastHit = G.T;
   const spearedHorse = spearman(a) || (a.leader && a.weapon === 'spear');
@@ -349,7 +351,7 @@ export function hit(a, b, mult = 1, extra) {
     if (heavy) sound('heavy', hx, hz);
   }
   const ang = Math.atan2(b.x - a.x, b.z - a.z);
-  push(b, Math.sin(ang) * kb, Math.cos(ang) * kb, free ? 0 : blocked ? (shove ? .25 : 0) : broke ? HEAVY.guardBreak : (extra && extra.stun) || (b.leader && !(extra && (extra.fixed || extra.ult)) ? 0 : .22)); // (INPUT1, Arjun 12 Dec: a basic blow flinches a champion, it no longer locks his moves)
+  push(b, Math.sin(ang) * kb, Math.cos(ang) * kb, free ? 0 : blocked ? (shove ? .25 : 0) : broke ? HEAVY.guardBreak : (extra && extra.stun) || (extra && extra.beast ? 0 : b.leader && !(extra && (extra.fixed || extra.ult)) ? 0 : .22)); // (HOUND1: its bite never holds anyone) (INPUT1, Arjun 12 Dec: a basic blow flinches a champion, it no longer locks his moves)
   // heavy blows, slams and captains' finishers launch the body; now and then any captain's kill does
   if (b.hp <= 0) {
     const was = b.dead; die(b, a, ang, mult >= 1.35 || (extra && extra.unblockable) || (a.leader && Math.random() < .18) ? 1 : 0);

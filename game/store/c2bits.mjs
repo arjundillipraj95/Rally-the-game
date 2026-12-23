@@ -31,7 +31,7 @@ const out = await page.evaluate(() => { const F = window.__fb, { G } = F, o = {}
   o.kills = JSON.stringify(G.c2.kills);
   return o; });
 console.log(JSON.stringify(out));
-await page.evaluate(() => { const { G } = window.__fb; G.T = 300.5; window.__fb.step(2); const c = G.c2.breaks.find(b => b.kind === 'chest'); if (c) c.hp = 20; for (const h of G.holds.slice(0, 7)) h.owner = h.id % 2; });
+await page.evaluate(() => { const { G } = window.__fb; G.T = 300.5; window.__fb.step(180); const c = G.c2.breaks.find(b => b.kind === 'hound'); if (c) c.units[0].hp = 20; /* (HOUND1) */ for (const h of G.holds.slice(0, 7)) h.owner = h.id % 2; });
 await page.click('#points'); await frames(page, 3);
 console.log(await page.evaluate(() => document.getElementById('capList').innerText.replace(/\n/g, ' | ')));
 await page.screenshot({ path: S + 'caplist.png' });

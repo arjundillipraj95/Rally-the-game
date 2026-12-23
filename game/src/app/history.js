@@ -3,13 +3,13 @@
 // (date and length, your champion and faction colour, your side's place, points, your rating, your kills / falls /
 // assists); tap one for its summary: the sides' scoreline and how their points came, every captain's line (champion,
 // level, rating, kills, assists, objectives, gold), the MVP and awards, the points over time, the moments (castles,
-// the Sceptre, the Crown, nexus banners) and your party, with Play again (invites them back).
+// the hound, the Crown, nexus banners) and your party, with Play again (invites them back).
 import { G, colorOf } from '../core/state.js';
 import { TEAMS } from '../config.js';
 import { c2Breakdown } from '../core/sim.js';
 import { champOf } from '../champions/index.js';
 import { levelOf } from '../champions/stats.js';
-import { allyNames, glory, msgText } from '../ui/messages.js';
+import { allyNames, glory, msgText, nameOf } from '../ui/messages.js';
 import { tlSamples } from '../ui/timeline.js';
 import { faceSrc } from '../ui/portraits.js';
 import { ON, online } from '../net/online.js';
@@ -41,7 +41,7 @@ export function recordOf(rep, w, nickFor, force) {
     r: r1(r.rating), k: r.capK, a: r.assists, f: r.falls, o: r.castle + r.sceptre + r.crown + r.nexus, mk: r.menK, g: r.earned, mvp: !!r.mvp, aw: (r.awards || []).map(x => x.name), side: G.ALLY[colorOf(r.i)] }));
   const me = rows.find(r => r.me) || {}, my = rep.rows.find(r => r.i === G.myTi) || {};
   const ev = (rep.timeline || []).filter(e => EVK.has(e.k) && !(e.k === 'holdTaken' && e.a[1] !== 'castle')).map(e => { let t = null; try { t = msgText(e.k, e.a); } catch (x) { /* none */ } return t && t[0] ? { T: Math.round(e.T), x: t[0], c: t[2] || '#fff' } : null; }).filter(Boolean);
-  if (glory.chest && !ev.some(e => /Sceptre/.test(e.x))) ev.push({ T: Math.round(glory.chest.T), x: `${allyNames(glory.chest.a)} took the Sceptre`, c: '#e0803a' });
+  if (glory.chest && !ev.some(e => /hound|Sceptre/.test(e.x))) ev.push({ T: Math.round(glory.chest.T), x: `${glory.chest.ti >= 0 ? nameOf(glory.chest.ti) : allyNames(glory.chest.a)} slayed the hound`, c: '#e0803a' });
   if (glory.crown && !ev.some(e => /Crown|glacier/.test(e.x))) ev.push({ T: Math.round(glory.crown.T), x: `${allyNames(glory.crown.a)} took the Crown`, c: '#9fdcf5' });
   ev.sort((x, y) => x.T - y.T);
   const smp = tlSamples(), step = Math.max(1, Math.ceil(smp.length / 24));
@@ -96,7 +96,7 @@ function chart(e) {
   e.sides.forEach((s, n) => { g += `<polyline fill="none" stroke="${s.css}" stroke-width="${s.me ? 3.5 : 2}" points="${e.curve.map(p => `${X(p[0]).toFixed(1)},${Y(p[n + 1]).toFixed(1)}`).join(' ')}"/>`; });
   return `<svg class="hchart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${g}</svg>`;
 }
-const PARTS = [['castles', 'Castles', '#c9a46a'], ['villages', 'Villages', '#7fbf6a'], ['chest', 'Sceptre', '#e0803a'], ['crown', 'Crown', '#9fdcf5'], ['caps', 'Kills', '#e05a5a'], ['nexus', 'Nexus', '#b07ae0']]; // (PTS1: nexus banners count too)
+const PARTS = [['castles', 'Castles', '#c9a46a'], ['villages', 'Villages', '#7fbf6a'], ['chest', 'Hound', '#e0803a'], ['crown', 'Crown', '#9fdcf5'], ['caps', 'Kills', '#e05a5a'], ['nexus', 'Nexus', '#b07ae0']]; // (PTS1: nexus banners count too)
 function renderOne(k) {
   const e = loadLocal().find(x => x.k === k); if (!e) return renderList(); openK = k;
   $('histBack').hidden = false; $('histT').textContent = `${RES[e.result][0]} · ${when(e.t)}`;

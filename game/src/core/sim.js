@@ -14,6 +14,7 @@ export { makeHolds } from './sim/holds.js';
 export { wanted, wantedSide } from './sim/bounty.js'; // (GOLD4)
 export { c2Points, c2Breakdown, c2Begin, c2Garrison, c2BreakInReach, c2Lake, c2GateA, c2Water } from './sim/crown2.js';
 export { c2Spot, c2ManId, c2Man } from './sim/neutral.js';
+export { houndOf, houndBreak, houndBody, houndDodge, adoptBeast, isBeast, HOUND_ID, HOUND_ST } from './sim/hound.js'; // (HOUND1)
 export { softAim, javMax, airborne, aimRange, captainCharge, chargeTimers, captainJump, stepJump, evadeKind, captainEvade, switchWeapon, javTarget, captainAttack, wallPush, captainBash } from './sim/captain.js';
 export { moveToward, integrate, endStep, fallStep } from './sim/move.js';
 export { HOLD_W, holdPos } from './sim/soldier.js';

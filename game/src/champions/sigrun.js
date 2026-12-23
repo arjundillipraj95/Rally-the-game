@@ -91,7 +91,7 @@ export default {
       attacked: ['They\'re at the gate!', 'To the walls!', 'Not our castle!', 'Shields to the gate!'],
       upgraded: ['Mail! Finally!', 'Wolf pelts. Smells about right.', 'Lances for the riders!'],
       rout: ['Back to the ships!', 'Regroup on the wolf!', 'This is a tactical row!'],
-      crown: ['The Sceptre! Grab it!', 'The Crown! Up the mountain!', 'A crown for the saga!'],
+      crown: ['The hound is down! Skin it for the hall!', 'The Crown! Up the mountain!', 'A crown for the saga!'],
     },
   },
 };

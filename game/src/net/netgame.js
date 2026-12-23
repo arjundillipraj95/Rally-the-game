@@ -12,6 +12,7 @@ import { G, bus, colorOf, isEnemyTi, activeFrom, ARMIES, duoStr, duoParse } from
 import { makeLayout, groundY, clamp, rnd, turn, angDiff } from '../core/world.js';
 import { buildNav, syncGates } from '../core/nav.js';
 import { c2Begin, c2Water, startMarch, marchStep, chasmFallY, c2Man, tierOf } from '../core/sim.js';
+import { houndPack, houndUnpack, houndAdopt, isBeastRow } from './houndnet.js'; // (HOUND1)
 import { inSpear, spearBlow, spearReach } from '../core/spearhit.js';
 import { adoptBattle, applyCastleGates, applyPlazaWall, volleyCharge, captainBash, duelAct, duelOffer, duelTarget, initForts, applyFort, fortLvl, captainEvade, evadeKind, makeHolds, execTarget, rallyCry, blockPress, attackHold, attackRelease, rideRelease, newTeams, makeArrow, captainAttack, toggleHorseFor, recruit, integrate, driveCaptain, fallStep, arrowsTick, softAim, setOrder, canRecruit, squadOf, armyPlaces, placeOf, buyUpgrade, upgradeCost, horseMax, orderVolley, makeCtrlPoints, captainCharge, chargeTimers, switchWeapon, airborne, aimRange, javTarget, regenJavs } from '../core/sim.js';
 import { session, isClient, isHost } from './session.js';
@@ -101,8 +102,8 @@ function encodeSnap() {
   // captains: stamina, and in a duel the side his blow is coming from (sideN counts the blows)
   const cx = G.units.filter(u => u.leader && !u.dead).map(u => [b36(u.id), Math.round(u.st ?? 100), (u.swingSide | 0) + 1, u.sideN | 0].join(',')).join(';');
   // the mountain: the arena's phase, the war chest, the points that aren't places, and what's left of every guard, camp and the glacier
-  const K = G.c2, c2 = K ? (() => { const ch = K.breaks.find(b => b.kind === 'chest'), one = o => { const k = Object.keys(o).find(a => o[a]); return k == null ? -1 : k; };
-    return [['shut', 'open', 'night'].indexOf(K.phase), K.chest, ch ? Math.round(ch.hp) : 0, one(K.chestPts), one(K.crownPts), [0, 1, 2, 3].map(a => Object.values(K.kills[a] || {}).reduce((n, v) => n + v, 0)).join('.'), K.breaks.filter(b => b.kind !== 'chest').map(b => b.post ? b.units.reduce((m, u, k) => m | (u && !u.dead ? 1 << k : 0), 0) : Math.max(0, Math.round(b.hp))).join('.'), K.floodAt == null ? '' : Math.round(K.floodAt * 10), [0, 1, 2, 3].map(a => Object.entries(K.kills[a] || {}).map(([ti, v]) => ti + '_' + v).join('+')).join('.'), [0, 1, 2, 3].map(a => (K.nexusPts && K.nexusPts[a]) || 0).join('.'), [0, 1, 2, 3].map(a => (K.shards && K.shards[a]) || 0).join('.')].join(','); })() : ''; // (CASTLE8: nexus points, field 9; CASTLE6: shards, field 10) // (F7a: when the lake's countdown began)
+  const K = G.c2, c2 = K ? (() => { const one = o => { const k = Object.keys(o).find(a => o[a]); return k == null ? -1 : k; };
+    return [['shut', 'open', 'night'].indexOf(K.phase), K.chest, houndPack(), one(K.chestPts), one(K.crownPts), [0, 1, 2, 3].map(a => Object.values(K.kills[a] || {}).reduce((n, v) => n + v, 0)).join('.'), K.breaks.filter(b => b.kind !== 'hound').map(b => b.post ? b.units.reduce((m, u, k) => m | (u && !u.dead ? 1 << k : 0), 0) : Math.max(0, Math.round(b.hp))).join('.'), K.floodAt == null ? '' : Math.round(K.floodAt * 10), [0, 1, 2, 3].map(a => Object.entries(K.kills[a] || {}).map(([ti, v]) => ti + '_' + v).join('+')).join('.'), [0, 1, 2, 3].map(a => (K.nexusPts && K.nexusPts[a]) || 0).join('.'), [0, 1, 2, 3].map(a => (K.shards && K.shards[a]) || 0).join('.')].join(','); })() : ''; // (CASTLE8: nexus points, field 9; CASTLE6: shards, field 10) // (F7a: when the lake's countdown began)
   // (C2) stones in the air (s: id, from, to, how far along, fire pot, whose) and fire pots burning (f: id, where, seconds left)
   const sf = [...G.stones.map(st => ['s', b36(st.id), encX(st.x0), encX(st.z0), encX(st.x1), encX(st.z1), b36(st.t * 100), st.fire ? 1 : 0, st.sh ? b36(st.sh.id) : ''].join(',')),
     ...G.fires.map(f => ['f', b36(f.id), encX(f.x), encX(f.z), b36(Math.max(0, f.until - G.T) * 10)].join(',')),
@@ -361,8 +362,9 @@ function clientApply(hp) {
     const x = decX(f[2]), z = decX(f[3]), face = decF(f[4]), hpq = p36(f[5]), fl = p36(f[6]);
     seen.add(id);
     let u = C.byId.get(id);
+    if (u && u.dead && isBeastRow(kind, ti)) u = null; // (HOUND1)
     if (u && u.dead && u.neutral) u = c2Man(u.post, u.pk, clientMk); // (F4: a camp's man back after it was cleared)
-    if (!u) { u = clientUnit(id, kind, ti, x, z); u.face = face; }
+    if (!u) { u = clientUnit(id, kind, ti, x, z); u.face = face; if (isBeastRow(kind, ti)) houndAdopt(u); } // (HOUND1)
     else if (u.kind !== kind && kind !== 'captain' && u.kind !== 'captain') { u.kind = kind; u.max = STATS[kind].hp; } // (C2b: a cavalryman whose horse fell fights on as a swordsman)
     if (kind !== 'captain' && !u.neutral) { const tr = tierOf(ti, kind); if (u.tier !== tr) { u.tier = tr; if (kind === 'foot' || kind === 'arch') tagMen(u, tr); } } // (ARMY2: upgraded soldiers look upgraded on joined phones too, and Otho's men are his)
     const oldHp = u.hp;
@@ -412,8 +414,7 @@ function clientApply(hp) {
   if (secs[14] && G.c2) { // the mountain
     const K = G.c2, f = secs[14].split(','), pts = (a, v) => { const o = {}; if (+a >= 0) o[+a] = v; return o; };
     K.phase = ['shut', 'open', 'night'][+f[0]] || 'shut'; K.chest = +f[1] | 0;
-    if (K.chest >= 1 && !K.breaks.some(b => b.kind === 'chest')) K.breaks.push({ brk: true, kind: 'chest', x: G.layout.arena.r * .5, z: 0, r: 1.6, hp: 1, max: CROWN2.chestHp });
-    const ch = K.breaks.find(b => b.kind === 'chest'); if (ch) ch.hp = K.chest === 1 ? +f[2] : 0;
+    houndUnpack(f[2], clientMk, u => { u.dead = true; u.deadT = 0; }); // (HOUND1)
     K.floodAt = f[7] == null || f[7] === '' ? null : +f[7] / 10; // (F7a: every phone works the lake out from this)
     K.chestPts = pts(f[3], CROWN2.points.chest); K.crownPts = pts(f[4], CROWN2.points.crown);
     if (f[10] != null) { K.shards = {}; f[10].split('.').forEach((v, a) => { if (+v) K.shards[a] = +v; }); } // (CASTLE6)
@@ -421,7 +422,7 @@ function clientApply(hp) {
     if (f[8] != null) { // F12: the host's own list of captains each side has cut down, so every phone shows the same +2 markers (a missed message can't leave one out)
       f[8].split('.').forEach((l, a) => { const o = {}; if (l) for (const e of l.split('+')) { const [ti, v] = e.split('_'); if (+v) o[+ti] = +v; } K.kills[a] = o; });
     } else (f[5] || '').split('.').forEach((n, a) => { K.kills[a] = +n ? { pts: +n } : {}; }); // (an older host: the total only; the marker keeps its own list from the messages)
-    const hp = (f[6] || '').split('.'), bs = K.breaks.filter(b => b.kind !== 'chest'); bs.forEach((b, i) => { if (b.post) { if (hp[i] != null && hp[i] !== '') clientPost(b, +hp[i], seen); return; } if (hp[i] != null && hp[i] !== '') { const v = +hp[i]; if (v < b.hp) b.hitT = G.T; b.hp = v; } });
+    const hp = (f[6] || '').split('.'), bs = K.breaks.filter(b => b.kind !== 'hound'); bs.forEach((b, i) => { if (b.post) { if (hp[i] != null && hp[i] !== '') clientPost(b, +hp[i], seen); return; } if (hp[i] != null && hp[i] !== '') { const v = +hp[i]; if (v < b.hp) b.hitT = G.T; b.hp = v; } });
   }
   if (secs[13]) for (const r of secs[13].split(';')) { // captains: stamina, and a duel blow's side
     const f = r.split(','), u = C.byId.get(p36(f[0])); if (!u) continue;

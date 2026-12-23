@@ -30,6 +30,7 @@ export function crowdWaits(u, foe) {
 }
 // the damage factor between two units for what is not a special (extra.fixed, ult): champion on soldier, soldier on champion
 export function crowdX(a, b, extra) {
+  if (b.kind === 'hound') return 1; // (HOUND1: its own rule, hound.js houndX)
   if (extra && (extra.fixed != null || extra.ult)) return 1;
   if (a.leader && !b.leader) return UNITS.vsMen;
   if (!a.leader && b.leader && !a.mega) return UNITS.menOnChamp;

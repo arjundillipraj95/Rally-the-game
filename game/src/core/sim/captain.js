@@ -1,4 +1,5 @@
 // Battle rules: the captain's moves (attack, charge, jump, evade, javelins, bash).
+import { houndX } from './hound.js'; // (HOUND1)
 import { STAMINA, DUEL_DIR, TEAMS, CASTLE_REACH, CHARGE, SHIELD, EVADE, WEAPONS, CAPTAIN_COMBAT, STREAK, BASH, RHYTHM, PUSH } from '../../config.js';
 import { G, isEnemy } from '../state.js';
 import { tryPull } from './pulldown.js'; // (PULL1)
@@ -194,7 +195,7 @@ function captainAttack0(p) {
   if (p.isMe && G.capStats) { G.capStats.press++; if (!best) G.capStats.noTarget++; }
   let target = best;
   // on the summit: facing the glacier (or the chest) with it in reach, you hit that, whoever's about
-  if (G.c2 && p.human) { const w = c2BreakInReach(p); if (w && (w.kind === 'glacier' || w.kind === 'chest') && Math.abs(angDiff(Math.atan2(w.x - p.x, w.z - p.z), p.face)) < 1.1) { target = { tower: w }; p.face = Math.atan2(w.x - p.x, w.z - p.z); } }
+  if (G.c2 && p.human) { const w = c2BreakInReach(p); if (w && w.kind === 'glacier' && Math.abs(angDiff(Math.atan2(w.x - p.x, w.z - p.z), p.face)) < 1.1) { target = { tower: w }; p.face = Math.atan2(w.x - p.x, w.z - p.z); } }
   if (!target) { const w = wallInReach(p, 1.5); if (w) { target = { wall: w }; p.face = Math.atan2(w.x - p.x, w.z - p.z); } } // (an enemy palisade: hack at it)
   if (!best && !target && ((G.wtowers && G.wtowers.length) || G.c2)) { const w = towerInReach(p); if (w) { target = { tower: w }; p.face = Math.atan2(w.x - p.x, w.z - p.z); } } // (an enemy watchtower)
   if (!best && !target) {
@@ -266,7 +267,7 @@ export function wallPush(p) {
       if (dx * fx0 + dz * fz0 < 0) continue; // (only what's in front of the wall)
       hit.add(o);
       o.guardUp = false; o.gT = SHIELD.open; o.blockT = 0; o.guardT = 0; if (o.windup > 0) { o.windup = 0; o.glint = false; }
-      o.hp -= w.dmg * PUSH.mult * aiDmg(w.ti); o.lastHit = G.T;
+      o.hp -= w.dmg * PUSH.mult * aiDmg(w.ti) * houndX(w, o); o.lastHit = G.T;
       push(o, fx0 * PUSH.kb, fz0 * PUSH.kb, PUSH.stun);
       if (o.hp <= 0) die(o, w, f, 0);
     }

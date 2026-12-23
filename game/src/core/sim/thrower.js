@@ -2,10 +2,11 @@
 // engine that takes five army places. It can't hit within STONE.min m; out to its range it lobs a stone in a high arc
 // to where its mark stood (a marker on the ground the whole flight), so movers walk out of it and standing lines and
 // shield walls take it: the thrower's damage at the centre, a third at the rim, a testudo half. Gates and walls take
-// STONE.gate times; the war chest STONE.chest blows; never the glacier. Fire pots (tier 1+): every third stone burns the
+// STONE.gate times; never the glacier. Fire pots (tier 1+): every third stone burns the
 // ground a while; anyone of the other sides inside takes STONE.fire.dps a second and a braced line loses its brace.
 // Orders (FIX7): see throwerStep. Left to itself it throws at the biggest crowd in range (STONE.crowd men), else the
 // nearest gate, else anyone.
+import { houndX } from './hound.js'; // (HOUND1)
 import { STONE, FORT, UNITS } from '../../config.js';
 import { G, isEnemy } from '../state.js';
 import { groundY } from '../world.js';
@@ -36,7 +37,7 @@ function pickMark(u, charge) {
   if (best) return { x: best.x, z: best.z, u: best };
   if (gate) return { x: gate.x, z: gate.z, bld: gate };
   for (const b of (G.c2 && G.c2.breaks) || []) {
-    if (b.post || b.hp <= 0 || (b.kind !== 'chest' && b.kind !== 'nexus')) continue;
+    if (b.post || b.hp <= 0 || b.kind !== 'nexus') continue;
     const d = near(b, u.x, u.z); if (d >= STONE.min && d <= R) return { x: b.x, z: b.z, brk: b };
   }
   return null;
@@ -45,7 +46,7 @@ function pickMark(u, charge) {
 function orderedMark(u, f) {
   if (f.id) { const o = G.units.find(q => q.id === f.id && !q.dead && isEnemy(q, u)); return o ? { x: o.x, z: o.z, u: o } : null; }
   const w = wallInRange({ x: f.x, z: f.z, ti: u.ti, r: 0, reach: 0, kind: u.kind }, 4, -99); if (w) return { x: w.x, z: w.z, bld: w };
-  for (const b of (G.c2 && G.c2.breaks) || []) if (!b.post && b.hp > 0 && (b.kind === 'chest' || b.kind === 'nexus') && near(b, f.x, f.z) < b.r + 4) return { x: b.x, z: b.z, brk: b };
+  for (const b of (G.c2 && G.c2.breaks) || []) if (!b.post && b.hp > 0 && b.kind === 'nexus' && near(b, f.x, f.z) < b.r + 4) return { x: b.x, z: b.z, brk: b };
   return { x: f.x, z: f.z };
 }
 // (FIX7) to a throwing spot for m: in range, and out past its least range if too close
@@ -105,7 +106,7 @@ function land(st) {
   fx('fxmsg', { k: 'fxstone', x, z });
   const proxy = { ti: st.ti, leader: false, x, z, r: .5, dmg: st.dmg * STONE.gate / FORT.wallDmg };
   if (st.bld) hitWall(proxy, st.bld); // (gates and walls: STONE.gate times the stone)
-  if (st.brk) { proxy.dmg = st.dmg * STONE.gate; for (let k = 0; k < (st.brk.kind === 'chest' ? STONE.chest : 1); k++) c2Hit(proxy, st.brk); }
+  if (st.brk) { proxy.dmg = st.dmg * STONE.gate; c2Hit(proxy, st.brk); }
   for (const b of G.units) {
     if (b.dead || !isEnemy(b, { ti: st.ti }) || b.march) continue;
     const d = near(b, x, z); if (d > STONE.area + (b.r || .5) * .5) continue;
@@ -124,7 +125,7 @@ export function hurt(b, dmg, sh, ti, cause, testudo = STONE.testudo) {
   if (b.mounted) { horseDamage(b, dmg, sh || { ti }); return; }
   if (b.leader && b.armour > 0) dmg = soak(b, dmg, true);
   if (sh && !sh.dead) champHit(sh, b);
-  dmg *= takenX(b);
+  dmg *= takenX(b) * houndX(sh || { ti }, b); // (HOUND1)
   b.hp -= dmg; b.lastHit = G.T;
   if (b.hp <= 0) { b.howBy = cause; die(b, sh && !sh.dead ? sh : { ti, human: false, leader: false }, Math.random() * 6.28); }
 }

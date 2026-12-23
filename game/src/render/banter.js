@@ -53,7 +53,8 @@ function pick(kind, u) {
 export const bubbles = []; // {u, text, t, dur, big}
 let quietT = 2, marchT = 12;
 // Put words in a soldier's mouth. `force` skips the pacing (the player's own orders).
-export function say(u, kind, force = false) {
+export function say(u, kind, force = false) { if (u && (u.kind === 'hound' || u.kind === 'ghost')) return; // (HOUND1: a beast has nothing to say)
+ 
   if (!u || u.auto || !poolOf(kind, u)) return; // (OTHO7: the Autootho only click and creak)
   const crown = G.mode === 'crown' && !force;
   if (!force && (quietT > 0 || bubbles.length >= (crown ? CALM.bubbles : 3))) return;

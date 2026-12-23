@@ -97,7 +97,7 @@ export default {
       attacked: ['They\'re at the gate! Tools out!', 'Patch it, patch it!', 'Not the gate, I just fixed it!', 'To the walls! Bring nails!'],
       upgraded: ['New tools! Finally!', 'Heavier bolts! Heavier bags.', 'Promoted. Same apron.'],
       rout: ['Leave the wood, save yourselves!', 'Strategic retreat! To the workshop!'],
-      crown: ['The Sceptre! Grab it, he\'ll want to measure it.', 'The Crown! Up the mountain! He\'ll ride.'],
+      crown: ['The hound is down. He\'ll want to measure it.', 'The Crown! Up the mountain! He\'ll ride.'],
       contact: ['Contact! Bolts ready!', 'Here they come. Hide behind the oak ones.', 'Enemy close. Fetch the big hammer.'],
       clout: ['Ow! Wrong end of the hammer!', 'Still standing! Patch me later!', 'That one dented the apron.'],
     },

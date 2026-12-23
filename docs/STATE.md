@@ -3,7 +3,7 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-23 (ARMY2, GOLD4, HIT4).
+Last updated: 2026-12-23 (ARMY2, GOLD4, HIT4, HOUND1, FIX14).
 
 ## On the test site, waiting for Arjun's "ship" (built 23 Dec): ARMY2, GOLD4, HIT4
 - ARMY2 (card): no watchtower to buy (`G.wtowers` is Otho's machines' list now), no hidden Horse upgrade; rammers' Iron Head and
@@ -17,6 +17,7 @@ Last updated: 2026-12-23 (ARMY2, GOLD4, HIT4).
 - Tests that fail the same on 39ba1d1 (old numbers or set-ups, not regressions): r_FEEL2, r_FEEL4, r_RAM2, r_C3b, r_C3d,
   r_CASTLE1, r_HROLF1 (Last Round); r_C3k is random.
 
+
 ## Shipped to main 22 Dec: SMOOTH1 + LOOK1
 - SMOOTH1 (card): shaders built on the menu, soldiers decide 30 times a second (config/smooth.js, sim/cadence.js), men out of the
   picture not drawn, even camera glide: big fight 58 -> 37 ms a frame on a 4x slowed CPU. r_SMOOTH1.
@@ -29,9 +30,13 @@ Last updated: 2026-12-23 (ARMY2, GOLD4, HIT4).
   his lips in Last Round and the home swig; Sigrun's own long axe (axe_sigrun_long.glb), her men keep the short one. No
   numbers changed. r_SIG1, shot_SIG1. The horn hangs on his belt when not in his fist.
 
-## Next: the hound (minute 5), then the god dragon: design with Arjun first
-- Decided 22 Dec: the hound's reward goes to the side with the LAST HIT (not the most damage). To confirm with him: the god
-  dragon's 8 points, by last hit too, for any of the four sides?
+## On launch26 only (23 Dec), waiting for Arjun's "ship": HOUND1, FIX14
+- HOUND1 (card): the Gatehound replaces the Sceptre at 5:00: Arjun's model, two phases, ghosts, last hit pays 5 points and a level on
+  every castle held. `config/hound.js`, `core/sim/hound.js`, `net/houndnet.js`, `render/hound.js`. r_HOUND1, r_HOUND1-join, shot_HOUND1.
+- FIX14 (card): the host leaving a battle no longer crashes it (live bug since F4: neutral men lost). r_FIX14.
+- Old failures, same without these: r_C5b (6), r_AI1 (1), r_F7, r_FIX4, r_NET2 (2), c2bits, r_MATCH1 (stops when a player leaves).
+- Next, each on Arjun's go: WARD1 (castle level 4), DRAGON1 (the god dragon at 8:00, its model is with us), BOSSART (motion sheets
+  first), MYTH1 (words; the Crown messages still say +7, it is 8). Design: Project doc claude/hound-and-dragon-design.md.
 
 ## Shipped to main 18 Dec: HOME3
 - HOME3 (card): home stances Devi (bow planted, sights an arrow), Sigrun (axe on shoulder, lazy turn), Otho (tinkers, winds

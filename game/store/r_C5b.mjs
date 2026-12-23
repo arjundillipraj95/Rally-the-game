@@ -15,7 +15,7 @@ const SETUP = async mounted => {
   if (me.mounted && !mounted) army.dismount(me, false);
   if (!me.mounted && mounted) { const h = { id: ++G.horseN, x: me.x, z: me.z, face: 0, state: 'coming', rider: me, t: 0, spd: 0, ti: me.ti, fall: 1 }; G.horses.push(h); army.mountUp(me, h); }
   if (foe.mounted) army.dismount(foe, false);
-  { const S2 = await import('/src/core/state.js'), h = G.layout.homes.find(h => h.c === S2.colorOf(me.ti)); me.x = h.x * .5; me.z = h.z * .5; } // (open ground, out of every home and away from the war chest)
+  { const S2 = await import('/src/core/state.js'), h = G.layout.homes.find(h => h.c === S2.colorOf(me.ti)); me.x = h.x * .5; me.z = h.z * .5; } // (open ground, out of every home and away from the hound)
   for (const u of [me, foe]) { u.shieldT = 0; u.shieldHp = null; } // (no home shield left on either)
   me.face = 0; foe.x = me.x; foe.z = me.z + 1.9; foe.face = Math.PI; foe.hp = foe.max = 5000; foe.human = false; me.st = 999;
   return { F, G, cap, me, foe };

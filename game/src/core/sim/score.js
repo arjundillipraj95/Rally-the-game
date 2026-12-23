@@ -13,10 +13,10 @@ import { xpForKill } from './levels.js';
 import { creditKill } from './credit.js'; // (RATE1)
 
 export function die(u, killer, ang, launch = 0) {
-  if (killer && killer.neutral) { if (!u.cause) u.cause = 'garrison'; killer = null; } // (F4: cut down by a garrison: nobody's kill)
+  if (killer && killer.neutral) { if (!u.cause) u.cause = killer.post && killer.post.kind === 'hound' ? 'hound' : 'garrison'; killer = null; } // (F4: cut down by a garrison: nobody's kill)
   if (u.neutral) { if (!(u.shieldT > G.T)) dieNeutral(u, killer, ang, launch); return; }
   // (F5) what he fell to, for the card on his own phone: a captain's weapon, a captain's men, or the mountain
-  const how = u.execBy ? 'exec' : u.cause === 'garrison' || u.cause === 'tower' ? u.cause : u.cause === 'enemy home' ? 'home' : u.cause ? 'fall' : u.howBy || (!killer ? 'fall' : killer.leader ? (killer.mounted ? 'horse' : killer.weapon === 'spear' ? 'spear' : 'sword') : killer.kind === 'arch' ? 'arrow' : 'men');
+  const how = u.execBy ? 'exec' : u.cause === 'garrison' || u.cause === 'tower' || u.cause === 'hound' ? u.cause : u.cause === 'enemy home' ? 'home' : u.cause ? 'fall' : u.howBy || (!killer ? 'fall' : killer.leader ? (killer.mounted ? 'horse' : killer.weapon === 'spear' ? 'spear' : 'sword') : killer.kind === 'arch' ? 'arrow' : 'men');
   u.howBy = null; const price = !!(u.leader && killer && isEnemyTi(killer.ti, u.ti) && wanted(u.ti)); // (GOLD4: one of the leaders, before this death moves the points)
   if (G.c2 && !u.dead) { const D = G.deaths || (G.deaths = { cap: {}, men: {} }), why = u.cause || (killer ? (killer.leader ? 'captain' : killer.kind === 'arch' ? 'archer' : killer.kind === 'foot' ? 'footman' : 'arrows') : 'other'), b = u.leader ? D.cap : D.men; b[why] = (b[why] || 0) + 1; u.cause = null; } // (the admin numbers: how they fell)
   if (u.dead) return;

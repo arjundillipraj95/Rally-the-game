@@ -111,9 +111,9 @@ export function holdPlan(u, s) {
   const hs = G.holds; if (!hs || !hs.length) return null;
   { const lp = lanePlan(u); if (lp !== undefined) return lp; } // (AI3: his lane's job)
   const a = allianceOf(u.ti);
-  if (G.c2) { // the mountain: the war chest while it's in the arena, the glacier at night (some go, some hold)
+  if (G.c2) { // the mountain: the hound while it's in the arena, the glacier at night (some go, some hold)
     const K = G.c2, keep = s.plan && s.plan.kind === 'spot' && Math.random() > .1;
-    if (K.chest === 1) { const b = K.breaks.find(x => x.kind === 'chest' && x.hp > 0); if (b && (keep || Math.random() < .6)) return { kind: 'spot', x: b.x, z: b.z, stop: 1 }; }
+    if (K.chest === 1) { const b = K.breaks.find(x => x.kind === 'hound' && x.hp > 0); if (b && (keep || Math.random() < .6)) return { kind: 'spot', x: b.x, z: b.z, stop: 1 }; }
     { const jc = jungleCamp(u, s); if (jc) return { kind: 'spot', x: jc.x, z: jc.z, stop: 2, camp: jc.id }; } // (AI2)
     if (K.phase === 'night' && K.breaks.some(b => b.kind === 'glacier' && b.hp > 0)) { s.glacierBias = s.glacierBias ?? Math.random(); if (s.glacierBias < .6 || G.T > CROWN2.crack - (G.layout.map26 ? CROWN26.allGo : 20)) return { kind: 'spot', x: 0, z: 0, stop: 1.5 }; }
   }

@@ -1,7 +1,7 @@
 // AI3 (Arjun 26 Nov): computer champions take a lane and a job. Done when: each side's three armies hold left, right
 // and jungle, computers by class (Raider jungle, Striker left, Vanguard right) when free; "left" is on the left of the
 // screen for a man at his base looking at the summit; in a computer battle the laners' plans are their lane's castles
-// (or their nexus) and the jungler's camps or a lane mate's castle; at the Sceptre and the Crown every side with
+// (or their nexus) and the jungler's camps or a lane mate's castle; at the hound and the Crown every side with
 // computers picks a plan and calls it to a side with a player. Run from game/.
 import { chromium } from 'playwright';
 import { open, frames } from './stage.mjs';
@@ -56,9 +56,9 @@ const sim = await page.evaluate(async () => {
   return o;
 });
 console.log(JSON.stringify(sim));
-for (const l of ['left', 'right', 'jungle']) { const [g, n] = sim.lane[l]; ok(n > 20 && g / n >= .8, `before the Sceptre the ${l} computers' plans are their lane's job: ${g} of ${n}`); }
-const ks = Object.entries(sim.strat); const sc = ks.filter(([k]) => k.endsWith('sceptre')), cr = ks.filter(([k]) => k.endsWith('crown'));
-ok(sc.length === 4 && sc.every(([, v]) => ['allin', 'split', 'hold', 'third'].includes(v.split(' ')[0])), `at the Sceptre every side picks a plan (${sc.map(([k, v]) => k.split(':')[0] + ' ' + v).join(', ')})`);
+for (const l of ['left', 'right', 'jungle']) { const [g, n] = sim.lane[l]; ok(n > 20 && g / n >= .8, `before the hound the ${l} computers' plans are their lane's job: ${g} of ${n}`); }
+const ks = Object.entries(sim.strat); const sc = ks.filter(([k]) => k.endsWith('hound')), cr = ks.filter(([k]) => k.endsWith('crown'));
+ok(sc.length === 4 && sc.every(([, v]) => ['allin', 'split', 'hold', 'third'].includes(v.split(' ')[0])), `at the hound every side picks a plan (${sc.map(([k, v]) => k.split(':')[0] + ' ' + v).join(', ')})`);
 ok(sim.T < 480 || cr.length === 4, `at the Crown every side picks a plan (${cr.map(([k, v]) => k.split(':')[0] + ' ' + v).join(', ')})`);
 ok(sim.calls.filter(c => sim.myBots.includes(c[1])).length >= (sim.T >= 480 ? 2 : 1), `your side's computer calls its plan to you (${JSON.stringify(sim.calls.filter(c => sim.myBots.includes(c[1])))})`);
 ok(sim.calls.every(c => sim.myBots.includes(c[1])), 'only a side with a player hears a call');

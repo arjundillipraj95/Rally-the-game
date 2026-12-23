@@ -12,6 +12,8 @@ export const CAMVIEW = {
   // the director, fixed view: when champions meet it eases out (never in). fight: how far out at the biggest brawl;
   // duel: two captains face to face; ring: a called duel's ring
   fight: 1.14, duel: 1.08, ring: 1.12,
+  // (HOUND1) a boss within `near` m of you: the turning camera pulls out to `out` and looks `up` m higher; the high one to `high`
+  boss: { near: 17, out: 1.5, up: 1.8, high: 1.16 },
   // the close moments keep the old low camera for their length: pitch (rad) and distance (m) it swings down to
   close: { pitch: .42, dist: 7.5 },
   // looking elsewhere. glide: how fast the camera slides to a looked-at place (1/s); back: how fast it returns;

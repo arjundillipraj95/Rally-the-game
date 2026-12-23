@@ -1,5 +1,5 @@
 // Dev check: the new Crown (?crown2=1) runs headless through a whole match: no errors, places change
-// hands, the chest lands and is taken, night opens the arena, the match ends with points.
+// hands, the hound comes and falls, night opens the arena, the match ends with points.
 import { chromium } from 'playwright';
 import { open, frames } from './stage.mjs';
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });

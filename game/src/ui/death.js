@@ -20,7 +20,7 @@ const HOW = {
   sword: ['Cut down by', 'with a sword'], spear: ['Run through by', 'with a spear'], jav: ['Brought down by', 'with a javelin'], horse: ['Ridden down by', 'on horseback'],
   exec: ['Executed by', ''], hunt: ['Hunted by', ''], // (C5e: Sigrun's Hunt)
   arrow: ['Shot down by', '’s archers'], men: ['Cut down by', '’s men'],
-  tower: ['Shot down by', 'a castle’s archers'], garrison: ['Cut down by', 'the garrison'], fall: ['You fell', 'into the chasm'], home: ['You fell', 'inside an enemy home'],
+  tower: ['Shot down by', 'a castle’s archers'], garrison: ['Cut down by', 'the garrison'], hound: ['Torn down by', 'the Gatehound'], fall: ['You fell', 'into the chasm'], home: ['You fell', 'inside an enemy home'],
 };
 function fill() {
   const i = D.info, h = (i && (HOW[i.how] || HOW.sword)) || null, // (a cause with no line falls back to a sword: never a missing one)
@@ -28,7 +28,7 @@ function fill() {
   const name = known ? esc(nickFor(ti) || TEAMS[colorOf(ti)].name) : '', css = known ? TEAMS[colorOf(ti)].css : '#fff';
   const own = i && (i.how === 'arrow' || i.how === 'men'); // (his men did it, not him)
   $('dBy').textContent = !i || !h ? 'You fell' : h[0];
-  $('dName').innerHTML = known ? `<b style="color:${css}">${name}</b>${own ? esc(h[1]) : ''}` : (i && (i.how === 'tower' || i.how === 'garrison') ? esc(h[1]) : '');
+  $('dName').innerHTML = known ? `<b style="color:${css}">${name}</b>${own ? esc(h[1]) : ''}` : (i && (i.how === 'tower' || i.how === 'garrison' || i.how === 'hound') ? esc(h[1]) : '');
   $('dHow').textContent = known ? (own ? '' : h[1]) : i && (i.how === 'fall' || i.how === 'home') ? h[1] : '';
   $('dWait').textContent = D.can ? 'Back in' : 'No way back';
   $('dNum').hidden = !D.can;

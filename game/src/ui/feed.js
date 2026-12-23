@@ -21,7 +21,7 @@ const HERALD = {
   noon: ['High noon on the mountain.', 'The sun stands at its height.', 'Midday. No shade, no excuses.'],
   sunset: ['The sun sinks. Night draws near.', 'Dusk is coming. Hold what you have.', 'Golden hour on the mountain.'],
   chestSoon: ['The Sceptre approaches.', 'The Crown\'s pair is coming. Be ready to take it.'],
-  chest: ['The Sceptre is claimed.', 'The Sceptre has a new keeper.'],
+  chest: ['The hound is slain.', 'The gate stands unguarded.'],
   duel: ['A duel is decided.', 'Honour is settled.'],
   spree: ['is on a rampage!', 'is cutting through the captains.', 'cannot be stopped!'],
   last: ['One minute remains!', 'The final minute. Make it count.'],
@@ -82,7 +82,8 @@ export function feedLine(k, a) {
        `${who(a[0])} fell`;
     case 'castleDown': return `${who(a[0])}'s castle fell${a[1] != null && a[1] >= 0 ? ` to ${who(a[1])}` : ''}`;
     case 'holdTaken': return `${side(a[0])} took ${place(a[2])}`;
-    case 'chestTaken': return `${side(a[0])} took the Sceptre`;
+    case 'chestTaken': return `${a[2] >= 0 ? who(a[2]) : side(a[0])} slayed the hound`;
+    case 'houndCastles': return `${side(a[0])}: a new guard dog on ${a[1] === 1 ? 'a castle' : `${a[1]} castles`}, up a level`; // (HOUND1)
     case 'chestUp': return `The Sceptre landed at ${place(a[0])}`;
     case 'breach': return `${who(a[1])} breached ${who(a[0])}'s palisade`;
     case 'gateBroken': return `${who(a[1])} broke ${who(a[0])}'s gate`;

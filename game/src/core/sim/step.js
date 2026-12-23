@@ -21,6 +21,7 @@ import { fortLvl, insidePlaza, structureStands, towerInReach, wallInReach } from
 import { holdsTick, updateFlag } from './holds.js';
 import { c2BreakInReach, c2Tick } from './crown2.js';
 import { neutralFoe, thinkNeutral } from './neutral.js';
+import { houndX } from './hound.js'; // (HOUND1)
 import { CC, captainAttack, chargeTimers, javMax, stepJump } from './captain.js';
 import { rangedTick, aimChampPref } from './ranged.js'; // (RANGE1)
 import { stonesTick } from './thrower.js'; // (C2)
@@ -320,7 +321,7 @@ export function update(dt, input) {
         if (st !== 'bowl') {
           r.charge = 0; if (r.remote) r.kick.halt = 1; push(r, -r.vx * CHARGE.slowBrake, -r.vz * CHARGE.slowBrake, CHARGE.slowStun);
           push(o, Math.sin(toO) * CHARGE.kb * CHARGE.slowKb, Math.cos(toO) * CHARGE.kb * CHARGE.slowKb, .3);
-          o.hp -= CHARGE.dmg * CHARGE.slowDmg * aiDmg(r.ti) * (r.chargeX || 1) * (!r.leader && o.leader ? UNITS.menOnChamp : 1);
+          o.hp -= houndX(r, o) * CHARGE.dmg * CHARGE.slowDmg * aiDmg(r.ti) * (r.chargeX || 1) * (!r.leader && o.leader ? UNITS.menOnChamp : 1);
           spark(o.x, o.y + 1.2, o.z, '#fff3b0', 6); sound('clang', o.x, o.z); sound('trample', o.x, o.z);
           if (r.isMe) { fx('shake', .25); fx('buzz', 25); }
           if (r.remote || o.remote) fx('netFlush');
@@ -330,7 +331,7 @@ export function update(dt, input) {
         // moving, off balance or flanked: bowled over (once each), the charge goes on
         const side = angDiff(r.face, toO) > 0 ? 1 : -1, out = r.face + side * .9; // thrown forward and out to the side
         push(o, Math.sin(out) * CHARGE.kb + r.vx * .3, Math.cos(out) * CHARGE.kb + r.vz * .3, .9);
-        o.hp -= CHARGE.dmg * aiDmg(r.ti) * (r.chargeX || 1) * (!o.leader && behind(o, r) ? MORALE.flankX : 1) * (!r.leader && o.leader ? UNITS.menOnChamp : 1); // (C2b: a cavalryman's lance) // (a flank or the back: the charge bites harder)
+        o.hp -= houndX(r, o) * CHARGE.dmg * aiDmg(r.ti) * (r.chargeX || 1) * (!o.leader && behind(o, r) ? MORALE.flankX : 1) * (!r.leader && o.leader ? UNITS.menOnChamp : 1); // (C2b: a cavalryman's lance) // (a flank or the back: the charge bites harder)
         spark(o.x, o.y + 1.2, o.z, TEAMS[colorOf(o.ti)].css, 8); sound('trample', o.x, o.z); sound('hit', o.x, o.z);
         if (r.isMe) { fx('hitstop', .045); fx('shake', .3); }
         if (r.remote || o.remote) fx('netFlush');
@@ -341,7 +342,7 @@ export function update(dt, input) {
         o.trampleT = .8; o.lastHit = G.T;
         const ang = Math.atan2(dx, dz);
         push(o, Math.sin(ang) * 10 + r.vx * .5, Math.cos(ang) * 10 + r.vz * .5, .7);
-        o.hp -= 12 * aiDmg(r.ti);
+        o.hp -= 12 * aiDmg(r.ti) * houndX(r, o);
         spark(o.x, o.y + 1, o.z, '#c9b28a', 6); sound('trample', o.x, o.z);
         if (o.hp <= 0) die(o, r, ang, 1); // trampled: sent flying
       }
@@ -350,7 +351,7 @@ export function update(dt, input) {
   }
 
   // separation: a simple push apart so crowds never overlap
-  const live = G.units.filter(u => !u.dead && !u.rest), SC = 2.5, sg = new Map(), nMove = live.length; // (F4: a sleeping garrison's men stand apart at their spots; anyone close enough to bump them has woken them)
+  const live = G.units.filter(u => !u.dead && !u.rest && !(u.kind === 'hound' && (u.post.st === 'leap' || u.post.st === 'charge'))), SC = 2.5, sg = new Map(), nMove = live.length; // (HOUND1: in its leap it goes over men, in its charge through them: neither shoves anyone along) (F4: a sleeping garrison's men stand apart at their spots; anyone close enough to bump them has woken them)
   live.forEach((u, i) => { u.sepI = i; const k = (Math.floor(u.x / SC) + 128) * 512 + (Math.floor(u.z / SC) + 128); let a = sg.get(k); if (!a) sg.set(k, a = []); a.push(u); });
   for (let i = 0; i < nMove; i++) {
     const a = live[i], ci = Math.floor(a.x / SC) + 128, cj = Math.floor(a.z / SC) + 128;
@@ -364,6 +365,7 @@ export function update(dt, input) {
       let wa = a.remote ? 0 : a.human || a.mounted ? .4 : 1, wb = b.remote ? 0 : b.human || b.mounted ? .4 : 1;
       // a captain's own side never slows him down: his men step aside as he rides or runs through them
       if (a.leader !== b.leader && !isEnemy(a, b)) { if (a.leader) wa = 0; else wb = 0; }
+      if (a.kind === 'hound') wa = 0; else if (b.kind === 'hound') wb = 0; // (HOUND1: nobody shoves it)
       if (wa === 0) wb = 2; if (wb === 0) wa = 2;
       a.x -= nx * ov * wa; a.z -= nz * ov * wa; b.x += nx * ov * wb; b.z += nz * ov * wb;
     } }
@@ -381,7 +383,7 @@ export function update(dt, input) {
     if (u.hunt && huntStep(u, dt)) continue; // (C5e)
     if (u.testudo) continue; // (C3e: the block places its men) // (C3d: his leap moves him; a joined phone's is flown there, landed here)
     if (u.remote) { u.y = groundY(u.x, u.z) + (u.jy || 0); continue; } // moved by their own phone
-    if (u.rest) continue; // (F4: standing still at his spot)
+    if (u.rest || u.kind === 'hound') continue; // (F4: standing still at his spot) (HOUND1: hound.js moves it)
     integrate(u, (u.slowT > 0 ? dt * PARRY.slow : dt) * scutumPace(u), u.z); // (C3c: slower behind the shield)
   }
   G.units = G.units.filter(u => !(u.dead && u.deadT > FEEL.death.body && !(u.y > groundY(u.x, u.z) + .3))); // (F5: the fallen are taken away once they've lain and sunk, never out of the air)

@@ -67,7 +67,8 @@ function retro(x, c) {
     [x.duel >= 1, 8, 'duel', () => `${pl(x.duel, 'Won a duel', 'Won # duels')}. Treats the ring like his living room.`],
     [x.exec >= 1, 7, 'exec', () => `${pl(x.exec, 'Executed a captain', 'Executed # captains')}. Nobody's inviting him to dinner.`],
     [x.capK >= 5 && x.capK === c.capK, 7, 'capK', () => `Most kills by his own hand: ${x.capK}. The undertakers send their thanks.`],
-    [x.chest >= 1, 6, 'chest', () => 'Took the Sceptre. Already practising the wave.'],
+    [x.sceptre >= 1, 9, 'hound', () => 'Slayed the hound. The gate has nothing to say about it.'], // (HOUND1)
+    [x.chest >= 1, 6, 'chest', () => 'Helped bring down the hound. Still has all his fingers.'],
     [x.menK >= 10 && x.menK === c.menK, 6, 'menK', () => `His men took ${x.menK}, the most of anyone. A master of delegation.`],
     [x.capK >= 5 && x.capK >= .8 * c.capK, 5, 'capK2', () => `${x.capK} kills with his own sword. Busy afternoon.`],
     [x.hold >= 2, 5, 'hold', () => `Helped take ${x.hold} places. Collects ${G.layout && G.layout.map26 ? 'castles' : 'villages'} like fridge magnets.`],
@@ -107,6 +108,7 @@ const K = v => () => v; // (a fixed bar)
 const AWARDS = [
   { id: 'butcher', name: 'The Butcher', honour: true, val: x => x.kills, min: (xs, m) => Math.max(15, m(x => x.kills) * 1.15), lead: 1.1, line: x => `Most kills: ${x.kills}` },
   { id: 'crown', name: 'Crown Bearer', honour: true, val: x => x.crown, min: K(1), line: x => pl(x.crown, 'Grabbed the Crown', 'Grabbed the Crown # times') },
+  { id: 'hound', name: 'Houndslayer', honour: true, val: x => x.sceptre, min: K(1), line: () => 'Landed the last hit on the hound' }, // (HOUND1)
   { id: 'conq', name: 'Conqueror', honour: true, val: x => x.castle, min: K(1), line: x => pl(x.castle, 'Brought down a castle', 'Brought down # castles') },
   { id: 'head', name: 'Headhunter', honour: true, val: x => x.capkill, min: K(3), lead: 1.25, line: x => `Cut down ${x.capkill} captains` },
   { id: 'duel', name: 'Duelist', honour: true, val: x => x.duel, min: K(1), line: x => pl(x.duel, 'Won a duel', 'Won # duels') },
@@ -179,7 +181,7 @@ const TL = {
   capDown: (e, n) => `First blood: ${n(e.a[1])} cut down ${n(e.a[0])}`,
   castleDown: (e, n) => `${n(e.a[0])}'s castle fell` + (e.a[1] >= 0 ? ` to ${n(e.a[1])}` : ''),
   holdTaken: (e) => `${allyName(e.a[0])} took ${(G.holds && G.holds[e.a[2]] && G.holds[e.a[2]].name) || 'a village'}`,
-  chestTaken: (e) => `${allyName(e.a[0])} took the Sceptre`,
+  chestTaken: (e) => `${allyName(e.a[0])} slayed the hound`,
   duelWon: (e, n) => `${n(e.a[0])} beat ${n(e.a[1])} in a duel`,
   lastStand: (e, n) => `${n(e.a[0])} made a last stand`,
   gateBroken: (e, n) => `${n(e.a[1])} broke ${n(e.a[0])}'s gate`,

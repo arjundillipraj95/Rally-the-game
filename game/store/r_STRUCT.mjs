@@ -1,4 +1,4 @@
-// STRUCT (C5 build, Arjun 23 Nov): every soldier kind hits gates, walls, towers, the nexus and the chest when no man is
+// STRUCT (C5 build, Arjun 23 Nov): every soldier kind hits gates, walls, towers, the nexus and the ice when no man is
 // close, as footmen always did. Checks: 4 swordsmen, 4 riders (cav) and 4 footmen by an enemy castle gate, nobody about,
 // each group takes gate damage over 5 s; archers still shoot it (unchanged). Needs the game server.
 import { chromium } from 'playwright';

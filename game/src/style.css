@@ -664,6 +664,7 @@ body:has(#glacier:not([hidden])) #phaseTag{top:96px;}
 #glacier.chest{border-color:rgba(255,207,58,.7);background:rgba(30,22,10,.75);}
 #glacier.chest span{color:var(--gold);}
 #glacier.chest .bar i{background:linear-gradient(90deg,#c98a1a,#ffe08a);}
+#glacier.rage span{color:#ff9a5c;}#glacier.rage .bar i{background:linear-gradient(90deg,#d43a14,#ff9a4c);}
 /* the Points panel opened: where every point stands */
 #capList h4{margin:4px 0 1px;font:800 10.5px var(--body);letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.6);display:flex;justify-content:space-between;gap:8px;}
 #capList h4 em{font-style:normal;color:var(--gold);}

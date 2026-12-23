@@ -1,4 +1,4 @@
-// STRUCT2 (C5 build): soldiers (swordsmen, riders, footmen) hit the nexus and the chest in reach, as they hit gates.
+// STRUCT2 (C5 build): soldiers (swordsmen, riders, footmen) hit the nexus and the ice in reach, as they hit gates.
 // Checks the nexus takes a sword blow when soldiers stand by it at night (when it can be hit at all). Needs the game server.
 import { chromium } from 'playwright';
 import { open, frames } from './stage.mjs';

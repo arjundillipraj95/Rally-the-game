@@ -4,6 +4,7 @@ import { FEEL, EXEC, CASTLE26, TEAMS } from '../config.js';
 import { CAMVIEW } from '../config/cam.js';
 import { BODYHIT } from '../config/bodyhit.js'; // (HIT4)
 import { circleOf } from '../core/sim/capture.js'; // (CASTLE4)
+import { houndOf } from '../core/sim/hound.js'; // (HOUND1)
 import { groundY, terrainMeshY, rnd, W } from '../core/world.js';
 import { camera, view, fovMode, resize } from './scene.js';
 
@@ -66,6 +67,8 @@ const angTo = (from, to) => { let d = (to - from) % (Math.PI * 2); if (d > Math.
 // scale of it; a duel between captains brings it in close and low; quiet ground, the usual view.
 let beatUntil = 0; bus.on('camBeat', () => { beatUntil = performance.now() + 1300; }); // (CASTLE5: a castle taken near you: a beat of camera, back and up)
 const dir = { zoom: 1, lift: 0, t: 0, want: 1, wantLift: 0, orbit: 0, side: 1, ex: null, cin: 0, fx: null, fz: 0, fy: 0, back: false, lx: 0, lz: 0 };
+// (HOUND1) pulled out to `out`, would the turning camera still be inside the arena? (else its wall stands in the picture)
+const backIn = (tgt, out) => { const d = 10 * out * Math.cos(CAM_PITCH); return Math.hypot(tgt.x - Math.sin(cam.yaw) * d, tgt.z - Math.cos(cam.yaw) * d) < G.layout.arena.r - 1; };
 function direct(tgt, dt) {
   dir.t -= dt;
   if (dir.t <= 0) {
@@ -87,6 +90,7 @@ function direct(tgt, dt) {
     else if (duel && near <= 6) { dir.want = .86; dir.wantLift = -.6; }
     else { dir.want = 1 + .38 * scale; dir.wantLift = 2.2 * scale; }
     if (!tgt.dead && G.c2 && circleOf(tgt)) dir.want = Math.max(dir.want, 1 + CASTLE26.circle.cam); // (CASTLE4: in a capture circle, pulled back)
+    { const b = houndOf(), H = CAMVIEW.boss, on = !!b && b.hp > 0 && !tgt.dead && !tgt.duelId && Math.hypot(b.x - tgt.x, b.z - tgt.z) < H.near; dir.wantUp = on ? H.up : 0; if (on && (camMode.fixed || backIn(tgt, H.out))) dir.want = Math.max(dir.want, camMode.fixed ? H.high : H.out); } // (HOUND1: back, and looking up a little, so the whole hound is in the picture)
     if (performance.now() < beatUntil) { dir.want = Math.max(dir.want, 1.35); dir.wantLift = Math.max(dir.wantLift, 2.6); dir.t = .1; }
     if (tgt.dead) { dir.want = FEEL.death.zoom; dir.wantLift = FEEL.death.lift; } // (F5: back and up over a fallen captain)
   }
@@ -102,6 +106,7 @@ function direct(tgt, dt) {
   const wantOrbit = exU ? angTo(cam.yaw, exU.face + dir.side * 1.25) : sv; if (sv) dir.sideT = G.T;
   dir.orbit += (wantOrbit - dir.orbit) * Math.min(1, dt * (exU ? 3.5 : sv ? BODYHIT.view.in : G.T - (dir.sideT ?? -9) < 2 ? BODYHIT.view.out : 1.6));
   const k = Math.min(1, dt * (U ? U[2] : ex ? 4 : dir.want < dir.zoom ? 1.4 : .7)); // (eases out slowly, comes back in a little quicker)
+  dir.up = (dir.up || 0) + ((dir.wantUp || 0) - (dir.up || 0)) * Math.min(1, dt * 1.2);
   dir.zoom += (dir.want - dir.zoom) * k; dir.lift += (dir.wantLift - dir.lift) * k;
 }
 export function followCamera(dt) {
@@ -124,7 +129,7 @@ export function followCamera(dt) {
   if (cam.shake > 0 && !reduceMotion) { camera.position.x += rnd(-1, 1) * cam.shake * .3; camera.position.y += rnd(-1, 1) * cam.shake * .3; }
   if (tgt.edge) { dir.edgeK = Math.min(1, (dir.edgeK || 0) + dt * 2.5); } else dir.edgeK = 0; // (F7: at the chasm's rim the camera tips to look down after him)
   const ek = dir.edgeK * dir.edgeK * (3 - 2 * dir.edgeK);
-  camera.lookAt(px + Math.sin(yaw) * (3 + ek * 2), py + 1.6 + (tgt.mounted ? 1 : 0) - ek * 9, pz + Math.cos(yaw) * (3 + ek * 2));
+  camera.lookAt(px + Math.sin(yaw) * (3 + ek * 2), py + 1.6 + (tgt.mounted ? 1 : 0) + (dir.up || 0) - ek * 9, pz + Math.cos(yaw) * (3 + ek * 2));
   if (introCam.on) introCam.on(camera, tgt);
 }
 

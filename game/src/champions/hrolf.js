@@ -87,7 +87,7 @@ export default {
       clout: ['Ow! Who threw that?', 'I felt that through the mead.', 'Still standing! Mostly!'],
       upgraded: ['New shield! Same headache.', 'Hersir now. Buy me a drink.', 'Promoted! Drinks on me. Wait, no.'],
       rout: ['Back to the hall!', 'Strategic retreat to the bar!', 'Regroup on the boar!'],
-      crown: ['The Sceptre! Grab it before he drinks from it!', 'The Crown! Up the mountain!', 'Shiny! The jarl wants it!'],
+      crown: ['The hound is down! Somebody tell the jarl it was him!', 'The Crown! Up the mountain!', 'Shiny! The jarl wants it!'],
     },
   },
 };

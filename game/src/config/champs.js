@@ -87,9 +87,9 @@ export const CHAMP_LIMITS = {
 // champions first (the player's setting, 'rally-aim').
 // (ARCH2, Arjun 19 Nov; FIX6 19 Nov) archers on buildings: `k` times their ARROW (not their dagger) a shot, `fire` times once
 // they shoot fire arrows (~7 a shot on a gate, ~21 with fire: 6 archers alone break a level-1 gate in ~75 s, ~25 s with
-// fire); on the war chest, which counts blows, `chest` of a blow a shot (`fireChest` with fire). `scan`: how often an
+// fire). `scan`: how often an
 // idle archer looks for a building in bow range (seconds)
-export const ARCH_BLD = { k: 1.5, fire: 4.5, chest: .3, fireChest: 1, scan: .5 };
+export const ARCH_BLD = { k: 1.5, fire: 4.5, scan: .5 };
 export const RANGED = { speed: 40, thirdGap: .1, pace: .65, hold: .15, gallop: 8, keep: 9, close: .8,
   // FEEL2g on her mount she draws (s): `tap` or less a quick shot at `tapX` (recharge `tapCd`); full draw after `full` s
   // (longer at speed: x(1 + gallopK * speed/refSpd)), gold for `gold` s: `perfectX`, reach `rangeX`, the one hit slowed
@@ -104,5 +104,5 @@ export const RANGED = { speed: 40, thirdGap: .1, pace: .65, hold: .15, gallop: 8
 // ground `fire.life` s over `fire.r` m, `fire.dps` a second to anyone of the other sides inside, and a braced line in it
 // loses its brace. On orders: Follow, `follow` m behind the champion; Hold and Charge, the biggest crowd (`crowd` men
 // within `area` of a mark) or the nearest gate in range.
-export const STONE = { min: 10, flight: 2, peak: 12, area: 3.5, edge: 1 / 3, gate: 4, chest: 6, testudo: .5, fireEvery: 3,
+export const STONE = { min: 10, flight: 2, peak: 12, area: 3.5, edge: 1 / 3, gate: 4, testudo: .5, fireEvery: 3,
   fire: { r: 3.5, life: 5, dps: 8 }, follow: 9, crowd: 3 };

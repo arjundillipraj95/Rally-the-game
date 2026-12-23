@@ -54,7 +54,8 @@ export function msgText(k, a) {
     // the war chest: a[0] the hold it lands in
     case 'chestSoon': return ['The Sceptre is coming!', `It lands in ${(G.holds && G.holds[a[0]] && G.holds[a[0]].name) || 'the middle'} in ${a[1]} seconds`, '#ffcf3a'];
     case 'chestUp': return ['The Sceptre has landed!', `${(G.holds && G.holds[a[0]] && G.holds[a[0]].name) || 'The middle'} is up for grabs: take it`, '#ffcf3a'];
-    case 'chestTaken': return a[0] === G.ALLY[colorOf(myTi)] ? ['Your side took the Sceptre!', `+${a[1]} gold for every army, horns full`, '#ffcf3a'] : [`${allyNames(a[0])} took the Sceptre`, 'Their horns are full: brace yourself', '#e0352b'];
+    case 'chestTaken': if (c2On()) return [`${a[2] === myTi ? 'You' : a[2] >= 0 ? nm(a[2]) : allyNames(a[0])} slayed the hound.`, a[0] === G.ALLY[colorOf(myTi)] ? `+${CROWN2.points.chest} points, +${a[1]} gold for every army` : `+${CROWN2.points.chest} points for ${allyNames(a[0])}`, a[0] === G.ALLY[colorOf(myTi)] ? '#ffcf3a' : '#e0352b']; // (HOUND1)
+      return a[0] === G.ALLY[colorOf(myTi)] ? ['Your side took the Sceptre!', `+${a[1]} gold for every army, horns full`, '#ffcf3a'] : [`${allyNames(a[0])} took the Sceptre`, 'Their horns are full: brace yourself', '#e0352b'];
     case 'breach': { // a[0]: the castle (color) breached, a[1]: by whom
       if (colorOf(a[0]) === colorOf(myTi)) return ['Your palisade is breached!', 'Hold the gap', '#e0352b'];
       return !isEnemyTi(a[1], myTi) ? [`Breach in ${nm(a[0])}'s palisade!`, a[1] === myTi ? 'Your doing: through the gap!' : 'Through the gap!', css(a[0])] : null;
@@ -109,8 +110,10 @@ export function msgText(k, a) {
     case 'villageFort': return mine(a[0]) ? ['Palisade up!', `${(G.holds[a[1]] || {}).name || 'The village'} now takes 11 seconds to take`, css(a[0])] : null;
     case 'c2capPoint': return mine(a[0]) ? ['Captain point claimed!', `You cut down ${nm(a[1])}: +${a[2] || 1}`, '#ffcf3a'] : null;
     case 'mineOn': return mine(a[0]) ? ["He's mine!", `${nm(a[1])} won't duel. Your men leave him to you for ${DUEL.mineT} seconds`, css(a[0])] : mine(a[1]) ? [`${nm(a[0])} is coming for you`, "You refused the duel: his men are leaving you to him", css(a[0])] : null;
-    case 'c2chestSoon': return ['The Sceptre is coming!', `In ${a[0]} seconds the lake drains and it lands in the arena, open to everyone`, '#ffcf3a'];
-    case 'c2chestUp': return ['The Sceptre has landed!', `The arena is open: break its cage for +${CROWN2.points.chest} points and gold`, '#ffcf3a'];
+    case 'c2chestSoon': return ['The Gatehound stirs', `In ${a[0]} seconds the lake drains and the arena opens to everyone`, '#ff9a5c']; // (HOUND1)
+    case 'c2chestUp': return ['The Gatehound is at the gate', 'The arena is open', '#ff9a5c'];
+    case 'houndHowl': return ['The hound howls', 'Its ghosts are loose', '#8fd0ff'];
+    case 'houndGods': return ['The hound is dead', 'The gods have slain it themselves', '#bfe6f5'];
     case 'c2flood': return ['The waters rise!', `In ${a[0]} seconds the lake floods the arena and washes everyone out`, '#8fd8ff'];
     case 'c2nightSoon': return ['Night is coming', 'At 8:00 the arena opens to captains', '#bfe6f5'];
     case 'c2night': return ['The Crown awakens', 'Captains only: climb to the arena and break the glacier. +7 points', '#bfe6f5'];
@@ -126,7 +129,7 @@ export function msgText(k, a) {
 // 2, your side's feed: what happens to your side (a place taken or lost, your castle's gate, an ally
 // down), merged and spaced. Everything between the other sides stays quiet. Highlights wait for the
 // results screen. Your own personal moments (gold, a new man, your horse) keep their small cues.
-const TIER1 = new Set(['start', 'c2chestSoon', 'c2chestUp', 'chestTaken', 'c2flood', 'c2nightSoon', 'c2night', 'c2crack', 'crownTaken', 'wantedOn']); // (GOLD4: wantedOn)
+const TIER1 = new Set(['start', 'c2chestSoon', 'c2chestUp', 'chestTaken', 'houndHowl', 'houndGods', 'c2flood', 'c2nightSoon', 'c2night', 'c2crack', 'crownTaken', 'wantedOn']); // (GOLD4: wantedOn)
 const PERSONAL = new Set(['gold', 'holdMen', 'respawn', 'horseDown', 'horseBack', 'armourOn', 'villageFort', 'castleFort', 'castleRepair', 'gateRepaired', 'duelOn', 'duelWon', 'duelNo', 'duelDraw', 'duelBroken', 'execReady']);
 const lastOwner = {};
 export function c2Tier(k, a) {
@@ -136,6 +139,7 @@ export function c2Tier(k, a) {
   if (k === 'holdTaken') { const was = lastOwner[a[2]]; lastOwner[a[2]] = a[0]; return a[0] === mine || was === mine ? 2 : 0; }
   if (k === 'capDown') return a[1] >= 0 || G.ALLY[colorOf(a[0])] === mine ? 2 : 0; // (F5: every captain cut down is a line in the feed, whoever's side; one who fell to the mountain, only your side's)
   if (k === 'c2capPoint') return a[0] === myTi ? 3 : G.ALLY[colorOf(a[0])] === mine ? 2 : 0;
+  if (k === 'houndCastles') return 2; // (HOUND1: whose castles went up: everyone's feed)
   if (k === 'castleGate') { const h = G.holds && G.holds[a[2]]; return h && h.owner === mine ? 2 : 0; }
   if (PERSONAL.has(k)) return a[0] === myTi ? 3 : 0;
   return 0;

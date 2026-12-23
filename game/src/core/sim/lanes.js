@@ -4,11 +4,11 @@
 // Left: own middle castle, own left castle, the neighbour's facing castle, their middle, then their nexus.
 // Right: own middle castle, own right castle, the neighbour's facing castle, their middle; holds and defends them.
 // Jungle: helps a lane taking a castle or fills in for a fallen one, clears own camps (buffs first), steals safe ones.
-// At the Sceptre (from its warning) and the Crown each side with computers picks a plan from the score and its
+// At the hound (from its warning; HOUND1, was the Sceptre) and the Crown each side with computers picks a plan from the score and its
 // strength: all in, split (the jungler takes what's left empty), hold (keep castles, jungler steals late) or third
 // party (wait near, go in once others are hurt). A computer calls it out to its side (a shout with a ping).
 // Called from holds.js holdPlan: a plan, or undefined to fall back to the older rules.
-import { CROWN2, CASTLE26 } from '../../config.js';
+import { CROWN2, CASTLE26, HOUND } from '../../config.js';
 import { G, colorOf, activeArmies, NEUTRAL_TI } from '../state.js';
 import { mountHomeA } from '../world/mount.js';
 import { champOf } from '../../champions/index.js';
@@ -93,16 +93,16 @@ function jungle(u) {
   return best ? hold(best) : undefined;
 }
 
-// ---------- the Sceptre and the Crown: a side's plan ----------
+// ---------- the hound and the Crown: a side's plan ----------
 function phase() {
   const K = G.c2, T = G.T;
   if (K.phase === 'night' && K.breaks.some(b => b.kind === 'glacier' && b.hp > 0)) return 'crown';
-  if (K.chest === 1 || (K.chest === 0 && T >= CROWN2.chest - CROWN2.chestWarn)) return 'sceptre';
+  if (K.chest === 1 || (K.chest === 0 && T >= CROWN2.chest - CROWN2.chestWarn)) return 'hound';
   return null;
 }
 function prize(ph) {
   if (ph === 'crown') return G.c2.breaks.find(b => b.kind === 'glacier') || { x: 0, z: 0, hp: 1, max: 1 };
-  return G.c2.breaks.find(b => b.kind === 'chest' && b.hp > 0) || { x: G.layout.arena.r * .5, z: 0, hp: 1, max: 1, notYet: true };
+  return G.c2.breaks.find(b => b.kind === 'hound' && b.hp > 0) || { x: G.layout.arena.r * HOUND.at, z: 0, hp: 1, max: 1, notYet: true };
 }
 const points = c => c2Points(G.ALLY[c]) || 0;
 function strength(c) { let n = 0; for (const i of armies(c)) { const L = G.teams[i].leader; if (!L.dead) n += (G.teams[i].lvl || 1) + squadOf(i).length * LN().manW; } return n; }
