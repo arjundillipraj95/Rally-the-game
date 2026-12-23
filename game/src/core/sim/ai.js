@@ -70,7 +70,7 @@ function planLeader(u, s) {
 }
 // The mountain: a trip between tiers goes by the nearest ramp, bridge or chasm bridge, so each leg of
 // it is short enough for the pathfinder (a straight search from the rim to the summit gives up).
-function c2Route(u, g) {
+export function c2Route(u, g) {
   if (!g || !G.c2) return g;
   const R = W.R, K = mountK(), rw = K.riverW * R, cw = K.chasmW * R;
   const tier = r => r > K.ridge * R ? 0 : r > K.river * R - rw ? 1 : r > K.arena * R ? 2 : 3;

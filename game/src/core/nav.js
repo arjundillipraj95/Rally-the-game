@@ -51,7 +51,8 @@ export function buildNav(L) {
     for (let j = ci(z0); j <= ci(z1); j++) for (let i = ci(x0); i <= ci(x1); i++) if (inPoly(s.pts, cx(i), cx(j))) blocked[j * N + i]++;
   }
   // deep water is not walkable (bridges and the ford are)
-  if (L.river) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (deepWater(cx(i), cx(j))) blocked[j * N + i]++; // (the Crown's river)
+  // (the Crown's river; FIX16: a cell with water in any corner too, or a path cuts across it and he sticks on the bank)
+  if (L.river) { const q = CS * .49, wet = (x, z) => deepWater(x, z) || deepWater(x - q, z - q) || deepWater(x + q, z - q) || deepWater(x - q, z + q) || deepWater(x + q, z + q); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (wet(cx(i), cx(j))) blocked[j * N + i]++; }
   if (L.mapId === 'river') for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = cx(i), z = cx(j); if (inRiver(x, z) && !inFord(x, z) && !onBridge(x) && Math.abs(z) < 4.5) blocked[j * N + i]++; }
   // every battlefield is round (the arena's wall, or the hills at the edge): nothing past it
   { const R = (L.round || W.R) - 1; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (Math.hypot(cx(i), cx(j)) > R && !(L.peaks && peakSd(L, cx(i), cx(j)) < -.6)) blocked[j * N + i]++; } // (MAP7: past the rim, only the peaks)
