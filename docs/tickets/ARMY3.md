@@ -1,7 +1,7 @@
 # ARMY3 Two first upgrades you can see: Titus's archers shoot as one, Otho's Autootho gets back up
 
 Model: O · Agreed with Arjun 23 Dec 2026 (the ideas in "What next?", then "Ok build dont ship")
-Status: built on launch26 23 Dec (test site only; not on main until he says "ship")
+Status: shipped to main 23 Dec ("Ship all").
 
 ## Rules
 - **Titus, archers' first upgrade (Sagittarius: "They shoot as one. Soldiers under it stop and duck")**: every 6 s, when 3 or more of his archers have men in range and 2 or more

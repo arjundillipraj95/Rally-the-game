@@ -5,7 +5,7 @@ Every builder updates this file as the last step of its ticket. Keep it under ~1
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
 Last updated: 2026-12-23 (ARMY2-3, GOLD4, HIT4, JOIN1, HOUND1-2, FIX14-16, DRAGON1).
 
-## On the test site, waiting for Arjun's "ship" (built 23 Dec): ARMY2, GOLD4, HIT4
+## Shipped to main 23 Dec: ARMY2-3, GOLD4, HIT4, JOIN1, FIX15
 - ARMY2 (card): no watchtower to buy (`G.wtowers` is Otho's machines' list now), no hidden Horse upgrade; rammers' Iron Head and
   Roofed Ram (`RAM_TIERS`, rig/ramlook.js). Joined phones now see upgraded soldiers and Otho's men as they are. r_ARMY2.
 - GOLD4 (card): income 3/s + 1.5/s a castle; a side 5+ points ahead is WANTED from 2:00 to 8:00: 150 a champion, 100 each for a
@@ -38,7 +38,7 @@ Last updated: 2026-12-23 (ARMY2-3, GOLD4, HIT4, JOIN1, HOUND1-2, FIX14-16, DRAGO
   his lips in Last Round and the home swig; Sigrun's own long axe (axe_sigrun_long.glb), her men keep the short one. No
   numbers changed. r_SIG1, shot_SIG1. The horn hangs on his belt when not in his fist.
 
-## On launch26 only (23 Dec), waiting for Arjun's "ship": HOUND1-2, DRAGON1, ARMY2, GOLD4, HIT4, FIX14, FIX16
+## Shipped to main 23 Dec: HOUND1-2, DRAGON1, FIX14, FIX16
 - HOUND1 (card): the Gatehound replaces the Sceptre at 5:00: Arjun's model, two phases, ghosts, last hit pays 5 points and a level on
   every castle held. `config/hound.js`, `core/sim/hound.js`, `net/houndnet.js`, `render/hound.js`. r_HOUND1, r_HOUND1-join, shot_HOUND1.
   HOUND2 (same card): gentler on champions after Arjun's playtest (bite 35/2 s, pounce 45 at anyone, charge 60).

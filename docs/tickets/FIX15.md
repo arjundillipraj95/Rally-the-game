@@ -1,7 +1,7 @@
 # FIX15 Joined phones missed every hit, special and call late in a match
 
 Model: O · Found 23 Dec 2026 while testing ARMY3 on a joined phone
-Status: built on launch26 23 Dec (test site only; the bug is live)
+Status: shipped to main 23 Dec ("Ship all").
 
 ## The bug
 The host's update is kept under 3,900 characters: arrows were cut first, then the moments (hits, specials, announcements),

@@ -2,7 +2,7 @@
 
 Model: O · Agreed with Arjun 23 Dec 2026 ("I'm more worried about special abilities", "Follow League and Pokémon rules",
 "Basic attacks should not leave the opponent unable to act", then "Okay, go")
-Status: built (not shipped)
+Status: shipped to main 23 Dec ("Ship all").
 
 ## Motion sheets (seconds from contact; the freeze holds the first, deepest frame)
 

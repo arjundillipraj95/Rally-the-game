@@ -1,7 +1,7 @@
 # HOUND1 the Gatehound: the boss in the summit's arena at 5:00 (replaces the Sceptre)
 
 Model: O · Written by the owner 23 Dec 2026 from Arjun's answers (chat); design: Project doc claude/hound-and-dragon-design.md
-Status: built on launch26 23 Dec (Arjun's "go", test site only). NOT on main until he says "ship".
+Status: shipped to main 23 Dec ("Ship all").
 
 ## What it does
 - 4:30 the warning; 5:00 the arena opens and the lake drains; 5:04.5 the hound comes out of the gate. 10,000 health (12,000 in

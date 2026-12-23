@@ -1,7 +1,7 @@
 # ARMY2 Two upgrades for every soldier, no watchtower
 
 Model: O · Agreed with Arjun 23 Dec 2026 ("remove the watch tower and ensure every soldier has 2 upgrades", then "Okay, go")
-Status: built (not shipped)
+Status: shipped to main 23 Dec ("Ship all").
 
 ## What was built
 - **Watchtower** out of the Upgrade menu; computers no longer buy it; its drawing, volleys and messages are gone. `G.wtowers`

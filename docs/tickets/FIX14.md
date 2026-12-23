@@ -1,6 +1,6 @@
 # FIX14 a change of host keeps the mountain's neutral men
 
-Model: O · Found while building HOUND1, 23 Dec 2026. Status: built on launch26 23 Dec; the bug is live on main until this ships.
+Model: O · Found while building HOUND1, 23 Dec 2026. Status: shipped to main 23 Dec ("Ship all").
 
 When the host's phone left a battle, the phone that took over rebuilt every soldier (`adoptBattle`, core/sim/match.js) but made the
 camps' and garrisons' men into men of an army that doesn't exist: the battle stopped with an error on its next step. Since F4.

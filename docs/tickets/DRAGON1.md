@@ -1,7 +1,7 @@
 # DRAGON1 the god dragon at 8:00
 
 Model: O · Design with Arjun 23 Dec 2026 (Project doc claude/hound-and-dragon-design.md); his idea: each dragon forms out of its own element
-Status: built on launch26 23 Dec, test site only, waiting for his play and his "ship". Part 1: his model, four colours, four arrivals.
+Status: shipped to main 23 Dec ("Ship all"). Part 1: his model, four colours, four arrivals.
 Part 2 (his "Build", 23 Dec): the fight, in every battle at 8:00. Full attack animations are BOSSART (motion sheets to him first).
 
 ## Part 1: what was built

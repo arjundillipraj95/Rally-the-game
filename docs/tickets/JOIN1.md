@@ -1,7 +1,7 @@
 # JOIN1 Your soldiers join your fight
 
 Model: O · Agreed with Arjun 23 Dec 2026 (step 3 of the army plan; "Ok build dont ship")
-Status: built on launch26 23 Dec (test site only; not on main until he says "ship")
+Status: shipped to main 23 Dec ("Ship all").
 
 ## Rules (`config/join.js`)
 - Your champion hurts an enemy champion (basic, special or ult): for the next 3 s up to 3 of your men within 8 m of you go for

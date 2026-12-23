@@ -1,7 +1,7 @@
 # GOLD4 More gold, and a bounty on the leaders
 
 Model: O · Agreed with Arjun 23 Dec 2026 ("people keep running out of gold", "increase the bounty from the leading team?", then "Okay, go")
-Status: built (not shipped)
+Status: shipped to main 23 Dec ("Ship all").
 
 ## What was built
 - Income 3/s (was 2), a castle 1.5/s to each champion of its side (was 1), a village 1/s as before (config `CROWN2`).
