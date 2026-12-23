@@ -563,6 +563,7 @@ function pose(u, dt) {
   const L = G.teams[u.ti] && G.teams[u.ti].leader;
   a.expr = a.dizzy > 0 ? 'dizzy' : a.flash > .25 ? 'ouch' : (t >= 0 && t < .62 && u.kind !== 'arch') ? 'yell'
     : ((!u.leader && L && L.dead) || u.hp < u.max * .25) ? 'scared' : 'normal';
+  if (G.T - (u.fallT ?? -9) < (u.fallL || 0) + (u.fallU || 0)) a.dizzy = 0; // (ARMY3: broken, not dizzy)
   u.seesStars = a.dizzy > 0; // the overlay draws the little stars
   const kind = u.mounted ? 0 : u.swingKind | 0;
   const spearArmed = (u.kind === 'foot' || u.kind === 'captain') && spearOut(u);

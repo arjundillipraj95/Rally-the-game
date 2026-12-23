@@ -19,6 +19,8 @@ function rows(t, kind) {
   if (t.javelin) R.push(['Javelins', 'yes']);
   if (t.fireArrows) R.push(['Fire arrows', 'x3 on throwers, full on buildings']);
   if (t.fire) R.push(['Fire pots', 'every third stone']);
+  if (t.volley) R.push(['Volley', `every ${t.volley.every} s`]); // (ARMY3)
+  if (t.rise) R.push(['Gets back up', `once, at ${Math.round(t.rise.hp * 100)}%`]);
   if (t.pursuit) R.push(['Pursuit', 'slows a runner']);
   if (kind === 'ram') R.push(['On a gate', `${Math.round(hit * STATS.ram.structX)}`]);
   if (t.iron) R.push(['After a run-up', `x${r1(t.iron.x)}`]);

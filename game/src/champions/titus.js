@@ -1,6 +1,7 @@
 // Champion page: Titus Cassius, Roman Vanguard (C3; design doc, Titus card and "Base champion", 17 Nov). Shown
 // numbers: slow and heavy, 30 a hit at 1.2 a second, paid back with 480 health. His soldiers take the same shares
 // off the base (champions/army.js).
+const VOLLEY = { every: 6, hold: .9, min: 3, foes: 2, r: 3.5, pin: 1, free: 4, spread: 2.2, fly: .95, peak: 5.5 };
 export default {
   id: 'titus', name: 'Titus Cassius', cls: 'vanguard', origin: 'Roman',
   // (LORE1) his page: lore from the design doc's Titus card; difficulty in stars (of 3); Melee or Ranged
@@ -14,6 +15,11 @@ export default {
   mount: { kind: 'horse', hp: 200, spd: 11.2 }, // Roman battle horse: health, m/s riding
   army: { foot: { name: 'Spearmen', tiers: ['Hastatus', 'Princeps', 'Triarius'], role: 'Javelins and reach, then heavy armour' }, arch: { name: 'Archers', tiers: ['Tiro', 'Sagittarius', 'Cretan archer'], role: 'Volleys from the walls, then marksmen' } }, // (MENU5: shown on his card; design "Army upgrades")
   recruits: ['foot', 'arch'], spearmen: true, // his footmen carry the spear from the start
+  // (ARMY3, Arjun 23 Dec) the volley drill, his archers' first upgrade (Sagittarius) (core/sim/drill.js): every `every` s, with `min` or more of
+  // them in range of men and `foes` or more enemy soldiers together, they hold their next arrow `hold` s and loose as one,
+  // `fly` s through the air (`peak` m high, scattered `spread` m). Soldiers within `r` m stop `pin` s, the same man not again for `free` s
+  tiers: { arch: [{}, { volley: VOLLEY }, { volley: VOLLEY }] },
+  upNames: { arch1: ['Sagittarius', 'They shoot as one. Soldiers under it stop and duck'] },
   influence: null, // shield discipline: the designer decides
   // Testudo march (C3e, agreed 17 Nov), from the full horn: his soldiers within `r` m lock shields in `form` s (heal
   // `heal`), march `dist` m in `march` s the way he faces (`gap` m apart) and shout, shoving enemies within `shoutR` m

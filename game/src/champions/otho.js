@@ -5,6 +5,7 @@
 // Rules: core/sim/othoNet.js, machines.js (scorpion, ballista), fabri.js (repair), mega.js; his ranged basic is
 // core/sim/ranged.js (the third bolt one heavy bolt). His Autootho are footmen (kind 'foot', u.auto), his fabri archers
 // (kind 'arch', u.fabri): infantry and archer rules for the counters, their own numbers here.
+const RISE = { hp: .25, lie: 1.1, up: .9 };
 export default {
   id: 'otho', name: 'Otho', cls: 'striker', origin: 'Roman', title: 'The Architect',
   lore: 'A legion surveyor from Carnuntum who laid out roads and forts by counting paces and trusts numbers more than men. He designed the realm\'s defences, every castle ballista included; his giant ballista is the original prototype. He found that a sliver of Crown shard makes oak walk: one sliver moves one soldier, so the whole Crown would move an army. That is why he climbs the mountain.',
@@ -29,20 +30,21 @@ export default {
   recruits: ['foot', 'arch'],
   // (OTHO4) his men's shares are capped at +-20% of the base's (his stats sit far under it)
   armyCap: .2,
-  // Autootho (footmen, u.auto): his shares; Oak Frame +25% health; Bronze Plating +30% health, +15% damage, a better
+  // Autootho (footmen, u.auto): his shares; Oak Frame: the first time it falls it lies `lie` s, then gets up in `up` s with
+  // `hp` of its health (ARMY3, Arjun 23 Dec; was +25% health: in all it takes the same); Bronze Plating +30% health, +15% damage, a better
   // block; no spears. Fabri (archers, u.fabri): fixed numbers (not his shares), 60 health, 16 m, a bolt every 1.5 s:
   // 10 to soldiers, x2 on machines, gates, stone throwers and rams; Toolkit repairs 15/s; Heavy Bolts +50% repair, x2.5
   tiers: {
     foot: [{ name: 'Autootho', from0: true, noSpear: true, reach: 1.25, javelin: false },
-      { name: 'Oak Frame', from0: true, noSpear: true, hpX: 1.25, dmgX: 1, reach: 1.25, block: .35, javelin: false },
-      { name: 'Bronze Plating', from0: true, noSpear: true, hpX: 1.3 * 1.25, dmgX: 1.15, reach: 1.25, block: .45, javelin: false }],
+      { name: 'Oak Frame', from0: true, noSpear: true, rise: RISE, hpX: 1, dmgX: 1, reach: 1.25, block: .35, javelin: false },
+      { name: 'Bronze Plating', from0: true, noSpear: true, rise: RISE, hpX: 1.3, dmgX: 1.15, reach: 1.25, block: .45, javelin: false }],
     arch: [{ name: 'Fabri', fixed: true, hp: 60, range: 16, shoot: 1.5, arrow: 10, jitter: .3, repair: 10, structX: 2 },
       { name: 'Toolkit', fixed: true, hp: 60, range: 16, shoot: 1.5, arrow: 10, jitter: .3, repair: 15, structX: 2 },
       { name: 'Heavy Bolts', fixed: true, hp: 60, range: 16, shoot: 1.5, arrow: 10, jitter: .3, repair: 22.5, structX: 2.5 }],
   },
   army: { foot: { name: 'Autootho', tiers: ['Autootho', 'Oak Frame', 'Bronze Plating'], role: 'Oak legionaries powered by Crown shards. Fabri repair them; they merge' },
     arch: { name: 'Fabri', tiers: ['Fabri', 'Toolkit', 'Heavy Bolts'], role: 'Apprentices with hand ballistae: x2 on machines and gates, and they repair. After his first castle, at most 4' } },
-  upNames: { foot1: ['Oak Frame', '+25% health'], foot2: ['Bronze Plating', '+30% health, +15% damage, a better block'],
+  upNames: { foot1: ['Oak Frame', 'Goes down once. Gets back up'], foot2: ['Bronze Plating', '+30% health, +15% damage, a better block'],
     arch1: ['Toolkit', 'Repair 15 a second'], arch2: ['Heavy Bolts', '+50% repair, x2.5 on machines and gates'] },
   fabri: { castles: 1, max: 4, cost: 50 },
   costs: { foot: 25 }, // (Arjun 10 Dec: an Autootho is cheap: 25 gold) // (unlocked after his side's first castle; at most 4)

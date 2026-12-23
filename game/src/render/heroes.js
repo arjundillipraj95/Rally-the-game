@@ -193,7 +193,7 @@ function clipHero(u, a, h, dt, sp, blocking, hurt, P, rate, tag) {
   if (X && ANIM.acts[X.name].pose && (!u.posefx || u.posefx.key !== xKey)) u.posefx = { name: ANIM.acts[X.name].pose, t: X.t, key: xKey }; // (POSE1: the act's own body pose over its clip)
   else if (u.posefx && u.posefx.key && u.posefx.key !== xKey && BODY[u.posefx.name] && BODY[u.posefx.name].whileAct) u.posefx = null; // (a pose that lasts as long as its act)
   if (h.xHeld && (!X || !X.hold || xKey !== h.xHeld.key)) { const then = ANIM.acts[h.xHeld.name].then; if (then) h.xAfter = { name: then, key: then + T, steps: ANIM.acts[then].steps, legs: ANIM.acts[then].legs, rate: ANIM.acts[then].rate, cut: ANIM.acts[then].cut }; h.xHeld = null; }
-  if (h.an && /^(knockdown|getUp)/.test(h.an.key) && (sp > 1.5 || u.swing > 0 || blocking)) { if (X && X.name === 'knockdown') h.xDone = xKey; h.an = null; h.xAfter = null; } // (FALL1: up and moving or fighting: the knockdown lets go at once)
+  if (h.an && /^(knockdown|getUp)/.test(h.an.key) && !(G.T - (u.fallT ?? -9) < (u.fallL || 0) + (u.fallU || 0)) && (sp > 1.5 || u.swing > 0 || blocking)) { if (X && X.name === 'knockdown') h.xDone = xKey; h.an = null; h.xAfter = null; } // (FALL1: up and moving or fighting: the knockdown lets go at once)
   const imp = ANIM.impact, bh = ANIM.blockHit;
   let W = null;
   if (code) W = null;
@@ -287,7 +287,8 @@ export function drawHero(u, a, dt) {
     if (h.pend < (u.kind === 'captain' ? PACE.capPose : PACE.manPose) && top.visible && h.fx != null) { top.position.x += u.x - h.fx; top.position.z += u.z - h.fz; h.fx = u.x; h.fz = u.z; return true; }
     dt = h.pend; h.pend = 0; h.fx = u.x; h.fz = u.z;
   } else h.fx = null;
-  const blocking = (u.human && u.blocking) || u.blockT > 0 || !!u.scutumUp, hurt = u.hp < h.hp - ANIM.impact.minDmg;
+  const fell = u.fallT != null && G.T >= u.fallT && G.T - u.fallT < u.fallL + u.fallU; if (fell) a.stumble = 0; // (ARMY3: an Autootho on its back: the fall, nothing over it)
+  const blocking = !fell && ((u.human && u.blocking) || u.blockT > 0 || !!u.scutumUp), hurt = !fell && u.hp < h.hp - ANIM.impact.minDmg;
   if (blocking && u.hp < h.hp - .5) h.blockHitT = G.T; // (a blow taken on the shield: it jolts)
   h.hp = u.hp;
   let { P, rate, roll, tag } = pickPose(u, a, h, dt, sp, mv, blocking);

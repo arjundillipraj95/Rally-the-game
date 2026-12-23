@@ -6,6 +6,7 @@ import { pursuitHit } from './cavalry.js'; // (C2b)
 import { SHIELD_BASH } from '../../config.js'; // (HROLF1)
 import { ownFeel } from './basics.js'; // (HIT4)
 import { megaSweep } from './mega.js'; // (OTHO5)
+import { riseOf } from './getup.js'; // (ARMY3)
 import { takenX } from './eagle.js';
 import { shields, coverOf, dropScutum, blockedBy } from './scutum.js';
 import { testudoX } from './testudo.js';
@@ -23,6 +24,7 @@ import { hiddenFrom } from './bush.js';
 import { drumDmg } from './buffs.js';
 import { coverX, wallStagger } from './testudo.js'; // (SKJ2)
 import { champHit } from './turret.js'; // (CASTLE3)
+import { joinHurt } from './join.js'; // (JOIN1)
 import { auraBonus, behind, gainRally, horseDamage, push, routing } from './army.js';
 import { CC, breach, c2Hit, destroyCastle, die, duelFoe, hitTower, hitWall, lastStand, parry, soak } from './step.js'; // (later files: through the entry, so files still load in the old order)
 import { inflDmg, inflTaken } from '../../champions/influence.js';
@@ -44,7 +46,7 @@ export function eachNear(x, z, r, fn) {
   for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const a = grid.get(i * 256 + j); if (a) for (let k = 0; k < a.length; k++) fn(a[k]); }
 }
 // "He's mine!": a soldier of a captain who has claimed an enemy captain leaves that captain alone
-const spared = (u, o) => { if (o.neutral && !o.post.awake && !u.neutral) return true; if (u.leader || !o.leader) return false; // (F4: a sleeping post is nobody's target; it wakes when a man comes close)
+const spared = (u, o) => { if (o.downT > G.T) return true; /* (ARMY3: an Autootho on its back) */ if (o.neutral && !o.post.awake && !u.neutral) return true; if (u.leader || !o.leader) return false; // (F4: a sleeping post is nobody's target; it wakes when a man comes close)
   const m = G.teams[u.ti] && G.teams[u.ti].mine; return !!m && m.id === o.id && G.T < m.until; };
 export function nearestFoe(u, maxD, filter) {
   let best = null, bd = maxD * maxD;
@@ -331,7 +333,7 @@ export function hit(a, b, mult = 1, extra) {
     if (b.isMe) { fx('shake', FEEL.hurt.shake); fx('buzz', FEEL.hurt.buzz); }
   }
   if (b.leader && b.armour > 0 && !blocked && dmg > 0) dmg = soak(b, dmg, heavy || broke || back || !!(extra && extra.unblockable));
-  b.hp -= dmg; if (!blocked && dmg > 0) champHit(a, b); // (CASTLE3: turret aggro)
+  b.hp -= dmg; joinHurt(a, b, dmg); if (!blocked && dmg > 0) champHit(a, b); // (CASTLE3: turret aggro)
   b.hurt = { by: a.id, dmg, T: G.T }; // (the last blow taken: tests read it)
   if (!blocked && dmg > 0) { // the streak: a player captain's blows that land, broken when he's hit
     if (a.human && a.leader && !(extra && extra.streak) && a.streakBlow !== a.lastSwingT) { // (one per blow that lands, however many it cuts; not the whirlwind's own)
@@ -339,7 +341,7 @@ export function hit(a, b, mult = 1, extra) {
     }
     if (b.human && b.leader) b.streak = 0;
   }
-  if (a.isMe && G.capStats) { G.capStats[blocked ? 'blocked' : 'landed']++; G.capStats.dmg += dmg; if (b.hp <= 0 && !b.dead) G.capStats.kills++; }
+  if (a.isMe && G.capStats) { G.capStats[blocked ? 'blocked' : 'landed']++; G.capStats.dmg += dmg; if (b.hp <= 0 && !b.dead && !(riseOf(b) && !b.rose)) G.capStats.kills++; }
   if (b.human && b.remote && !blocked) b.lastBlow = { a, dmg, heavy, t: G.T }; // (their parry press may still be on its way)
   if (broke) { gainRally(a, RALLY.guardBreak); b.stun = Math.max(b.stun, onGuard ? GUARD.broken : HEAVY.guardBreak); if (onGuard) { b.guardT = 0; b.guardCd = 2; } fx('fxmsg', { k: 'fxbreak', u: b }); }
   if (a.remote || b.remote) fx('netFlush');

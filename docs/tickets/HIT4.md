@@ -47,7 +47,8 @@ If he starts moving once his stun is over, the pose lets go in .15 s: it never h
   (Titus .45, Hrolf .3), a hit from behind (.5), on the beat (.75), the whirlwind (.9) and the cut after an evade (.45) lost
   their stun on champions. Extra damage and the push stay; his upper body rocks, his legs are his. Soldiers still stagger;
   a duel keeps its rules; specials and ults still lock. If Titus, Hrolf or Sigrun turn out weak: raise the third hit's damage.
-- Still stun a champion, on purpose, to ask him about: a timed ride-by from the saddle, a timed pull off a horse.
+- Still stun a champion, on purpose: a timed ride-by from the saddle, a timed pull off a horse (Arjun agreed 23 Dec: they take
+  timing and only happen round horses).
 - Titus: the clip is timed so the blade is on the man when the damage lands (`look.swingAt`: it came about .1 s later); his
   second swing is the backhand `attack` (was `slash3`, FEEL1: measured, that blade went up over the enemy's head and never
   crossed him). Hits one and two: no freeze, no shake, a .08 s red blink, a smaller spark and rock. The third: .05 s freeze,

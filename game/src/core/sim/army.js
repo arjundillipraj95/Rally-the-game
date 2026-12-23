@@ -16,6 +16,7 @@ import { unitRow, spearman, tagMen } from '../../champions/army.js';
 import { useArmyUlt } from './abilities.js';
 import { huntedSpd } from './hunted.js'; // (HUNT1)
 import { rageSpd } from './rage.js'; // (RAGE1)
+import { JOIN } from '../../config/join.js'; // (JOIN1)
 
 // Hold: pt is where the front rank stands and which way it faces ({x, z, face}); without one, the
 // line forms a couple of paces in front of the captain, facing where he faces.
@@ -202,7 +203,7 @@ export const mountMul = u => u.kind === 'cav' ? CAV.mul : (champOf(u.ti).mount.s
 export function speedOf(u) {
   let s = u.spd;
   if (u.mounted) s *= mountMul(u) * (u.charge > 0 ? CHARGE.spd : 1) * (u.human ? .8 + .35 * (u.gallop || 0) : 1); // (a human rider's gallop builds on the straight)
-  if (!u.leader) { s *= inflSpd(u); if (u.burstT > G.T) s *= u.burst ? u.burst.x : 1; // (C5)
+  if (!u.leader) { s *= inflSpd(u); if (u.burstT > G.T) s *= u.burst ? u.burst.x : 1; if (u.joinRun > G.T) s *= JOIN.run[0]; // (C5) (JOIN1: off after your man)
     if (u.sprintT > G.T) s *= (champOf(u.ti).armyUlt || {}).sprintX || 1; // (C5f: her swordsmen sprint in)
     if (u.aura) s *= 1 + auraBonus(u.ti) * .5; if (u.shieldwall) s *= .55; }
   if (u.carrying) s *= G.crown ? CROWN.carrierSlow : .7;

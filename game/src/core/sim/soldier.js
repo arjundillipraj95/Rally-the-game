@@ -95,7 +95,8 @@ export function thinkSoldier(u, dt) {
   if (u.kind === 'cav') { const to = cavRide(u, orderOf(u.ti), L, leaderUp, dt); if (to) { go(u, to[0], to[1], speedOf(u), dt, .8); if (u.foe && u.fd < u.r + u.foe.r + u.reach && u.cd <= 0) startSwing(u, u.foe); return; } } // (C2b: charge, ride past, wheel)
   if (u.kind === 'sword' && orderOf(u.ti) === 'charge') { const [t, td] = nearestFoe(u, 30, o => o.kind === 'arch' || o.kind === 'thrower'); if (t) { u.foe = t; u.fd = td; } } // (C2b: swordsmen hunt archers and throwers)
   // (CASTLE10) following a champion who is hacking at a gate or a nexus: the footmen join him at it (and soak its arrows)
-  { const sg = s.siegeAt; if (sg && u.kind === 'foot' && G.T - sg.T < 2.5 && orderOf(u.ti) === 'follow' && !(u.fd < 3)) {
+  if (u.join) { u.foe = u.join; u.fd = Math.hypot(u.join.x - u.x, u.join.z - u.z); } // (JOIN1: whom his champion is fighting)
+  { const sg = s.siegeAt; if (sg && !u.join && u.kind === 'foot' && G.T - sg.T < 2.5 && orderOf(u.ti) === 'follow' && !(u.fd < 3)) {
     if (Math.hypot(sg.x - u.x, sg.z - u.z) > (sg.r || 0) + 1.6) { go(u, sg.x, sg.z, speedOf(u), dt, (sg.r || 0) + 1); return; } u.face = Math.atan2(sg.x - u.x, sg.z - u.z); } }
   // ordered at one enemy group: go for the men around it
   if (orderOf(u.ti) === 'focus' && s.focus) {
@@ -129,7 +130,7 @@ export function thinkSoldier(u, dt) {
   if (myOrder === 'follow' && leaderUp && L.scutum) { shelter(u, L, dt, range); return; } // (C3c: in behind his raised scutum)
   const engage = myOrder === 'charge' || myOrder === 'focus' ? 45 : u.kind === 'arch' ? range : myOrder === 'hold' ? 8 : 10;
   // a duel between captains: leave it to them. Pick another man, or stand back and watch.
-  if (u.foe && u.foe.duel && u.kind !== 'arch') {
+  if (u.foe && u.foe.duel && u.kind !== 'arch' && u.join !== u.foe) { // (JOIN1: the men who joined go in)
     const [alt, ad] = nearestFoe(u, 10, o => !o.duel);
     if (alt) { u.foe = alt; u.fd = ad; }
     else { const D = u.foe.duel, dd = Math.hypot(u.x - D.x, u.z - D.z); if (dd < 5.5) { const k = 5.5 / Math.max(dd, .1); go(u, D.x + (u.x - D.x) * k, D.z + (u.z - D.z) * k, speedOf(u), dt, .3); } else moveToward(u, u.x, u.z, 0, dt); faceTo(u, D.x, D.z, dt, 4); return; }

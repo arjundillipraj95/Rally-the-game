@@ -24,6 +24,7 @@ const LINES = {
   cheer: ['Ours now!', 'Raise our banner!', 'Taken!', 'The keep is ours!', 'Decent beds, at least.'],
   lost: ['We lost the keep!', 'They took it!', 'Take it back!', 'The keep has fallen!'],
   gasp: ['Brutal.', 'Did you see that?', 'Remind me not to cross him.', 'Respect.', 'Clean.'],
+  join: ['We saw that.', 'Him? Him.', 'Room for three?', 'Don’t start without us.', 'Save us some.'], // (JOIN1)
   contact: ['Here they come!', 'Steady…', 'Enemy ahead!', 'Contact!', 'Ready yourselves!'],
   rich: ['Captain, the coffers are full.', 'Spend the gold, sir.', 'More men would help.', 'Armour, sir?'],
   duel: ['Fight!', 'Go on, sir!', 'Finish him!', 'Watch his blade!', 'Don’t blink.'],

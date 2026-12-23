@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { G } from '../core/state.js';
 import { scene } from './scene.js';
 import { teamMaterial } from './rig/captainrig.js';
+import { farTilt, farDuck } from './army3fx.js'; // (ARMY3)
 import { on, SRC, heroesOn, hexOf, SCALE, SOLDIER_SCALE } from './heroload.js';
 
 // distant soldiers and archers: one batch per team of the low-detail new soldier, standing (no
@@ -63,7 +64,8 @@ export function drawFar(u, a) {
   u._wa = (u._wa || 0) + ((moving ? Math.min(1, sp / 3.5) : 0) - (u._wa || 0)) * .2;
   const bob = Math.abs(Math.cos(u._wp || 0)) * .07 * u._wa;
   _p.set(u.x, (u.y || 0) + (a.lift || 0) - (a.sink || 0) + .998 * sc + bob, u.z);
-  _e.set(moving ? .12 : 0, u.face + (a.yaw || 0), 0, 'YXZ'); _q.setFromEuler(_e); _s.setScalar(sc);
+  const tilt = farTilt(u), duck = farDuck(u); // (ARMY3: an Autootho on its back; a man ducked under a volley)
+  _e.set((moving ? .12 : 0) + duck * .3 - tilt * 1.5, u.face + (a.yaw || 0), 0, 'YXZ'); _q.setFromEuler(_e); _s.setScalar(sc); if (duck > 0) { _s.y *= 1 - .22 * duck; _p.y -= .998 * sc * .22 * duck; } if (tilt > 0) _p.y -= .8 * sc * tilt;
   b.geometry.attributes.aWalk && b.geometry.attributes.aWalk.setXY(b.count, u._wp || 0, u._wa * FW.swing);
   b.setMatrixAt(b.count++, _m.compose(_p, _q, _s)); farDrawn = true;
   if (u.kind === 'arch' && !SRC.archLod) { const hb = farHoodBatch(hexOf(u)); if (hb.count < FAR_MAX) hb.setMatrixAt(hb.count++, _m2.multiplyMatrices(_m, HOOD_AT)); }

@@ -1,4 +1,4 @@
-// OTHO4 (Arjun 9 Dec) Otho's army: Autootho (85 health, 16 a hit, 1.26 a second, 5.05 m/s; Oak Frame +25%, Bronze
+// OTHO4 (Arjun 9 Dec) Otho's army: Autootho (85 health, 16 a hit, 1.26 a second, 5.05 m/s; Oak Frame gets back up once (ARMY3; was +25%), Bronze
 // Plating +30%/+15%; no spears), fabri (after a castle, at most 4; 60 health, 16 m, a bolt every 1.5 s: 10 to soldiers,
 // 20 to machines and gates; count as archers for cavalry), and repair (10/s, at most 3 on one, the ballista first, a hit
 // stops it 2 s, Autootho only out of combat, a broken gate never; the drag order). Run from game/.
@@ -57,7 +57,7 @@ const r = await page.evaluate(async () => {
 });
 console.log(JSON.stringify(r));
 ok(r.auto.tag && r.auto.hp === 90 && r.auto.dmg === 16 && r.auto.rate === 1.26 && r.auto.spd === 5.05 && !r.auto.spear, `Autootho ${JSON.stringify(r.auto)}`);
-ok(r.oak === 113 && r.bronze[0] === 146 && r.bronze[1] === 18.4 && !r.bronze[2], `Oak Frame ${r.oak}, Bronze Plating ${r.bronze}`);
+ok(r.oak === 90 && r.bronze[0] === 117 && r.bronze[1] === 18.4 && !r.bronze[2], `Oak Frame ${r.oak}, Bronze Plating ${r.bronze}`);
 ok(r.lockedNoCastle && r.unlocked && r.fabriN === 4, `fabri after a castle, at most 4 (${r.fabriN})`);
 ok(r.fabri.hp === 60 && r.fabri.range === 16 && r.fabri.shoot === 1.5 && r.fabri.arrow === 10 && r.fabri.repair === 10, `fabri ${JSON.stringify(r.fabri)}`);
 ok(r.split[0] === 3 && r.split[1] === 1, `the ballista first, at most 3 on it (${r.split})`);

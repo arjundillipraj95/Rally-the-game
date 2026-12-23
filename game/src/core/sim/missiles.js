@@ -17,6 +17,7 @@ import { soak } from './duel.js';
 import { die } from './step.js'; // (later files: through the entry, so files still load in the old order)
 import { drumDmg } from './buffs.js';
 import { champHit } from './turret.js'; // (CASTLE3)
+import { joinHurt } from './join.js'; // (JOIN1)
 import { inflDmg, inflTaken } from '../../champions/influence.js';
 import { hitWall, hitTower } from './step.js'; // (RANGE1: a champion's arrow at a gate or a structure; later files: through the entry)
 
@@ -95,7 +96,7 @@ export function arrowHit(a, b) {
   if (b.leader && b.armour > 0) dmg = soak(b, dmg, false);
   champHit(a.shooter, b); // (CASTLE3: turret aggro)
   dmg *= takenX(b) * houndX({ ti: a.ti, leader: !!a.champ && !a.mach }, b); // (C3d) (HOUND1)
-  b.hp -= dmg; spark(b.x, b.y + 1.3, b.z, b.neutral ? NEUTRAL.css : TEAMS[colorOf(b.ti)].css, 4, a.champ ? { hit: a.obolt ? (a.mach ? 'mbolt' : 'bolt') : 'arrow', by: a.ti, ang: Math.atan2(b.x - (a.x0 ?? b.x), b.z - (a.z0 ?? b.z)) } : null); sound('hit', b.x, b.z); // (HIT3: a champion's arrow or bolt, or his machine's, lands with his look)
+  b.hp -= dmg; joinHurt(shooter, b, dmg); spark(b.x, b.y + 1.3, b.z, b.neutral ? NEUTRAL.css : TEAMS[colorOf(b.ti)].css, 4, a.champ ? { hit: a.obolt ? (a.mach ? 'mbolt' : 'bolt') : 'arrow', by: a.ti, ang: Math.atan2(b.x - (a.x0 ?? b.x), b.z - (a.z0 ?? b.z)) } : null); sound('hit', b.x, b.z); // (HIT3: a champion's arrow or bolt, or his machine's, lands with his look)
   push(b, 0, 0, b.leader ? 0 : .12); // (INPUT1: an arrow no longer locks a champion's moves)
   if (a.champ && a.third && shooter && shooter.leader && !b.dead) { const S = (rangedOf(shooter) || {}).slow; if (S) { b.slowUntil = G.T + S[1]; b.slowK = 1 - S[0]; } } // (Arjun 10 Dec: Otho's heavy bolt slows)
   if (a.champ && (a.third || a.boost) && !b.mounted) { const d = Math.hypot(b.x - a.x0, b.z - a.z0) || 1, k = a.boost ? 3.5 : 2.5; push(b, (b.x - a.x0) / d * k, (b.z - a.z0) / d * k, b.leader ? 0 : .15); sound('thud', b.x, b.z); } // (FEEL5: her double shot and her boosted arrow thwack him back a step)

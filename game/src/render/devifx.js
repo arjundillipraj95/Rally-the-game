@@ -117,6 +117,7 @@ bus.on('fxmsg', e => { if (e && e.u) setFc(e.u); // (BAL1)
 });
 // her archers in reach of a raining storm of their side
 export function skyShot(u) {
+  if (u.drillT > G.T) return true; // (ARMY3: Titus's archers, their bows bent together)
   for (const S of G.storms || []) { const t = G.T - S.T0; if (S.ti === u.ti && t > S.warn - .4 && t < S.warn + S.dur && Math.hypot(u.x - S.x, u.z - S.z) < 45) return true; }
   return false;
 }

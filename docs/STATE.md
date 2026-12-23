@@ -3,7 +3,7 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-23 (ARMY2, GOLD4, HIT4, HOUND1-2, FIX14, DRAGON1 part 1).
+Last updated: 2026-12-23 (ARMY2-3, GOLD4, HIT4, JOIN1, HOUND1-2, FIX14-15, DRAGON1 part 1).
 
 ## On the test site, waiting for Arjun's "ship" (built 23 Dec): ARMY2, GOLD4, HIT4
 - ARMY2 (card): no watchtower to buy (`G.wtowers` is Otho's machines' list now), no hidden Horse upgrade; rammers' Iron Head and
@@ -12,10 +12,18 @@ Last updated: 2026-12-23 (ARMY2, GOLD4, HIT4, HOUND1-2, FIX14, DRAGON1 part 1).
   castle (`BOUNTY`, sim/bounty.js); held-castle gold paid once, not every tick. r_GOLD4.
 - HIT4 (card, motion sheets): Ram folds and drives back, Eagle's fall to one knee, Thunder Drop bounces (config/bodyhit.js);
   Titus's basics light and on time; no champion's basic locks a champion. r_HIT4, r_HIT4-join, clip_HIT4.
-- Open, ask him: a visible first upgrade for Titus's archers and Otho's Autootho; do the timed ride-by and pull-off keep their stun?
-- Next, design first: soldiers join your fight (they strike whom you strike, 3 s); the other specials and basics as HIT4.
+- ARMY3 (card, motion sheets; built after "Ok build dont ship"): Titus's archers' first upgrade: every 6 s they loose as one and
+  soldiers under it stop 1 s (sim/drill.js); Otho's Oak Frame: an Autootho gets back up once with 25% (was +25% health; sim/getup.js).
+  render/army3fx.js. r_ARMY3, r_ARMY3-join, clip_ARMY3.
+- JOIN1 (card): hit an enemy champion and up to 3 of your men within 8 m go for him 3 s (config/join.js, sim/join.js). They no longer
+  stand back when two champions fight up close. Soldiers' share of champion damage about 14% in 6 computer matches (limit 25).
+  r_JOIN1, bal_JOIN1. Also: the "who is near" grid works now (step.js), same answers in half the time.
+- FIX15 (card, a live bug): from about 7:30 joined phones got no hits, specials or calls (the update was cut to 3,900
+  characters); a new moment is never cut now (netgame.js trimSnap). r_FIX15.
+- Decided 23 Dec: a timed ride-by and a timed pull off a horse keep their stun on a champion.
+- Next, design first: the other specials (Pounce, Piercing shot, Tiger's volley, the Net) and basics as HIT4.
 - Tests that fail the same on 39ba1d1 (old numbers or set-ups, not regressions): r_FEEL2, r_FEEL4, r_RAM2, r_C3b, r_C3d,
-  r_CASTLE1, r_HROLF1 (Last Round); r_C3k is random.
+  r_CASTLE1, r_HROLF1 (Last Round), r_FEEL8, r_C1d (4); r_C3k is random.
 
 
 ## Shipped to main 22 Dec: SMOOTH1 + LOOK1

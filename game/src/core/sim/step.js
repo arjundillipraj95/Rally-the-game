@@ -44,6 +44,8 @@ import { botFortify } from './ai26.js'; // (CASTLE9)
 import { thinkLeader } from './ai.js';
 import { aiPick, thinkSoldier } from './soldier.js';
 import { crowdTick } from './crowd.js'; // (CROWD1)
+import { joinTick } from './join.js'; // (JOIN1)
+import { drillTick } from './drill.js'; // (ARMY3)
 import { cadenceTick, thinkStep } from './cadence.js'; // (SMOOTH1)
 export { archTier, footTier, throwerTier, ramTier, horseMax, speedOf } from './army.js';
 import { healHorse } from './army.js'; // (for earlier files)
@@ -121,8 +123,7 @@ function breakWatch(u, dt) {
 }
 export function update(dt, input) {
   recordTick(); // (NET3: the host's record of where everyone was)
-  buildGrid();
-  G.T += dt;
+  G.T += dt; buildGrid(); // (JOIN1: after the clock moves, or gridOk said no all step long and every man was looked at for every man)
   bushTick(); // (MAP5: who stands in which bush; nothing without bushes)
   syncGates();
   execMark();
@@ -227,7 +228,8 @@ export function update(dt, input) {
     if (n && Math.hypot(n.x - s.focus.x, n.z - s.focus.z) < 9) { s.focus.id = n.id; s.focus.x = n.x; s.focus.z = n.z; } else { s.order = 'follow'; s.focus = null; if (s.human) say('focusDone', G.teams.indexOf(s)); }
   });
   const DT = dt;
-  cadenceTick(); crowdTick(); // (SMOOTH1: who the players are) (CROWD1: who has a place at each champion this tick)
+  cadenceTick(); joinTick(); drillTick(); crowdTick(); // (JOIN1, ARMY3)
+  // (SMOOTH1: who the players are) (CROWD1: who has a place at each champion this tick)
   for (const u of G.units) {
     if (u.dead || u.rest) continue; // (F4: a sleeping garrison's man at his spot: nothing to do)
     // (the two men in a parry live a beat in slow motion; everyone else carries on)
@@ -252,6 +254,7 @@ export function update(dt, input) {
     if (u.execT > 0) continue; // (in an execution, one way or the other: no thinking)
     if (u.dashT > 0) { u.dashT -= dt; stepJump(u, dt); continue; } // (mid-evade: momentum carries him)
     if (u.evadeFollowT > 0) { u.evadeFollowT -= dt; if (u.evadeFollowT <= 0 && u.foe && u.fd < 4 && u.cd <= 0) { u.face = Math.atan2(u.foe.x - u.x, u.foe.z - u.z); captainAttack(u); } }
+    if (u.pinT > G.T) { u.blockT = Math.max(u.blockT, .1); u.aim = false; moveToward(u, u.x, u.z, 0, dt); continue; } // (ARMY3: under a volley: down behind his shield)
     if (u.neutral) { if (u.stun > 0) moveToward(u, u.x, u.z, 0, dt); else { const td = thinkStep(u, dt); if (td) thinkNeutral(u, td); } continue; } // (F4: a garrison's man)
     if (u.stun > 0 && !u.mounted) { moveToward(u, u.x, u.z, 0, dt); continue; } // (reeling: he can't turn to face you, so a stagger is the moment to get round him)
     if (u.leader) { stepJump(u, dt); regenJavs(u, dt); thinkLeader(u, G.teams[u.ti], dt);

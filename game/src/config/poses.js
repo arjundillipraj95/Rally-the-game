@@ -78,6 +78,9 @@ const LAND_L = { RightArm: [-1, -.35, .4], RightForeArm: [-.7, -.2, .8], LeftArm
   RightUpLeg: [-.5, -.62, .75], RightLeg: [-.05, -1, -.55], RightFoot: [-.2, -.25, 1], LeftUpLeg: [.5, -.6, .8], LeftLeg: [.05, -1, -.5], LeftFoot: [.2, -.25, 1] };
 const SWAY = s => ({ RightArm: s > 0 ? [-1, .75, .2] : [-1, -.55, .25], RightForeArm: s > 0 ? [-.7, .9, .4] : [-.8, -.2, .6], LeftArm: s > 0 ? [1, -.55, .25] : [1, .75, .2], LeftForeArm: s > 0 ? [.8, -.2, .6] : [.7, .9, .4],
   RightUpLeg: [-.3 - .12 * s, -1, .15 + .15 * s], RightLeg: [-.05, -1, -.25], RightFoot: [-.15, -.25, 1], LeftUpLeg: [.3 - .12 * s, -1, .15 - .15 * s], LeftLeg: [.05, -1, -.25], LeftFoot: [.15, -.25, 1] });
+// (ARMY3) ducked: knees deep, the left arm up and bent so the shield lies over the helmet, the right tucked in
+const DUCK_L = { LeftArm: [.12, .82, .6], LeftForeArm: [-1, .22, .22], RightArm: [-.45, -.6, .55], RightForeArm: [.25, .1, .95], RightUpLeg: [-.3, -.22, .95], RightLeg: [-.05, -.95, -.38], LeftUpLeg: [.32, -.42, .85], LeftLeg: [.05, -.95, -.3],
+  RightFoot: [-.15, -.25, 1], LeftFoot: [.15, -.25, 1] };
 export const POSES = {
   bowRest: { square: true, shift: DSH, hands: { L: 'hold', R: 'pinch' }, aim: BOWREST, keys: [[0, { Head: [-.05, 0, 0] }], [1, { Head: [-.05, 0, 0] }]] },
   arrowSight: { square: true, shift: DSH, hands: { L: 'hold', R: 'pinch' }, aimKeys: [[0, BOWREST], [.2, { ...BOWREST, RightForeArm: [-.1, -1, .05] }], [.8, SIGHT], [1.5, SIGHT], [2.0, BOWREST]],
@@ -144,4 +147,9 @@ export const POSES = {
   hopWobble: { plant: true, mix: [.04, .25], aimKeys: [[0, AIR_L], [.26, AIR_L], [.36, LAND_L], [.52, SWAY(1)], [.7, SWAY(-1)], [.86, SET_L], [1.06, SET_L]],
     keys: [[0, {}], [.05, { Spine: [-.12, 0, 0], Head: [.25, 0, 0] }], [.26, { Spine: [.05, 0, 0], Head: [.3, 0, 0] }], [.36, { Spine: [.5, 0, 0], Spine2: [.12, 0, 0], Head: [-.15, 0, 0] }],
       [.52, { Hips: [0, 0, .1], Spine: [.12, 0, .26], Spine2: [0, 0, .1], Head: [0, 0, -.2] }], [.7, { Hips: [0, 0, -.08], Spine: [.1, 0, -.2], Spine2: [0, 0, -.08], Head: [0, 0, .15] }], [.86, { Spine: [.06, 0, .07] }], [1.06, {}]] },
+  // (ARMY3, Arjun 23 Dec) under a volley: down on bent knees, chin in, the shield arm up over his head; an archer or an
+  // axeman covers up with his forearms. 1 s: in fast, held, up again
+  duck: { plant: true, mix: [.13, .22], aimKeys: [[0, DUCK_L], [.8, DUCK_L], [1, SET_L]],
+    keys: [[0, {}], [.14, { Spine: [.5, 0, 0], Spine1: [.14, 0, 0], Spine2: [.16, 0, 0], Neck: [.16, 0, 0], Head: [.25, 0, 0] }], [.22, { Spine: [.42, 0, 0], Spine1: [.1, 0, 0], Spine2: [.12, 0, 0], Neck: [.14, 0, 0], Head: [.18, 0, 0] }],
+      [.8, { Spine: [.42, 0, 0], Spine1: [.1, 0, 0], Spine2: [.12, 0, 0], Neck: [.14, 0, 0], Head: [.18, 0, 0] }], [1, {}]] },
 };

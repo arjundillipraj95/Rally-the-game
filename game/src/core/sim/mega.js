@@ -10,7 +10,7 @@ import { fx, sound } from './util.js';
 import { tally } from './othoNet.js';
 
 export const megaOf = ti => G.units.find(u => !u.dead && u.mega && u.ti === ti) || null;
-export const autosNear = (u, r, x = u.x, z = u.z) => G.units.filter(o => !o.dead && o.auto && !o.mega && !o.merging && o.ti === u.ti && Math.hypot(o.x - x, o.z - z) < r);
+export const autosNear = (u, r, x = u.x, z = u.z) => G.units.filter(o => !o.dead && o.auto && !o.mega && !o.merging && !(o.downT > G.T) && o.ti === u.ti && Math.hypot(o.x - x, o.z - z) < r);
 export function startMega(u, at, d) {
   if (megaOf(u.ti)) return false; // (one at a time)
   const band = autosNear(u, d.r).sort((a, b) => Math.hypot(a.x - at.x, a.z - at.z) - Math.hypot(b.x - at.x, b.z - at.z)).slice(0, d.max);
