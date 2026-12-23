@@ -38,7 +38,7 @@ await B.evaluate(() => { const p = window.__fb.G.player; if (p.mounted) window._
 await sleep(600); await A.evaluate(() => { window.__hp0 = window.__E.hp = window.__E.max; });
 const eid = await A.evaluate(() => window.__E.id);
 await B.evaluate(async eid => { const S = await import('/src/core/state.js'), H = await import('/src/render/bodyhit.js'), G = window.__fb.G; window.__o = { poses: {}, slash: 0, stops: [], clear: 0, wanted: 0 }; const o = window.__o;
-  S.bus.on('hitstop', t => o.stops.push(t)); S.bus.on('spark', d => { if (d.hit === 'slash' && performance.now() - (o.at || 0) < 700) o.slash++; }); S.bus.on('fxmsg', m => { if (m.k === 'fxramhit') o.at = performance.now(); }); S.bus.on('shownMsg', m => { if (m.k === 'wantedOn') o.wanted++; });
+  S.bus.on('hitstop', t => o.stops.push(t)); S.bus.on('spark', d => { if (d.hit === 'slash' && d.by === G.myTi && performance.now() - (o.at || 0) < 700) o.slash++; }); S.bus.on('fxmsg', m => { if (m.k === 'fxramhit') o.at = performance.now(); }); S.bus.on('shownMsg', m => { if (m.k === 'wantedOn') o.wanted++; });
   setInterval(() => { const u = G.units.find(x => x.id === eid); if (u && u.posefx) o.poses[u.posefx.name] = 1; if (document.body.classList.contains('hitClear')) o.clear++; o.stats = { ...H.bodyHitStats }; }, 15); }, eid);
 await B.evaluate(() => { window.__fb.ability(0); });
 await A.waitForFunction(() => window.__eg && window.__post != null, null, { timeout: 30000 }).catch(() => {}); await sleep(2500);
