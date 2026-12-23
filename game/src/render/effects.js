@@ -128,6 +128,7 @@ const ribbons = Array.from({ length: RIB }, () => {
 });
 // key: whose blade; base, tip: world points this frame; c: tint; strength: how bright
 export function bladeTrail(key, base, tip, c = '#fff6d8', strength = 1) {
+  if (!(base.x + base.y + base.z + tip.x + tip.y + tip.z > -1e9)) return; // (a blade not placed yet this frame)
   let r = ribbons.find(r => r.key === key) || ribbons.find(r => !r.pts.length) || ribbons.reduce((o, r) => (r.pts[0] ? r.pts[r.pts.length - 1].age : 9) > (o.pts[0] ? o.pts[o.pts.length - 1].age : 9) ? r : o);
   if (r.key !== key) { r.key = key; r.pts.length = 0; }
   const last = r.pts[r.pts.length - 1];

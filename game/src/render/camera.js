@@ -90,7 +90,7 @@ function direct(tgt, dt) {
     else if (duel && near <= 6) { dir.want = .86; dir.wantLift = -.6; }
     else { dir.want = 1 + .38 * scale; dir.wantLift = 2.2 * scale; }
     if (!tgt.dead && G.c2 && circleOf(tgt)) dir.want = Math.max(dir.want, 1 + CASTLE26.circle.cam); // (CASTLE4: in a capture circle, pulled back)
-    { const b = houndOf(), H = CAMVIEW.boss, on = !!b && b.hp > 0 && !tgt.dead && !tgt.duelId && Math.hypot(b.x - tgt.x, b.z - tgt.z) < H.near; dir.wantUp = on ? H.up : 0; if (on && (camMode.fixed || backIn(tgt, H.out))) dir.want = Math.max(dir.want, camMode.fixed ? H.high : H.out); } // (HOUND1: back, and looking up a little, so the whole hound is in the picture)
+    { const b = houndOf(), H = CAMVIEW.boss, on = !!b && b.hp > 0 && !tgt.dead && !tgt.duelId && Math.hypot(b.x - tgt.x, b.z - tgt.z) < H.near, out = !on ? 1 : camMode.fixed ? H.high : [H.out, 1 + (H.out - 1) * .66, 1 + (H.out - 1) * .33].find(o => backIn(tgt, o)) || 1; dir.wantUp = on ? H.up * (out > 1 ? 1 : .5) : 0; if (on) dir.want = Math.max(dir.want, out); } // (HOUND1: back, and looking up a little, so the whole hound is in the picture)
     if (performance.now() < beatUntil) { dir.want = Math.max(dir.want, 1.35); dir.wantLift = Math.max(dir.wantLift, 2.6); dir.t = .1; }
     if (tgt.dead) { dir.want = FEEL.death.zoom; dir.wantLift = FEEL.death.lift; } // (F5: back and up over a fallen captain)
   }
