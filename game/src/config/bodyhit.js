@@ -8,9 +8,14 @@ export const BODYHIT = {
   letGo: .15, // s the pose takes to let go once he moves
   // per reaction: pose (config/poses.js), lead: how far into it the first frame is (the freeze shows it), dur, minHold (his stun
   // aside, it never lets go before this), felt by the one hit: edge, shake, buzz (ms or a pattern); kick: the camera's nudge (m)
-  ram: { pose: 'foldBack', lead: .06, dur: .86, edge: 1.3, shake: .5, buzz: 90, kick: .3, mine: { shake: .26, buzz: 45 } },
+  ram: { pose: 'foldBack', lead: .06, dur: .86, turn: true, edge: 1.3, shake: .5, buzz: 90, kick: .3, mine: { shake: .26, buzz: 45 } },
   eagle: { pose: 'oneKnee', lead: .06, dur: 1.02, edge: 1.5, shake: .7, buzz: [120, 40, 60], drop: .35, mine: { shake: .45, buzz: 80 } },
   thud: { pose: 'hopWobble', lead: 0, dur: 1.06, hop: .3, hopT: .32, edge: 1.1, shake: .55, buzz: [60, 60, 60], drop: -.22, mine: { shake: .38, buzz: [40, 50, 40] } },
+  // (BOSSART) a boss's blow (render/beasthit.js): freeze: s the world holds for the one hit; free: s before he can break out of the
+  // pose by moving (a boss never holds his legs); turn: he is turned to what hit him
+  beast: { freeze: .08, again: .3, near: 22, last: .18, rock: 6, edge: .55, buzz: 35 },
+  floored: { pose: 'oneKnee', lead: .06, dur: 1.02, free: .42, edge: 1.4, shake: .65, buzz: [110, 40, 50], drop: .3 },
+  bowled: { pose: 'foldBack', lead: .06, dur: .86, free: .42, turn: true, edge: 1.4, shake: .6, buzz: 110, kick: .35 },
   slide: .3, // s a rammed champion takes over his 2 m (core/sim/drag.js)
   marks: { drag: 3, crack: 4, stones: 4, crackR: 1.25, stoneN: 18, stoneUp: 2.6 }, // s each lies there; cracks: x the circle's radius
 };

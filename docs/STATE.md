@@ -3,7 +3,11 @@
 Work on `launch26` (test site https://rally-preview.arjun-rally.workers.dev deploys on every push; `main` = live).
 Every builder updates this file as the last step of its ticket. Keep it under ~120 lines; finished detail goes to
 `docs/history/2026-11-log.md` (the full board as of 26 Nov is at its end).
-Last updated: 2026-12-23 (ARMY2-3, GOLD4, HIT4, JOIN1, HOUND1-2, FIX14-16, DRAGON1).
+Last updated: 2026-12-30 (BOSSART part 1).
+
+## On launch26 only (30 Dec), waiting for Arjun's look: BOSSART part 1
+- BOSSART (card): the hound's full movement, glow, sounds, and what its blows do to a champion's body. Looks only. `config/houndmoves.js`,
+  `render/houndmotion.js`, `render/beasthit.js`, `render/rig/keys.js`. r_BOSSART, clip_BOSSART. Part 2, the dragon, after his look.
 
 ## Shipped to main 23 Dec: ARMY2-3, GOLD4, HIT4, JOIN1, FIX15
 - ARMY2 (card): no watchtower to buy (`G.wtowers` is Otho's machines' list now), no hidden Horse upgrade; rammers' Iron Head and

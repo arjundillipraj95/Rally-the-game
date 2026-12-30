@@ -28,10 +28,10 @@ export function bodyHit(u, a, kind, ang) {
   if (u.mounted) { const hs = horseHit(u, from, 1.4); if (hs) bus.emit('sfx', { name: hs, x: u.x, z: u.z }); reel(u, from, 7); }
   else {
     const d = Math.atan2(Math.sin(from - u.face), Math.cos(from - u.face)), back = Math.abs(d) > 1.9; // (turned to what hit him; from behind he is thrown forward instead)
-    u.hitBody = { kind, K: S, t0: G.T, yaw: kind === 'ram' ? (back ? Math.atan2(Math.sin(d - Math.PI), Math.cos(d - Math.PI)) : d) : 0, back };
+    u.hitBody = { kind, K: S, t0: G.T, yaw: S.turn ? (back ? Math.atan2(Math.sin(d - Math.PI), Math.cos(d - Math.PI)) : d) : 0, back };
     u.posefx = { name: S.pose, t: G.T - S.lead, hit: true }; u.act = u.act && u.act.name === 'knockdown' ? u.act : null;
   }
-  if (u === me) { hurtEdge(kind === 'ram' ? from : null, S.edge); cam.shake = Math.max(cam.shake, S.shake); buzz(S.buzz); if (S.kick) camKick(Math.sin(ang) * S.kick, Math.cos(ang) * S.kick); if (S.drop) cam.ky = -S.drop; }
+  if (u === me) { hurtEdge(S.turn ? from : null, S.edge); cam.shake = Math.max(cam.shake, S.shake); buzz(S.buzz); if (S.kick) camKick(Math.sin(ang) * S.kick, Math.cos(ang) * S.kick); if (S.drop) cam.ky = -S.drop; }
 }
 // the moment itself, once a move: a cast it, hit: the champions it landed on; ult: the longer freeze
 export function strikeMoment(a, hit, kind, x, z, { ult = false, near = 0 } = {}) {
@@ -66,7 +66,7 @@ export function hitYaw(u) { const B = hitOn(u); if (!B || !B.yaw) return 0; cons
 export function hitLetGo(u, sp) {
   const B = u.hitBody; if (!B) return false; const P = u.posefx;
   if (!hitOn(u) || u.dead || u.mounted) { if (P && P.hit) u.posefx = null; u.hitBody = null; return false; }
-  if (!B.off && !(u.stun > 0) && G.T - B.t0 > .2 && !u.drag && (u.swing > 0 || u.eagle || u.ram || u.pounce || (sp > 1.5 && G.T - B.t0 > .45))) { B.off = G.T; if (P && P.hit) { P.out = G.T; P.outT = K.letGo; } }
+  if (!B.off && !(u.stun > 0) && G.T - B.t0 > .2 && !u.drag && (u.swing > 0 || u.eagle || u.ram || u.pounce || (sp > 1.5 && G.T - B.t0 > (B.K.free ?? .45)))) { B.off = G.T; if (P && P.hit) { P.out = G.T; P.outT = K.letGo; } }
   if (B.off && G.T - B.off > K.letGo) { if (P && P.hit) u.posefx = null; u.hitBody = null; return false; }
   return true;
 }
@@ -121,6 +121,12 @@ export function stoneRing(x, z, r) {
     stones.push({ x: x + Math.sin(a) * d, z: z + Math.cos(a) * d, a, up, out: .3 + Math.random() * .5, s: .12 + Math.random() * .17, t0: G.T, rot: Math.random() * 6, vr: 6 + Math.random() * 8 }); if (i % 2) dust(x + Math.sin(a) * d, z + Math.cos(a) * d); }
   while (stones.length > N) stones.shift(); bodyHitStats.marks++;
 }
+// (BOSSART) stones broken off something h m high at (x, z), falling out along angle a
+export function stoneFall(x, z, a, h, n) {
+  stoneMesh(); for (let i = 0; i < n; i++) { const q = a + (Math.random() - .5) * 1.5, s = (Math.random() - .5) * 4.5;
+    stones.push({ x: x + Math.cos(a) * s, z: z - Math.sin(a) * s, a: q, up: 1 + Math.random() * 2.5, y0: h * (.35 + Math.random() * .65), out: .8 + Math.random() * 3, s: .16 + Math.random() * .34, t0: G.T, rot: Math.random() * 6, vr: 5 + Math.random() * 9 }); }
+  while (stones.length > N) stones.shift(); bodyHitStats.marks++;
+}
 // every frame (overlay.js)
 export function drawBodyHits() {
   if (clearUntil && (G.T > clearUntil || G.T < clearUntil - 2)) { clearUntil = 0; document.body.classList.remove('hitClear'); }
@@ -128,7 +134,7 @@ export function drawBodyHits() {
     M.m.material.opacity = M.glow ? Math.pow(1 - t / M.life, 2) : Math.min(1, (M.life - t) / .8) * (M.grow ? Math.min(1, .2 + t / M.grow) : 1); }
   if (!stones.length) { if (mesh) mesh.count = 0; return; }
   let n = 0; for (let i = stones.length - 1; i >= 0; i--) { const S = stones[i], t = G.T - S.t0; if (t > K.marks.stones || t < -1) { stones.splice(i, 1); continue; }
-    const fly = 2 * S.up / 9, k = Math.min(t, fly), y = Math.max(0, S.up * k - 4.5 * k * k), o = S.out * Math.min(1, k / fly), X = S.x + Math.sin(S.a) * o, Z = S.z + Math.cos(S.a) * o, f = Math.min(1, (K.marks.stones - t) / .5);
+    const y0 = S.y0 || 0, fly = (S.up + Math.sqrt(S.up * S.up + 18 * y0)) / 9, k = Math.min(t, fly), y = Math.max(0, y0 + S.up * k - 4.5 * k * k), o = S.out * Math.min(1, k / fly), X = S.x + Math.sin(S.a) * o, Z = S.z + Math.cos(S.a) * o, f = Math.min(1, (K.marks.stones - t) / .5);
     _e.set(S.rot + S.vr * k, S.rot, S.vr * .5 * k); mesh.setMatrixAt(n++, _m.compose(_v.set(X, terrainMeshY(X, Z) + S.s * .25 + y, Z), _q.setFromEuler(_e), _s.set(S.s * 1.2 * f, S.s * .8 * f, S.s * f))); }
   mesh.count = n; mesh.instanceMatrix.needsUpdate = true;
 }

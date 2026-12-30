@@ -22,10 +22,15 @@ export function houndRig(scene, body = BODY, mid = .32) {
 // bone n turned by r, about the model's own axes
 function spin(R, n, r) { const b = R.B[n]; if (!b) return; const pq = R.pq[n]; _q.setFromEuler(_e.set(r[0], r[1], r[2], 'YXZ')); b.quaternion.copy(_p.copy(pq).invert()).multiply(_q).multiply(pq).multiply(R.local[n]); }
 const setW = (R, b, wq, rootInv) => { const p = Q(); _m.multiplyMatrices(rootInv, b.parent.matrixWorld).decompose(_a, p, _b); b.quaternion.copy(p.invert()).multiply(wq); b.updateMatrixWorld(true); };
+// (BOSSART) R.lag { bone: [stiffness rad/s, damping] }: a bone on a spring: it comes late, swings past and settles
+function trail(R, n, want, dt) {
+  const [w, z] = R.lag[n], P = R.P[n], v = (R.vel || (R.vel = {}))[n] || (R.vel[n] = [0, 0, 0]), N = Math.max(1, Math.ceil(dt * w / .35)), h = dt / N;
+  for (let s = 0; s < N; s++) for (let i = 0; i < 3; i++) { v[i] += ((want[i] - P[i]) * w * w - v[i] * 2 * z * w) * h; P[i] += v[i] * h; }
+}
 // ease the pose toward `want` (rate a second) and set the bones
 export function poseHound(R, want, rate, dt) {
   const P = R.P, k = Math.min(1, 1 - Math.exp(-rate * dt));
-  for (const n in want) { if (P[n] === undefined) P[n] = Array.isArray(want[n]) ? want[n].slice() : want[n]; if (Array.isArray(want[n])) for (let i = 0; i < 3; i++) P[n][i] += (want[n][i] - P[n][i]) * k; else P[n] += (want[n] - P[n]) * k; }
+  for (const n in want) { if (P[n] === undefined) P[n] = Array.isArray(want[n]) ? want[n].slice() : want[n]; if (R.lag && R.lag[n]) trail(R, n, want[n], dt); else if (Array.isArray(want[n])) for (let i = 0; i < 3; i++) P[n][i] += (want[n][i] - P[n][i]) * k; else P[n] += (want[n] - P[n]) * k; }
   const mid = R.mid; R.tilt.position.set(0, P.y, P.z); R.tilt.rotation.set(0, 0, 0); R.tilt.position.y += mid; R.tilt.rotation.set(P.pitch, 0, P.roll); R.tilt.children[0].position.y = -mid;
   for (const n of R.body) if (n !== 'body' && P[n]) spin(R, n, P[n]);
   R.root.updateMatrixWorld(true); const inv = R.root.matrixWorld.clone().invert();

@@ -28,6 +28,7 @@ await B.waitForFunction(() => window.__fb && window.__fb.G.state === 'play', nul
 // (the headless phones run the battle slowly: waits are in battle seconds on the host)
 const waitT = async dt => { const t0 = await A.evaluate(() => window.__fb.G.T); await A.waitForFunction(t => window.__fb.G.T > t, t0 + dt, { timeout: 180000 }); await sleep(1500); };
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
+await A.evaluate(async () => { window.__bus = (await import('/src/core/state.js')).bus; });
 await B.evaluate(async () => { const st8 = await import('/src/core/state.js'); window.__ev = []; st8.bus.on('msgIn', m => window.__ev.push(m.k)); });
 await A.evaluate(async () => { window.__S = { ...await import('/src/core/sim.js'), ...await import('/src/core/sim/hound.js') }; const { G } = window.__fb; G.T = 299.6; });
 await B.evaluate(async () => { window.__S = await import('/src/core/sim.js'); });
@@ -41,6 +42,10 @@ ok(b && b.n === 1 && a.n === 1, `one hound on each phone (${a && a.n} / ${b && b
 ok(b && Math.hypot(a.x - b.x, a.z - b.z) < .6, `in the same place (${a.x.toFixed(1)}, ${a.z.toFixed(1)} / ${b.x.toFixed(1)}, ${b.z.toFixed(1)})`);
 for (const [st, m] of [['crouch', { ax: 4, az: 12, aa: -.6, x: 10, z: 4 }], ['scrape', { ax: -12, az: -14, aa: -2.27, len: 28, x: 10, z: 4 }], ['dazed', { x: 10, z: 4 }]]) { await stage(st, m); await waitT(1.5); a = await look(A); b = await look(B);
   ok(b.st === st && (m.ax == null || Math.abs(b.ax - m.ax) + Math.abs(b.az - m.az) < .1), `${st}: the same on both, aimed at the same spot (${b.st} ${b.ax}, ${b.az})`); }
+// (BOSSART) what it does to a champion's body reaches the joined phone
+await B.evaluate(async () => { window.__bs = (await import('/src/render/beasthit.js')).beastStats; });
+await A.evaluate(() => { const { G } = window.__fb; clearInterval(window.__iv); const S = window.__S, b = S.houndOf(), l = G.teams.map(s => s && s.leader).find(l => l && !l.dead); window.__bus.emit('fxmsg', { k: 'fxbeast', u: l, a: b.units[0], q: 'pounce' }); });
+await waitT(1.5); const bs = await B.evaluate(() => ({ ...window.__bs })); ok(bs.pounce >= 1, `a pounce on a champion shows on the joined phone (${bs.pounce})`);
 await A.evaluate(() => { const b = window.__S.houndOf(); clearInterval(window.__iv); b.st = 'idle'; b.units[0].hp = b.max * .45; }); await waitT(4); a = await look(A); b = await look(B);
 ok(a.rage && b.rage, 'its rage reached the joined phone'); ok(a.ghosts === b.ghosts, `the ghosts the same (${a.ghosts} / ${b.ghosts})`); ok(Math.abs(a.hp - b.hp) < 600 && b.hp < 5000, `health the same (${a.hp} / ${b.hp})`);
 await A.evaluate(() => { const { G } = window.__fb, b = window.__S.houndOf(), me = G.player, side = G.ALLY[me.ti % 4]; G.holds.filter(h => h.kind === 'castle').slice(0, 2).forEach(h => { h.owner = side; }); window.__S.dieBeast(b.units[0], me, 0); });

@@ -55,7 +55,8 @@ export function houndX(a, b) {
 const open = (o, ar) => !o.dead && !o.neutral && !o.inSafe && !o.flood && !(o.chasmT > 0) && Math.hypot(o.x, o.z) < ar + 1;
 const foes = () => { const ar = arenaR(); return G.units.filter(o => open(o, ar)); };
 const near = (b, o) => Math.hypot(o.x - b.x, o.z - b.z);
-const strike = (u, o, dmg, more) => hit(u, o, 1, Object.assign({ fixed: dmg, beast: true }, more));
+// how: 'bite', 'pounce' or 'charge': a champion it landed on shows it on every phone (BOSSART, render/beasthit.js)
+const strike = (u, o, dmg, how, more) => { const h0 = o.hp, r0 = o.mounted ? o.horseHp : 0; hit(u, o, 1, Object.assign({ fixed: dmg, beast: true, felt: o.leader && how !== 'bite' ? 2 : 0 }, more)); if (o.leader && !o.dead && (o.hp < h0 || o.horseHp < r0)) fx('fxmsg', { k: 'fxbeast', u: o, a: u, q: how }); };
 // inside the wall and out of the ice in the middle
 function keepIn(b) {
   const ar = arenaR() - HOUND.r - .5, g = ice(), d = Math.hypot(b.x, b.z);
@@ -100,14 +101,14 @@ const DO = {
     const B = HOUND.bite, f = b.foe; if (t < B.wind && f && !f.dead) b.face = turn(b.face, Math.atan2(f.x - b.x, f.z - b.z), dt * HOUND.turn * .6);
     if (t >= B.wind && !b.bit) { b.bit = true;
       const inB = o => o && !o.dead && near(b, o) - HOUND.r - o.r < B.reach + .4 && Math.abs(angDiff(b.face, Math.atan2(o.x - b.x, o.z - b.z))) < B.arc;
-      const o = inB(f) ? f : foes().filter(inB).sort((p, q) => near(b, p) - near(b, q))[0]; if (o) strike(u, o, B.dmg, { kb: .5 }); }
+      const o = inB(f) ? f : foes().filter(inB).sort((p, q) => near(b, p) - near(b, q))[0]; if (o) strike(u, o, B.dmg, 'bite', { kb: .5 }); }
     if (t >= B.wind + B.hold) enter(b, 'idle');
   },
   crouch(b, u, t, dt) { b.face = turn(b.face, b.aa, dt * 8); if (t >= HOUND.pounce.warn) enter(b, 'leap', { sx: b.x, sz: b.z }); },
   leap(b, u, t) {
     const P = HOUND.pounce, k = Math.min(1, t / P.fly); b.face = b.aa; b.x = b.sx + (b.ax - b.sx) * k; b.z = b.sz + (b.az - b.sz) * k; if (k < 1) return;
     keepIn(b);
-    for (const o of foes()) if (Math.hypot(o.x - b.ax, o.z - b.az) < P.r + o.r * .5) { const a = Math.atan2(o.x - b.ax, o.z - b.az); strike(u, o, P.dmg, { kb: .01, stun: o.leader ? 0 : P.stun }); if (!o.dead && !(o.iframeT > 0)) push(o, Math.sin(a) * P.push, Math.cos(a) * P.push, 0); }
+    for (const o of foes()) if (Math.hypot(o.x - b.ax, o.z - b.az) < P.r + o.r * .5) { const a = Math.atan2(o.x - b.ax, o.z - b.az); strike(u, o, P.dmg, 'pounce', { kb: .01, stun: o.leader ? 0 : P.stun }); if (!o.dead && !(o.iframeT > 0)) push(o, Math.sin(a) * P.push, Math.cos(a) * P.push, 0); }
     enter(b, 'land');
   },
   land(b, u, t) { if (t >= HOUND.pounce.hold) enter(b, 'idle'); },
@@ -122,7 +123,7 @@ const DO = {
     const C = HOUND.charge, s = Math.min(b.len, t * C.spd), px = b.x, pz = b.z; b.x = b.sx + Math.sin(b.aa) * s; b.z = b.sz + Math.cos(b.aa) * s;
     for (const o of foes()) { if (b.hitS.has(o)) continue; const dx = o.x - px, dz = o.z - pz, along = dx * Math.sin(b.aa) + dz * Math.cos(b.aa), side = dx * Math.cos(b.aa) - dz * Math.sin(b.aa);
       if (along < -HOUND.r || along > HOUND.r + Math.hypot(b.x - px, b.z - pz) + o.r || Math.abs(side) > C.half + o.r) continue;
-      b.hitS.add(o); const a = b.aa + (side > 0 ? .8 : -.8); strike(u, o, C.dmg, { kb: .01, stun: o.leader ? 0 : C.stun }); if (!o.dead && !(o.iframeT > 0)) push(o, Math.sin(a) * C.push, Math.cos(a) * C.push, 0); }
+      b.hitS.add(o); const a = b.aa + (side > 0 ? .8 : -.8); strike(u, o, C.dmg, 'charge', { kb: .01, stun: o.leader ? 0 : C.stun }); if (!o.dead && !(o.iframeT > 0)) push(o, Math.sin(a) * C.push, Math.cos(a) * C.push, 0); }
     if (s >= b.len) { enter(b, 'dazed'); }
   },
   dazed(b, u, t) { if (t >= HOUND.daze.t) { b.biteT = G.T + .5; b.pounceT = Math.max(b.pounceT, G.T + 2); enter(b, 'idle'); } },

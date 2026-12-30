@@ -1,0 +1,27 @@
+// BOSSART look: a boss's moves in the arena at phone size, played by the rules themselves. Pictures at given times, or every frame for a clip.
+// node store/clip_BOSSART.mjs outdir view(play|side|front) move[@t,t,...] ...      no times: every 1/30 s (ffmpeg -framerate 30)
+import { chromium } from 'playwright'; import { mkdirSync } from 'fs'; import { open, frames } from './stage.mjs';
+const [dir, view, ...jobs] = process.argv.slice(2), LEN = { enter: 4, bite: 2.6, pounce: 2.6, howl: 2.6, charge: 5.4, dead: 3.6, walk: 3, hurt: 2 }; mkdirSync(dir, { recursive: true });
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const p = await open(b, 851, 393, { q: `?crown2=1&champ=${process.env.CHAMP || 'titus'}`, quality: 'high' }); p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => m.type() === 'error' && console.log('CONSOLE', m.text().slice(0, 600)));
+await p.evaluate(() => { window.__noRender = true; }); await p.click('#segMode button[data-v="crown"]'); await p.click('#goBtn'); await frames(p, 4);
+await p.evaluate(async () => { const { G } = window.__fb; G.T = 299; window.__frame(20, 1000 / 30); G.T = 301; const S = await import('/src/core/sim.js'), W = await import('/src/core/world.js'), C = await import('/src/render/camera.js'), H = await import('/src/core/sim/hound.js');
+  { const s = document.createElement('style'); s.textContent = '#battleUi,#hudTop,#fightTip,#tipBox,#coach,#msg,#banner{display:none!important}'; document.head.append(s); }
+  window.T = { S, G, W, C, H, me: G.player, at: [22, 0], keep(f = 1000 / 30) { const me = T.me; for (const u of G.units) if (u !== me && !u.neutral) { u.x = 80; u.z = 80; } if (T.at) { me.x = T.at[0]; me.z = T.at[1]; me.vx = me.vz = 0; } me.mounted = false; if (!T.mort) me.hp = me.max; me.dead = false; G.duels = []; const b = S.houndOf(); if (b && T.hold !== false) { b.biteT = b.pounceT = b.chargeT = 1e9; } window.__frame(1, f); } };
+  while (!(S.houndOf() && S.houndOf().st === 'idle')) T.keep(); for (let i = 0; i < 90; i++) T.keep(); });
+await p.waitForTimeout(1500);
+if (view !== 'play') await p.evaluate(() => { const c = document.querySelector('canvas'); for (const e of document.querySelectorAll('body *')) if (!e.contains(c) && e !== c && !/STYLE|SCRIPT/.test(e.tagName)) e.style.visibility = 'hidden'; const s = document.createElement('style'); s.textContent = 'body > div:not(:has(canvas)){visibility:hidden!important}'; document.head.append(s); }); // (the picture alone)
+for (const job of jobs) { const [mv, ts] = job.split('@'), times = ts ? ts.split(',').map(Number) : null;
+  await p.evaluate(async ([mv, view]) => { const { G, S, W, C, me } = T, b = S.houndOf(), u = b.units[0], F = Math.PI / 2, y = W.groundY(14, 0); T.hold = true; const rage = ['charge', 'walk'].includes(mv); T.at = null;
+    Object.assign(b, { x: mv === 'charge' ? 2 : 14, z: mv === 'charge' ? 14 : 0, face: F, rage, st: 'idle', t0: G.T, hp: rage ? 4500 : 9000, foe: me }); if (mv === 'howl') b.hp = 5100; if (mv === 'charge') { b.x = 8; b.z = 12; } u.hp = b.hp; Object.assign(u, { x: b.x, z: b.z, face: F });
+    const d = { bite: 5, pounce: 9, howl: 9, charge: 9, dead: 7, walk: 9, hurt: 7, enter: 5 }[mv]; T.at = [b.x + d, b.z]; if (mv === 'enter') T.at = [23, 3]; me.face = -F; C.cam.yaw = -F; const side = { charge: [17, 24, 17, 12], enter: [9, 14, 9, 0], howl: [16, 12, 14.5, 0] }[mv] || [17, 10.5, 17, 0], front = { charge: [14, 4, 22, 12], enter: [24, 6, 12, 0] }[mv] || [25, 5.5, 14.5, 0], c = view === 'side' ? side : view === 'front' ? front : null;
+    window.__camAt = c ? [c[0], y + 3, c[1], c[2], y + 1.9, c[3]] : null; for (let i = 0; i < 45; i++) T.keep();
+    const go = { bite() { b.biteT = 0; T.hold = 'b'; b.bit = false; b.st = 'bite'; b.t0 = G.T; }, pounce() { Object.assign(b, { st: 'crouch', t0: G.T, ax: me.x, az: me.z, aa: F }); }, howl() { b.hp = u.hp = 4990; }, dead() { S.dieBeast ? S.dieBeast(u, me, 0) : T.H.dieBeast(u, me, 0); }, walk() { T.at = [b.x + 9, 9]; }, hurt() { u.hp -= 200; u.hitT = G.T; u.hitAng = F + .9; },
+      charge() { const r = T.H.chargeRun(b, F); Object.assign(b, { st: 'scrape', t0: G.T, aa: F, ax: r.x, az: r.z, len: r.s }); }, enter() { const r = G.layout.arena.r * .5; Object.assign(b, { st: 'enter', t0: G.T, sx: 3, sz: 0, x: 3, z: 0 }); void r; } }[mv]; go(); T.t0 = G.T; T.free = ['pounce', 'charge'].includes(mv) ? null : false; T.hp0 = me.hp; }, [mv, view]);
+  const step = () => p.evaluate(() => { if (T.free === null && T.S.houndOf().st !== 'crouch' && T.S.houndOf().st !== 'scrape') { const b = T.S.houndOf(); if (b.st === 'land' || b.st === 'dazed' || (b.st === 'charge' && T.me.hitBody)) { T.free = true; T.at = null; } } T.keep(); return T.G.T - T.t0; });
+  const shoot = name => p.evaluate(() => { window.__noRender = false; window.__frame(1, 1); }).then(() => p.screenshot({ path: `${dir}/${name}.jpg`, type: 'jpeg', quality: 90, timeout: 120000 })).then(() => p.evaluate(() => { window.__noRender = true; }));
+  if (times) { let t = 0; for (const q of times) { while (t < q - .02) t = await step(); await shoot(`${mv}_${view}_${q.toFixed(2)}`); } }
+  else { const N = Math.round(LEN[mv] * 30); for (let i = 0; i < N; i++) { await step(); await shoot(`${mv}_${view}_${String(i).padStart(3, '0')}`); } }
+  console.log(mv, view, 'done');
+  if (mv === 'dead') break; }
+await b.close();
